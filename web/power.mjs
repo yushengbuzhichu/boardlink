@@ -33,7 +33,7 @@ function heading(s,j){
     ${btn('pwr-export','导出','down','primary',enabled(j,!r))}</div></div>
     <div class="pwr-context"><span>${icon('chip',15)} ${E(j.system.title)}　·　${j.system.boards.length} 板</span>
     <span>${E(j.profile?.title??'未导入线束参数')}${demo?'　·　不改变整机检查页装配':''}</span>
-    <div class="row tight">${btn('pwr-json:profile','供电配置','file','sm ghost',enabled(j,r?.state==='blocked'))}
+    <div class="row tight">${j.mode==='station'?btn('goto:rs485','回到总线','back','sm ghost'):''}${btn('pwr-json:profile','供电配置','file','sm ghost',enabled(j,r?.state==='blocked'))}
     ${btn('pwr-json:stock','备料清单','edit','sm ghost',enabled(j,!r||r.state==='blocked'))}</div></div>`;
 }
 function summary(r){
@@ -305,5 +305,12 @@ export function powerActions(ctx){
     if(op==='pwr-download')return saveFile(exportsFor(j)[Number(v)]);
     throw Error('未知供电操作');
   }
-  return {enter,select,act};
+  function fromBus({system,profile,links,proofs}){
+    viewNames.station='RS-485 · 当前总线副本';
+    pages.set('station',{mode:'station',held:null,system:structuredClone(system),links:{...links},
+      profile:structuredClone(profile),stock:null,focus:0,more:false,open:[],report:null,
+      proofs,planning:false,fix:false,busy:false,scan:canScan(system),ready:true});
+    startAt='station';return go('power');
+  }
+  return {enter,select,act,fromBus};
 }

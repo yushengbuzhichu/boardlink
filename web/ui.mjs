@@ -3,6 +3,7 @@ import {STATUS} from '/src/engine.mjs';
 export {E};
 const paths={
  overview:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+ bus:'M3 9h18M3 15h18M5 5v4m7 0V5m7 0v4M5 15v4m7-4v4m7-4v4',
  wiring:'M4 6h3c5 0 5 12 10 12h3M4 18h3c5 0 5-12 10-12h3M2 4v4m20-4v4M2 16v4m20-4v4',
  probe:'M12 3v4m0 10v4M3 12h4m10 0h4M12 5a7 7 0 1 0 .01 0M12 10a2 2 0 1 0 .01 0',
  batch:'M3 5h4v4H3zM3 15h4v4H3zM11 7h10M11 17h10M15 3v8M18 13v8',

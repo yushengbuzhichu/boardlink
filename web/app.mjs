@@ -22,12 +22,13 @@ import {orderView,orderFile} from './rework.mjs';
 import {designActions} from './design.mjs';
 import {resilienceActions} from './resilience.mjs';
 import {powerPage,powerActions} from './power.mjs';
+import {busPage,busActions} from './bus.mjs';
 import {createDraft,draftView,addBoard,savePort,connectDraft} from './builder.mjs';
 
 const $=q=>document.querySelector(q),all=q=>Array.from(document.querySelectorAll(q));
 const app=$('#app'),modal=$('#modal'),notice=$('#notice'),file=$('#file');
-const pages={overview:['整机检查',overview],wiring:['双板接线',pairView],bolt:['供电复核',powerPage],probe:['故障诊断',diagnosis],batch:['批量验证',batchView],chip:['EDA 联动',nativePage]};
-const route={overview:'overview',wiring:'pair',bolt:'power',probe:'probe',batch:'batch',chip:'eda'};
+const pages={overview:['整机检查',overview],wiring:['双板接线',pairView],bus:['RS-485',busPage],bolt:['供电复核',powerPage],probe:['故障诊断',diagnosis],batch:['批量验证',batchView],chip:['EDA 联动',nativePage]};
+const route={overview:'overview',wiring:'pair',bus:'rs485',bolt:'power',probe:'probe',batch:'batch',chip:'eda'};
 const activeKey=page=>Object.keys(route).find(k=>route[k]===page);
 const s={page:'overview',pairId:'C04',variant:'v2',focus:0,cable:'H2',source:'motor-v2',
   sheets:{},records:{},adapterSources:{},adapterViews:{},edaBusy:false,doctor:null,labSource:'base',batchFilter:'all',readings:[],labToken:0};
@@ -128,6 +129,7 @@ async function go(page){
   close();s.page=page;
   if(location.hash!=='#'+page)history.replaceState(null,'','#'+page);
   if(page==='power'){window.scrollTo(0,0);return power.enter();}
+  if(page==='rs485'){window.scrollTo(0,0);return bus.enter();}
   if(['probe','batch'].includes(page)){
     if(s.labSource==='current'&&JSON.stringify(s.lab)!==JSON.stringify(s.sys))resetLab();
     if((page==='probe'&&!s.diag)||(page==='batch'&&!s.batch)){window.scrollTo(0,0);return labRun(page);}
@@ -170,6 +172,7 @@ async function importFile(f){
     s.fixed.sim=f.name.includes('simulated-');return paintFixed();
   }
   const data=parseJSON(raw);
+  if(fileAction==='bus-kit'||fileAction==='bus-readings')return bus.importData(fileAction,data);
   if(fileAction==='work-load'||fileAction==='project'&&data.format==='boardlink-repin/1'){
     job={order:await verifyOrder(data),imported:true};return paintOrder();
   }
@@ -534,6 +537,8 @@ function editDraft(op,v){
 }
 const resilience=resilienceActions({s,dialog,task,modal});
 const power=powerActions({s,dialog,task,modal,go,render,toast,close,edaAction,cliProgress,readNative,showFocus});
+const bus=busActions({s,dialog,task,modal,go,render,toast,close,edaAction,cliProgress,readNative,showFocus,
+  selectFile,toPower:power.fromBus});
 const design=designActions({s,dialog,task,post,modal,render,toast,zoom:r=>zoomRecord=r,
   apply:chosen=>{selection=chosen;return applyAdapter(0);}});
 async function action(key){
@@ -541,6 +546,7 @@ async function action(key){
   if(op.startsWith('design-'))return design(op,v);
   if(op.startsWith('res-'))return resilience(op,v);
   if(op.startsWith('pwr-'))return power.act(op,v,k);
+  if(op.startsWith('bus-'))return bus.act(op,v,k);
   if(op==='builder'||op.startsWith('draft-'))return editDraft(op,v);
   switch(op){
     case 'work-order':return createOrder(v);
@@ -734,6 +740,7 @@ async function changed(node){
   const [op,index,sub]=node.dataset.control.split(':'),v=node.value;
   switch(op){
     case 'pwr-source':return power.select(v);
+    case 'bus-source':return bus.select(v);
     case 'design-width':return design(op,v);
     case 'design-connector':return design(op,{ref:index,key:sub,value:v});
     case 'draft-source':rememberDraft();s.draft.source=v;s.draft.formName=null;s.draft.selection=[];return paintDraft();

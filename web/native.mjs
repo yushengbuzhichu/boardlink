@@ -4,11 +4,12 @@ import {readNetlist} from '/src/netlist.mjs';
 export {boardIds} from '/src/rig.mjs';
 export function sourceNames(data){
   return Object.fromEntries([...Object.entries(data.rig.spec.revision).map(([k,v])=>[k,v.name+' · '+Object.keys(v.ports).join('/')]),
-    ...Object.entries(data.lib.boards).map(([k,v])=>[k,v.name+' · '+v.ref]),...data.adapters.map(x=>[x.id,x.name+' · J51/J52']),...data.local.map(x=>[x.id,x.label])]);
+    ...Object.entries(data.lib.boards).map(([k,v])=>[k,v.name+' · '+v.ref]),...data.adapters.map(x=>[x.id,x.name+' · J51/J52']),...data.bus.kit.config.stations.map(x=>[data.bus.stationIds[x.id],x.name+' · RS-485']),...data.local.map(x=>[x.id,x.label])]);
 }
 export function offline(id,s){
   const adapter=s.data.adapters.find(a=>a.id===id);
-  const raw=s.data.rig.netlists[id]??s.data.lib.netlists[id]??adapter?.schematic;
+  const unit=Object.keys(s.data.bus.stationIds).find(k=>s.data.bus.stationIds[k]===id);
+  const raw=s.data.rig.netlists[id]??s.data.lib.netlists[id]??adapter?.schematic??s.data.bus.kit.netlists[unit];
   if(!raw)return null;
   return {id,netlist:raw,...(adapter?{adapter,source:{type:'JLCEDA',sha256:adapter.sha256,projectSha256:adapter.projectSha256}}:{}),views:{schematic:{image:'/evidence/'+id+'/schematic.png'},pcb:{image:'/evidence/'+id+'/pcb.png'}}};
 }
@@ -38,7 +39,7 @@ export function nativePage(s){
   const r=records[id]??offline(id,s),live=!!r?.proof,local=id.startsWith('local-');
   const parsed=r?readNetlist(r.netlist):null;
   const disabled=s.edaBusy?'disabled':'';
-  const nav=Object.entries(names).map(([k,v])=>`<button class="pick-source ${k===id?'active':''}" data-act="source:${E(k)}" aria-pressed="${k===id}">${icon('chip',20)}<span class="grow"><b>${E(v)}</b><small>${Object.hasOwn(s.data.rig.netlists,k)?'整机':Object.hasOwn(s.data.lib.netlists,k)?'双板':k.startsWith('local-')?'已授权':'转接板'}　·　${records[k]?'本次已读':k.startsWith('local-')?'等待读取':'离线存档'}</small></span>${icon('chev',15)}</button>`).join('');
+  const nav=Object.entries(names).map(([k,v])=>`<button class="pick-source ${k===id?'active':''}" data-act="source:${E(k)}" aria-pressed="${k===id}">${icon('chip',20)}<span class="grow"><b>${E(v)}</b><small>${Object.hasOwn(s.data.rig.netlists,k)?'整机':Object.hasOwn(s.data.lib.netlists,k)?'双板':k.startsWith('local-')?'已授权':k.startsWith('field-')?'总线':'转接板'}　·　${records[k]?'本次已读':k.startsWith('local-')?'等待读取':'离线存档'}</small></span>${icon('chev',15)}</button>`).join('');
   const table=parsed?`<div class="row between mt"><h3>网表连接器 · ${parsed.components.length} 个器件</h3>${btn('use-net','载入双板接线','wiring','sm soft')}</div>
     <div class="table-wrap stack-table mt8"><table><thead><tr><th>位号</th><th>针号</th><th>实际网络</th><th>交叉定位</th></tr></thead><tbody>
     ${parsed.components.flatMap((c,i)=>c.pins.map((p,j)=>`<tr><td>${E(c.ref)}</td><td>${E(p.number)}</td><td><code>${E(p.net||'未标注')}</code></td>
@@ -48,7 +49,7 @@ export function nativePage(s){
     <div class="panel mb"><div class="row between"><div class="row"><span class="tag ${doctor?'pass':''}">${icon('chip')} ${doctor?'已连接':'本次尚未检测'}</span>
     <strong>${doctor?'嘉立创 EDA '+E(doctor.version)+'　·　'+E(doctor.mode):'启动桌面版后即可读取本地工程'}</strong></div><div class="row">${btn('refresh-pair','双板实时复查','wiring','sm',disabled)+btn('refresh-rig','重读整机并检查','refresh','sm soft',disabled)}</div></div>
     ${s.edaMessage?'<p class="footnote mt8">'+E(s.edaMessage)+'</p>':''}</div>
-    <div class="layout side"><aside class="panel">${section('工程清单','内置 '+(Object.keys(names).length-s.data.local.length)+' 份可编辑接口样板')}<div class="source-list">${nav}</div></aside>
+    <div class="layout side"><aside class="panel">${section('工程清单','内置 '+(Object.keys(names).length-s.data.local.length)+' 份可编辑工程')}<div class="source-list">${nav}</div></aside>
     <section class="panel">${section(names[id],live?'本次 CLI 实读 · '+r.readAt:local?'已授权的本地工程':'离线存档 · 可使用专业版复核',btn('read-single','读取工程与画布','camera','primary',disabled))}
     ${local?'<label class="field mb">原理图名称（有多份时填写）<input id="sheet" placeholder="只有一份时留空" value="'+E(s.sheets[id]??'')+'"></label>':''}
     ${nativeViews(r)}${table}</section></div>

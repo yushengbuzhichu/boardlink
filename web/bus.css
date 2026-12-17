@@ -1,0 +1,48 @@
+/* Keep a seventh workspace reachable between the two-line and full nav. */
+.top-inner .nav{min-width:0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#477583 transparent}
+@media(min-width:791px) and (max-width:1220px){.top-inner{gap:13px}.nav-item{padding-inline:9px}.nav-item .ico{display:none}.tools .tool-link{padding-inline:5px}.top-inner .brand{gap:7px}}
+@media(min-width:791px) and (max-width:966px){.nav-item{font-size:13px;padding-inline:6px}.top-inner .brand span,.tools .dot-label{display:none}.top-inner .brand b{font-size:16px}.top-inner .brand img{width:30px;height:30px}}
+.bus-app{min-width:0}
+.bus-app .heading{flex-wrap:wrap}
+.bus-app .heading .row.end{flex-wrap:wrap}
+.bus-app .bus-stats{margin-bottom:16px}
+.bus-app .bus-trunk .section-title,.bus-app .bus-columns .section-title{margin-bottom:7px}
+.bus-app .bl-strip{padding-bottom:0;margin-bottom:12px}
+.bus-app .bl-paper{font-family:inherit;font-size:14px}
+.bus-app .bl-paper p{margin:6px 0}
+.bus-app .bl-paper .section-title p{font-size:13px;line-height:1.6;margin:4px 0 0}
+.bus-app .bl-paper table{font-size:13px}
+.bus-app .bl-paper .bl-scroll{max-width:100%}
+.bus-app .bl-paper .bl-node{padding:11px 16px}
+.bus-app .bl-wire>span{font-family:var(--mono)}
+.bus-app .bus-trunk{padding-bottom:13px}
+.bus-foot{border-top:1px solid var(--hair);padding-top:11px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.bus-foot .ico{color:var(--green);margin-right:5px}
+.bus-tabs{display:flex;gap:20px;border-bottom:1px solid #ccdbe0;margin:12px 0 16px;overflow:auto}
+.bus-tabs button{flex:none;font-size:14px;padding:12px 4px 10px;color:var(--muted);font-weight:600;border-bottom:3px solid transparent}
+.bus-tabs button[aria-pressed=true],.bus-tabs button:hover{color:var(--green);border-color:var(--green)}
+.bus-columns{display:grid;gap:16px;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);align-items:start}
+.bus-columns>.panel,.bus-app .panel{min-width:0}
+.bus-app .bus-work .bl-scroll,.bus-app .bus-columns .bl-scroll{margin-bottom:8px}
+.bus-app details>summary{color:var(--green);font-weight:600;cursor:pointer}
+.bus-sim{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.bus-sim b{font-size:12px;color:var(--muted);margin-right:5px}
+.bus-result{background:#edf7f6;border:1px solid #cfebe5;padding:14px 18px;border-radius:9px;display:flex;gap:42px;align-items:center;flex-wrap:wrap;margin-top:13px}
+.bus-result b,.bus-result strong{display:block;color:#125b51}.bus-result b{font-size:19px}
+.bus-boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:14px}
+.bus-boards article{min-width:0;border:1px solid var(--line);border-radius:10px;padding:15px}
+.bus-preview{width:100%;display:block;margin-top:10px;overflow:hidden;border-radius:7px;background:#112535;cursor:zoom-in}
+.bus-preview img{width:100%;height:188px;object-fit:contain;display:block}
+.bus-form-block{padding:15px;border:1px solid var(--line);margin:11px 0;border-radius:8px}
+.bus-form-block .checkline{font-size:13px;white-space:nowrap}
+.bus-form-block table td{min-width:70px}
+.bus-form-block .bus-cell{width:96px;max-width:100%}
+.bus-fields,.bus-download{display:grid;gap:13px;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));margin-top:9px}
+.bus-fields .field{min-width:0;overflow-wrap:anywhere}
+.bus-download{grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr))}
+.bus-download .btn{justify-content:flex-start;white-space:normal;text-align:left}
+@media(max-width:1110px){.bus-columns{grid-template-columns:1fr}.bus-app .section-title{flex-wrap:wrap}}
+@media(max-width:790px){.bus-app .heading .row.end{justify-content:flex-start}.bus-tabs{gap:12px}.bus-tabs button{font-size:13px}.bus-result{gap:12px}.bus-app .bl-paper .bl-node{padding:10px}.bus-app .section-title .row{flex-wrap:wrap}}
+@media(max-width:500px){.bus-app .bus-foot{gap:4px}.bus-app .bus-tabs{gap:8px}.bus-app .bus-tabs button{font-size:12px;padding-inline:3px}.bus-app .bus-trunk .bl-node b{font-size:15px}.bus-app .bus-trunk .bl-node div{display:inline-block;margin-right:12px}.bus-app .bus-trunk .bl-node small{float:right}.bus-app .bus-trunk .bl-wire{display:flex;gap:12px;align-items:center}.bus-app .bus-trunk .bl-wire i{height:15px;width:5px;border:0;border-inline:1px solid currentColor}.bus-app .bus-trunk .bl-node{min-width:0}}
+@media(min-width:1221px) and (max-width:1366px){.top-inner{gap:20px}.nav-item{padding-inline:12px}.top-inner .nav{gap:1px}}
+@media(max-width:790px){.top-inner .nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;width:100%}.top-inner .nav-item{padding:10px 3px}.top-inner .nav-item:nth-child(7){grid-column:3/5}.top-inner .nav-item:nth-child(7).on:after{left:25%;right:25%}}
