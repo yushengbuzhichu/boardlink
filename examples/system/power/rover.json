@@ -1,0 +1,76 @@
+{
+  "schema": "boardlink-power/1",
+  "title": "巡检小车 · 演示假设，非线材实测",
+  "returns": {
+    "CTRL/J10.1": "CTRL/J10.2",
+    "CTRL/J10.8": "CTRL/J10.2",
+    "DRV/J30.1": "DRV/J30.2",
+    "SEN/J40.1": "SEN/J40.2",
+    "SEN/J40.5": "SEN/J40.2",
+    "CTRL/J10.3": "CTRL/J10.2",
+    "DRV/J30.3": "DRV/J30.2",
+    "DRV/J30.4": "DRV/J30.2",
+    "CTRL/J10.4": "CTRL/J10.2"
+  },
+  "cables": {
+    "H1": {
+      "lengthMm": 550,
+      "awg": 22,
+      "temperatureC": 60,
+      "endsMohm": [
+        5,
+        5
+      ],
+      "maxMa": 1000
+    },
+    "H2": {
+      "lengthMm": 460,
+      "awg": 22,
+      "temperatureC": 60,
+      "endsMohm": [
+        5,
+        5
+      ],
+      "maxMa": 850
+    },
+    "H3": {
+      "lengthMm": 350,
+      "awg": 24,
+      "temperatureC": 60,
+      "endsMohm": [
+        5,
+        5
+      ],
+      "maxMa": 400
+    }
+  },
+  "cores": {},
+  "mating": {},
+  "signals": [
+    {
+      "from": "CTRL/J10.3",
+      "to": "DRV/J30.3",
+      "driver": {
+        "lowMax": 0.4,
+        "highMin": 2.56
+      },
+      "receiver": {
+        "lowMax": 0.8,
+        "highMin": 2.5
+      }
+    },
+    {
+      "from": "DRV/J30.4",
+      "to": "CTRL/J10.4",
+      "driver": {
+        "lowMax": 0.4,
+        "highMin": 2.56
+      },
+      "receiver": {
+        "lowMax": 0.46,
+        "highMin": 2
+      }
+    }
+  ],
+  "watch": []
+}
