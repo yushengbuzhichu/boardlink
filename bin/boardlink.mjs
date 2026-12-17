@@ -31,7 +31,7 @@ const usage = [
   '  rs485 field [--native] [--scenario 工况]  读取收发器、线对、终端位置与供电',
   '    normal / crossed / sealed / split / misplaced / extra / sag',
   '  rs485 绑定或便携包.json [--meter 测阻.json] [--profile 供电.json]',
-  '    [--read 读数.json] [--out 新目录]  断电测阻推断与复测表',
+  '    [--read 回填.csv 或读数.json] [--out 新目录]  断电测阻推断与复测表',
   '    [--fix --out 新目录]             保存复算通过的副本，不沿用旧读数',
   '  power 整机 --profile 供电.json [--native] [--scan]  计算压降、峰值与回地偏移',
   '    [--watch H1:2,H1:9] [--disconnect H1:2,H2:6]  逐一断开目标和同时断开的组合',

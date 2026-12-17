@@ -153,7 +153,7 @@ async function takeReading(value){
   await setReadings([...s.readings,{id:r.id,a:r.a,b:r.b,phase:r.phase,connected,simulated:value==='sim'}]);
 }
 function selectFile(kind){
-  file.accept=['fixed','work-return'].includes(kind)?'.txt,.csv,text/csv':'.json,.net,.enet,.txt,application/json';
+  file.accept=kind==='bus-readings'?'.csv,.json,text/csv,application/json':['fixed','work-return'].includes(kind)?'.txt,.csv,text/csv':'.json,.net,.enet,.txt,application/json';
   fileAction=kind;file.value='';file.click();
 }
 async function importFile(f){
@@ -171,6 +171,7 @@ async function importFile(f){
     s.fixed.observations=readSheet(raw,s.fixed.plan);
     s.fixed.sim=f.name.includes('simulated-');return paintFixed();
   }
+  if(fileAction==='bus-readings'&&/\.csv$/i.test(f.name))return bus.importData('bus-sheet',raw);
   const data=parseJSON(raw);
   if(fileAction==='bus-kit'||fileAction==='bus-readings')return bus.importData(fileAction,data);
   if(fileAction==='work-load'||fileAction==='project'&&data.format==='boardlink-repin/1'){

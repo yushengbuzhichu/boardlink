@@ -51,13 +51,22 @@ function evaluate(bus,kit,obs){
   return {status,bus,power,survey,readingStatus};
 }
 
-export function assessBus(input,{observations,fix=false}={}){
-  const kit=portableKit(input),obs=observations===undefined?null:readObservations(observations);
+function readingsFor(kit,data){
+  const obs=data===undefined?null:readObservations(data);
   if(obs)for(const [id,v] of Object.entries(obs.readings)){
     check(kit.config.stations.some(s=>s.id===id)&&(!kit.meter?.access||kit.meter.access.includes(id)),'无效或不可达测点 '+id);
     check(v==='open'||Number.isFinite(v)&&v>=0&&v<=1e8,id+' 需填有效阻值或 open');
   }
-  check(!(fix&&obs),'原装读数不能用作返工后复测，请另行导出方案，再为新配置录入读数');
+  return obs;
+}
+
+// Keep pre-repair evidence separate. A retest can invalidate the returned
+// copy without changing the decision that led to making it in the first place.
+export function assessBus(input,{observations,fix=false,initialReadings,retest}={}){
+  check(!fix||observations===undefined,'原装读数不能用作返工后复测，请另行导出方案，再为新配置录入读数');
+  check(fix||initialReadings===undefined&&retest===undefined,'仅返工副本可保留原装读数并单独复测');
+  const kit=portableKit(input),obs=readingsFor(kit,fix?initialReadings:observations);
+  const after=readingsFor(kit,retest);
   const original=inspectBus(kit.config,kit.netlists);
   const initial=evaluate(original,kit,obs);
   const plan=repairBus(kit.config,kit.netlists);
@@ -73,11 +82,15 @@ export function assessBus(input,{observations,fix=false}={}){
   if(obs&&initial.readingStatus!=='pass'&&plan.state==='planned')
     plan.blocks.push({at:'测阻',detail:'现场读数与原装声明不一致或尚有歧义，请先核实实际装配'});
   const ready=!!candidate&&!plan.blocks.length&&candidate.status==='pass';
-  const applied=!!fix&&ready,current=applied?candidate:initial;
+  const applied=!!fix&&ready;
+  check(!after||applied,'尚未生成有效返工副本，不能附加复测读数');
+  const current=after?evaluate(candidate.bus,{...kit,config:plan.proposed},after):applied?candidate:initial;
   return {format:'boardlink-rs485-review/1',title:original.title,status:current.status,applied,current,
-    before:applied?initial:null,plan:{...plan,ready},observations:obs};
+    before:applied?initial:null,plan:{...plan,ready},observations:applied?after:obs,
+    ...(applied&&obs?{originalObservations:obs}:{})};
 }
 
+export const canIssue=r=>r.plan.ready&&(!r.applied||r.status==='pass');
 export function busSummary(r){
   const {bus:b,power:p,survey:m}=r.current,t=b.topology,terms=b.terms;
   const lines=[r.title+'　·　RS-485　'+busText[r.status],
@@ -86,6 +99,8 @@ export function busSummary(r){
     '终端　'+terms.known+' 只已知，'+terms.unknown+' 只未确认　忽略线阻的并联值 '+
       (terms.equivalentOhm===null?'未确定':ohmText(terms.equivalentOhm))+'　'+(terms.positionOK?'位置与阻值符合':'待处理')];
   if(r.before)lines.push('原装　'+busText[r.before.status]+'　'+issuesOf(r.before.bus).map(x=>x.at+' '+x.code).join('、'));
+  if(r.originalObservations)lines.push('原装读数　'+busText[r.originalObservations.source]+'　'+busText[r.before.survey.state]);
+  if(r.applied&&r.status!=='pass')lines.push('副本复测未通过，暂停签发工单。');
   for(const x of b.reach)lines.push('  '+x.id+'　'+x.metres+' m　'+busText[x.polarity]+'　'+x.trace.map(p=>p.pin).join(' → '));
   for(const f of issuesOf(b))lines.push(f.code+'　'+f.at+'　'+f.detail);
   const q=r.plan;

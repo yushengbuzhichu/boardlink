@@ -44,7 +44,7 @@ test('a passed electrical repair cannot override load targets, an unsupported mo
   const r=assessBus(k,{fix:true});
   assert.equal(r.applied,false);assert.equal(r.status,'conflict');assert.equal(r.plan.ready,false);
   assert.equal(r.current.power.state,'blocked');assert.throws(()=>busWorkOrder(r.plan));
-  assert.ok(!Object.hasOwn(busFiles(k,r),'work-order.csv'));
+  assert.ok(!Object.hasOwn(await busFiles(k,r),'work-order.csv'));
   const m=await field('normal');m.power.cables.W2.lengthMm=18000;
   assert.throws(()=>assessBus(m),/长度/);
   delete m.power;delete m.config.cables[0].loopOhm;
@@ -54,16 +54,16 @@ test('a passed electrical repair cannot override load targets, an unsupported mo
 });
 
 test('each export distinguishes the original and returned copy, never produces a work order on a sealed conflict',async()=>{
-  const k=await field('crossed'),r=assessBus(k,{fix:true}),files=busFiles(k,r);
+  const k=await field('crossed'),r=assessBus(k,{fix:true}),files=await busFiles(k,r);
   assert.equal(r.before.status,'conflict');assert.equal(r.status,'pass');assert.ok(r.applied);
   assert.equal(Object.keys(files).length,14);
   assert.equal(csvSize(files['contacts.csv'],17),12);assert.equal(csvSize(files['work-order.csv'],12),4);
-  assert.equal(csvSize(files['meter-sheet.csv'],8),3);assert.equal(csvSize(files['ranges.csv'],12),60);
+  assert.equal(csvSize(files['meter-sheet.csv'],9),3);assert.equal(csvSize(files['ranges.csv'],12),60);
   assert.equal(csvSize(files['findings.csv'],6),4);
   assert.deepEqual(JSON.parse(files['original-kit.json']),k);assert.deepEqual(JSON.parse(files['kit.json']),await field('normal'));
   assert.equal(assessBus(JSON.parse(files['kit.json'])).status,'pass');
   assert.match(files['index.html'],/原装诊断/);assert.match(files['index.html'],/返工副本/);
-  const sealed=await field('sealed'),q=assessBus(sealed,{fix:true}),f=busFiles(sealed,q);
+  const sealed=await field('sealed'),q=assessBus(sealed,{fix:true}),f=await busFiles(sealed,q);
   assert.equal(q.applied,false);assert.equal(q.status,'conflict');assert.ok(!f['work-order.csv']&&!f['proposed-kit.json']);
   assert.match(f['index.html'],/未签发工单/);
   const sag=await field('sag');assert.match(busHTML(assessBus(sag)),/未通过 8 项/);
@@ -73,7 +73,7 @@ test('reports encode text and shield spreadsheet formulas on user-defined pins a
   const k=await field('normal');
   k.config.title='<img src=x onerror=boom>';k.config.stations[0].name='</b><script>bad()</script>';
   k.config.cables[0].wires[2].pair=k.config.cables[0].wires[3].pair='+D';k.config.cables[0].dataPairs=['+D'];
-  const files=busFiles(k,assessBus(k));assert.doesNotMatch(files['index.html'],/<script>|<img/);
+  const files=await busFiles(k,assessBus(k));assert.doesNotMatch(files['index.html'],/<script>|<img/);
   assert.match(files['index.html'],/&lt;script&gt;/);assert.match(files['contacts.csv'],/"'\+D"/);
 });
 
@@ -84,6 +84,11 @@ test('rs485 CLI exercises all status codes, fresh output, simulation input and i
     assert.equal(run('field',...a).status,1);
   assert.equal(run('field','--read',probe+'inconsistent.json').status,2);
   assert.equal(run('field','--read',probe+'normal.json').status,0);
+  const csv=probe+'returned-normal.csv',fresh=join(base,'observation');
+  assert.equal(run('field','--read',csv,'--out',fresh).status,0);
+  assert.equal(run(join(fresh,'kit.json'),'--read',join(fresh,'meter-return.csv')).status,0);
+  assert.equal(run('field','--read',join(fresh,'meter-sheet.csv')).status,1);
+  for(const scenario of ['misplaced','sag','crossed'])assert.equal(run('field','--scenario',scenario,'--read',csv).status,1);
   assert.equal(run('field','--read',probe+'ambiguous.json').status,3);
   assert.equal(run('field','--scenario','sag').status,2);
   assert.equal(run('field','--scenario','sealed','--fix','--out',join(base,'stop')).status,2);

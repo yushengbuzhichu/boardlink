@@ -2,9 +2,10 @@ import {E,icon,btn,badge,busy,pick,section,stat} from './ui.mjs';
 import {saveFile} from './dialogs.mjs';
 import {fieldScenarios,fieldScenario,readingSchema,portableKit} from '/src/rs485-kit.mjs';
 import {busNetlist} from '/src/rs485-source.mjs';
-import {busText,issuesOf,ohmText,placeText} from '/src/rs485-review.mjs';
+import {busText,issuesOf,ohmText,placeText,canIssue} from '/src/rs485-review.mjs';
 import {busSkin,busStrip,busPower,busPlan,busStations,busWires,busFindings,busMeter} from '/src/rs485-html.mjs';
 import {busFiles} from '/src/rs485-export.mjs';
+import {meterTicket,readTicket} from '/src/rs485-ticket.mjs';
 import {editParameters,readParameters,readMeter,meterForm,linkForm,readLinks,kitEditor,readKit} from './bus-forms.mjs';
 
 const tabs={review:'诊断与返工',meter:'测阻定位',wires:'逐芯核对',power:'断芯供电',eda:'原生工程'};
@@ -12,6 +13,7 @@ const labels={
   'index.html':'打印报告','report.json':'完整复算记录','kit.json':'当前总线便携包','original-kit.json':'原装便携包',
   'original-contacts.csv':'原装线序','proposed-kit.json':'返工建议副本','system.json':'整机输入','contacts.csv':'当前线序',
   'work-order.csv':'返工工单','findings.csv':'问题清单','meter-sheet.csv':'空白复测表','ranges.csv':'所有装法的读数区间',
+  'meter-return.csv':'本次回填表','original-readings.json':'原装读数','original-meter-return.csv':'原装回填表',
   'readings.json':'当前读数','power.html':'供电报告','loads.csv':'负载电压','currents.csv':'各芯电流'
 };
 const sim={
@@ -38,6 +40,8 @@ function summary(r){
 }
 function hint(j){
   const r=j.report,b=r.current.bus,{plan:p}=r,issues=issuesOf(b);
+  if(r.applied&&r.status!=='pass')return ['副本复测'+busText[r.status],'暂停签发工单，原装证据已保留。请核对测点、终端与模型，再独立复测。'];
+  if(r.applied&&r.observations)return ['复测读数与副本相符',busText[r.observations.source]+'。保留原装记录，仍须核实实物与通讯。'];
   if(r.applied)return ['副本复核通过','保留原装记录。实际返工后还需独立复测，未改写 PCB 或线束实物。'];
   if(b.reach.at(-1)?.polarity==='straight'&&b.reach.some(t=>t.polarity==='reversed'))return ['末站同向，中间站仍然反接','两段交叉恰好抵消。依次追踪每个收发器，才能找出中间站接反的位置。'];
   if(issues.some(t=>t.code==='SPLIT_PAIR'))return [b.electrical.status==='pass'?'逐芯通断正确，差分线却被拆对':'差分对拆散，另有电气问题','两根数据芯不属于同一物理双绞对。改动端点时必须保留原有绞合。'];
@@ -55,20 +59,23 @@ function repairView(j){
     ${section(r.applied?'原装问题定位':'问题定位','同一处错接可能触发逐段和整机两层检查。')}
     ${busFindings(r.before?.bus??b)}
     ${r.applied?'<details class="mt"><summary>查看原装拓扑</summary>'+busStrip(r.before.bus)+'</details>':''}
+    ${r.originalObservations?'<details class="mt"><summary>查看原装读数 · '+E(busText[r.originalObservations.source])+'</summary>'+busMeter(r.before,r.originalObservations)+'</details>':''}
     ${r.current.readingStatus!=='pass'?'<p class="bl-conflict">当前读数未确认声明装配，请转到测阻定位。</p>':''}
     ${r.current.power?.failed?.length?'<p class="bl-conflict">指定断芯条件下存在欠压或超限，详见断芯供电。</p>':''}
     </section><section class="panel bus-work">
     ${section('返工工单',p.ready?'按移动触点总数最少、再优先保留 A 端选择。':'已锁定触点、物理绞对与保留位均参与复核。')}
     ${busPlan(r)}
     <div class="row mt">${p.ready?btn(r.applied?'bus-undo':'bus-fix',r.applied?'恢复原装视图':'生成并复核副本',r.applied?'back':'check','primary'):''}
-    ${p.ready?btn('bus-file:work-order.csv','下载工单','down','soft'):''}
+    ${canIssue(r)?btn('bus-file:work-order.csv','下载工单','down','soft'):''}
     ${r.current.survey?.patterns?btn('bus-tab:meter','查看测阻','probe','ghost'):''}</div></section></div>`;
 }
 function meterView(j){
   const r=j.report,view=r.current,m=view.survey,ok=!!m?.patterns;
   const demo=ok&&j.scenario!=='custom'&&m.path.join(',')==='CTRL,LINE,END'&&m.settings.access.includes('CTRL')&&m.settings.access.includes('END');
   return `<section class="panel">${section('断电测阻定位','把仪表误差、线阻和终端容差放进同一组计算。',ok?'<div class="row">'+
-    btn('bus-read','录入读数','edit','primary')+btn('bus-read-file','读数文件','up')+btn('bus-file:meter-sheet.csv','空白复测表','down')+'</div>':'')}
+    btn('bus-read','录入读数','edit','primary')+btn('bus-read-file','回填 CSV / JSON','up')+btn('bus-file:meter-sheet.csv','空白复测表','down')+'</div>':'')}
+    ${ok?'<p class="bl-note">CSV 仅填写末两列。来源填 simulation 或 bench，读数填 Ω 数值或 open。未测的两列均留空。更换装配后请重新下载空表。JSON 不核对表单摘要。</p>':''}
+    ${j.readingError?'<div role="alert" class="message conflict mt">未采用这份读数。'+E(j.readingError)+'。下方保留上一次计算结果。</div>':''}
     ${demo?'<div class="bus-sim"><b>模拟读数</b>'+Object.entries(sim).map(([k,[label]])=>btn('bus-sim:'+k,label,'','sm '+(j.sim===k?'primary':'soft'))).join('')+
       (r.observations?btn('bus-clear','清空读数','back','sm ghost'):'')+'</div>':r.observations?btn('bus-clear','清空读数','back','sm ghost'):''}
     ${m?.candidates&&r.observations?'<div class="bus-result"><div><small>'+E(busText[r.observations.source])+' · '+E(busText[m.state])+'</small><b>'+
@@ -108,7 +115,7 @@ export function busPage(s){
   const options=j.scenario==='custom'?{custom:'当前自定义配置',...fieldScenarios}:fieldScenarios;
   return `<style>${busSkin}</style><div class="bus-app">
     <div class="heading"><div><span class="eyebrow">多站互联　/　${E(source)}</span>
-      <div class="row tight"><h1>RS-485 干线检查</h1>${badge(r.status,r.applied?'副本复核通过':busText[r.status])}</div></div>
+      <div class="row tight"><h1>RS-485 干线检查</h1>${badge(r.status,r.applied&&r.status==='pass'?'副本复核通过':busText[r.status])}</div></div>
       <div class="row end">${pick('bus-source',options,j.scenario,'总线工况')}
       ${btn('bus-native','专业版实读','chip','',attr(s.edaBusy||!allLinked(j)))}
       ${btn('bus-edit','装配参数','gear')}${btn('bus-data','输入数据','file')}${btn('bus-export','导出','down','primary')}</div></div>
@@ -116,7 +123,7 @@ export function busPage(s){
     <section class="panel bus-trunk bl-paper">${section(title,copy,btn('bus-tab:eda','收发器与 PCB','probe','sm soft'))}
       ${busStrip(b)}
       <div class="bus-foot"><span>${icon('bus')} ${E(r.title)}${j.modified?' · 已手动调整':''}</span>
-      <span>${r.applied?'返工副本 · 实物待复测':r.observations?E(busText[r.observations.source]):'装配声明 · 未录入读数'}</span></div>
+      <span>${(r.applied?'返工副本 · ':'装配声明 · ')+(r.observations?E(busText[r.observations.source]):r.applied?'实物待复测':'未录入读数')}</span></div>
     </section>
     <div class="bus-tabs" aria-label="检查内容">${Object.entries(tabs).map(([k,t])=>'<button data-act="bus-tab:'+k+'" aria-pressed="'+(j.tab===k)+'">'+t+'</button>').join('')}</div>
     <div id="bus-detail" class="bl-paper">${tabContent(j,s)}</div>
@@ -148,11 +155,12 @@ export function busActions(ctx){
     if(previous)previous.busy=true;
     if(button)button.disabled=true;
     try{
-      const report=await task('rs485',{system:next.kit,config:{fix:!!next.fix,observations:next.observations}});
+      const config=next.fix?{fix:true,initialReadings:next.originalReadings,retest:next.observations}:{observations:next.observations};
+      const report=await task('rs485',{system:next.kit,config});
       if(token!==epoch||s.page!=='rs485'||inside&&(!modal.open||button&&!button.isConnected))return;
       if(next.proofs)report.nativeProofs=next.proofs;
       if(next.fix&&!report.applied)throw Error('方案已变化，请重新核对当前输入');
-      s.bus={...next,busy:false,report};
+      s.bus={...next,busy:false,readingError:null,report};
       close();render();
       if(reset)window.scrollTo(0,0);
     }finally{
@@ -174,10 +182,21 @@ export function busActions(ctx){
   async function importData(kind,data){
     checkJob();
     if(kind==='bus-kit')return run({kit:portableKit(data),links:{},scenario:'custom',proofs:null,tab:'review'},{reset:true});
-    return withReadings(s.bus,data);
+    const j=s.bus;
+    try{
+      const readings=kind==='bus-sheet'?readTicket(await meterTicket(j.report.current),data):data;
+      checkJob();
+      if(j!==s.bus)throw Error('装配已改变，请为当前装配重新选择读数');
+      await withReadings(j,readings);
+      if(s.bus?.observations===readings)toast(kind==='bus-sheet'?'已核对装配摘要和测点，读数已重新计算。':'已载入 JSON 读数，未核对装配摘要。');
+    }catch(e){
+      if(j!==s.bus||s.page!=='rs485')throw e;
+      j.readingError=e.message;j.tab='meter';render();
+      document.querySelector('#bus-detail [role="alert"]')?.scrollIntoView({block:'nearest'});
+    }
   }
-  const evolve=j=>({...j,kit:actualKit(j),fix:false,observations:undefined,sim:null});
-  const withReadings=(j,observations,sim=null,inside=false)=>run({...evolve(j),tab:'meter',observations,sim},{inside});
+  const evolve=j=>({...j,kit:actualKit(j),fix:false,observations:undefined,sim:null,originalReadings:undefined,originalSim:null});
+  const withReadings=(j,observations,sim=null,inside=false)=>run({...j,tab:'meter',observations,sim},{inside});
   async function native(j){
     if(!allLinked(j))throw Error('请先为每个站点绑定原生工程');
     const kit=structuredClone(j.kit),proofs=Object.create(null),stations=j.report.current.bus.stations;
@@ -241,9 +260,9 @@ export function busActions(ctx){
     if(op==='bus-read-file')return selectFile('bus-readings');
     if(op==='bus-clear')return withReadings(j,undefined);
     if(op==='bus-sim'&&Object.hasOwn(sim,v))return withReadings(j,{schema:readingSchema,source:'simulation',readings:sim[v][1]},v);
-    if(op==='bus-export')return dialog('RS-485 · 导出到本机',exportMenu(busFiles(j.kit,r)),true);
+    if(op==='bus-export')return dialog('RS-485 · 导出到本机',exportMenu(await busFiles(j.kit,r)),true);
     if(op==='bus-file'){
-      const files=busFiles(j.kit,r);
+      const files=await busFiles(j.kit,r);
       if(!Object.hasOwn(files,v))throw Error('此配置没有对应的导出文件');
       return saveFile({id:v,text:()=>files[v]});
     }

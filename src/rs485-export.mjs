@@ -1,8 +1,9 @@
-import {busText,beforeView,placeText,issuesOf} from './rs485-review.mjs';
+import {busText,beforeView,placeText,issuesOf,canIssue} from './rs485-review.mjs';
 import {legLabels} from './rs485-source.mjs';
 import {powerCSV,currentCSV} from './power-review.mjs';
 import {powerHTML} from './power-html.mjs';
 import {busHTML} from './rs485-html.mjs';
+import {meterTicket,meterTemplate} from './rs485-ticket.mjs';
 
 const json=x=>JSON.stringify(x,null,2)+'\n';
 const csvField=v=>{
@@ -45,16 +46,7 @@ export function busRanges(m){
   return csv(rows);
 }
 
-export function probeRows(b,m){
-  const reference=m.patterns.find(p=>p.key===m.target);
-  return m.path.map((id,i)=>{
-    const station=b.stations.find(s=>s.id===id),port=station.ports[0];
-    return {id,positive:port.port+'.'+port.positive,negative:port.port+'.'+port.negative,
-      allowed:m.settings.access.includes(id),suggested:m.verifyEnds.stations.includes(id),range:reference.ranges[i]};
-  });
-}
-
-export function busFiles(kit,r){
+export async function busFiles(kit,r){
   const b=r.current.bus,m=r.current.survey,p=r.current.power,initial=beforeView(r).bus;
   const files={'index.html':busHTML(r),'report.json':json(r),'kit.json':json(r.applied?{...kit,config:r.plan.proposed}:kit),
     'system.json':json(b.project),'contacts.csv':busContacts(b)};
@@ -62,15 +54,20 @@ export function busFiles(kit,r){
     files['original-kit.json']=json(kit);
     files['original-contacts.csv']=busContacts(initial);
   }else if(r.plan.ready)files['proposed-kit.json']=json({...kit,config:r.plan.proposed});
-  if(r.plan.ready)files['work-order.csv']=busWorkOrder(r.plan);
+  if(canIssue(r))files['work-order.csv']=busWorkOrder(r.plan);
   const findings=[['阶段','检查码','位置','等级','说明','关联线芯']];
   for(const [step,view] of [['原装',beforeView(r)],...(r.applied?[['副本复核',r.current]]:[])])
     for(const f of issuesOf(view.bus))findings.push([step,f.code,f.at,busText[f.level],f.detail,f.wires.join(' / ')]);
   files['findings.csv']=csv(findings);
   if(m?.patterns){
     files['ranges.csv']=busRanges(m);
-    files['meter-sheet.csv']=csv([['断电、放电并排除其他并联路径后测量','正端','负端','首末检查建议','标准下限_Ω','标准上限_Ω','实录_Ω或open','复核代号'],
-      ...probeRows(b,m).filter(t=>t.allowed).map(t=>[t.id,t.positive,t.negative,yn(t.suggested),round(t.range.lo),round(t.range.hi),'',''])]);
+    const ticket=await meterTicket(r.current);
+    files['meter-sheet.csv']=meterTemplate(ticket);
+    if(r.observations)files['meter-return.csv']=meterTemplate(ticket,r.observations);
+  }
+  if(r.originalObservations){
+    files['original-readings.json']=json(r.originalObservations);
+    if(r.before.survey?.patterns)files['original-meter-return.csv']=meterTemplate(await meterTicket(r.before),r.originalObservations);
   }
   if(r.observations)files['readings.json']=json(r.observations);
   if(p?.state==='evaluated'){

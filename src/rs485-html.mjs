@@ -53,7 +53,8 @@ export function busPlan(r){
   if(!p.ready)return blocks(p)+(p.state==='unchanged'?'<p>没有可通过换针或终端装配解决的新增问题。供电与读数结论单独列出。</p>':'<p>未签发工单。请先核实上述限制。</p>');
   const lines=[...p.groups.flatMap((g,i)=>g.map(w=>[i+1,w.port,w.cable+':'+w.core,'针 '+w.from+' → '+w.to,w.label,w.pair??'—'])),
     ...p.actions.map((a,i)=>[p.groups.length+i+1,a.station,a.ref,busText[a.action],ohmText(a.ohm,1),'—'])];
-  return '<p><b>'+E(r.applied?'已生成复核通过的副本':'建议配置已试算，尚未采用')+'</b>　移动 '+p.moves+' 个触点，其中 A 端 '+p.movesA+
+  const note=r.applied?r.status==='pass'?'已生成复核通过的副本':'副本复测未通过，暂停签发工单。以下保留原方案供追溯。':'建议配置已试算，尚未采用';
+  return '<p><b>'+E(note)+'</b>　移动 '+p.moves+' 个触点，其中 A 端 '+p.movesA+
     ' 个。调整 '+p.actions.length+' 处终端。</p>'+(p.moves?'<p>隔离电源并确认已放电。同一组触点先全部退出，按芯号和目标针位复位，再检查锁止与通断。</p>':'')+
     busTable(['组号','站点或接口','线芯或位号','返工内容','功能或阻值','绞对'],lines)+'<p class="bl-note">'+E(p.scope)+'</p>';
 }
@@ -126,7 +127,7 @@ h1{font-size:25px;margin:12px 0 6px}h2{font-size:18px;border-bottom:1px solid #d
 .bl-scroll{overflow:visible;break-inside:avoid}.bl-strip{overflow:visible;flex-wrap:wrap}h1,h2{break-after:avoid}tr,.bl-node,.bl-strip,aside{break-inside:avoid}thead{display:table-header-group}}</style>
 <body class="bl-paper"><header><span>板间通　/　RS-485 干线复核</span><span>${tag(r.status,busText[r.status])}</span></header>
 <h1>${title}</h1><p>${E(source)}　·　${b.stations.length} 站，${b.topology.lengthM} m　·　忽略线阻并联值 ${E(qty(t.equivalentOhm===null?null:t.equivalentOhm.toFixed(2),' Ω'))}</p>
-${r.applied?'<h2>原装诊断</h2>'+busStrip(ori.bus)+busFindings(ori.bus)+'<h2>返工副本</h2>':''}
+${r.applied?'<h2>原装诊断</h2>'+busStrip(ori.bus)+busFindings(ori.bus)+(r.originalObservations?'<h2>原装读数</h2>'+busMeter(ori,r.originalObservations):'')+'<h2>返工副本</h2>':''}
 ${busStrip(b)}${busFindings(b)}
 <h2>返工与复核</h2>${busPlan(r)}
 <h2>断电测阻与终端位置</h2>${busMeter(view,r.observations)}

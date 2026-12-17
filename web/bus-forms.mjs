@@ -1,7 +1,7 @@
 import {E,btn,pick} from './ui.mjs';
 import {parseJSON} from '/src/netlist.mjs';
 import {portableKit,readingSchema} from '/src/rs485-kit.mjs';
-import {probeRows} from '/src/rs485-export.mjs';
+import {probeRows} from '/src/rs485-ticket.mjs';
 
 const input=(id,label,value,opts='')=>`<label class="field">${E(label)}<input id="${id}" value="${E(value??'')}" ${opts}></label>`;
 const footer=(op,label)=>`<div class="dialog-actions">${btn('close','取消')}${btn(op,label,'refresh','primary')}</div>`;
