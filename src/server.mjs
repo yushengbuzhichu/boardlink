@@ -6,10 +6,11 @@ import {promisify} from 'node:util';
 import {library,rigLibrary,root} from './library.mjs';
 import {doctor,readProject,digest,snapshot} from './eda.mjs';
 import {readNetlist} from './netlist.mjs';
+import {serveDesign} from './design-service.mjs';
 import {samplePath} from './system-io.mjs';
 import {adapterLibrary,adapterPath,adapterNames,cleanAdapterNetlist} from './adapter-io.mjs';
 
-const modules=['netlist','engine','report','samples','rig','system','system-report','campaign','diagnosis','fixed','schedule','bindings','adapter','tree','repair','transfer'];
+const modules=['netlist','engine','report','samples','rig','system','system-report','campaign','diagnosis','fixed','schedule','bindings','adapter','tree','repair','transfer','synthesis','layout','copper'];
 const webFiles=new Map([['/','web/index.html'],['/index.html','web/index.html'],
   ...['style.css','app.mjs','ui.mjs','diagrams.mjs','worker.mjs','logo.svg','overview.mjs','pair.mjs','lab.mjs','native.mjs','dialogs.mjs','fixed.mjs','builder.mjs','adapter.mjs','rework.mjs'].map(n=>['/'+n,'web/'+n]),
   ...modules.map(n=>['/src/'+n+'.mjs','src/'+n+'.mjs'])]);
@@ -26,9 +27,9 @@ function browse(url){
   const p=spawn(exe,args,{stdio:'ignore',windowsHide:true,detached:true});
   p.on('error',()=>console.log('请在浏览器中访问 '+url));p.unref();
 }
-async function payload(req){
+async function payload(req,max=8192){
   const chunks=[];let n=0;
-  for await(const part of req){n+=part.length;if(n>8192)throw Error('参数过长');chunks.push(part);}
+  for await(const part of req){n+=part.length;if(n>max)throw Error('参数过长');chunks.push(part);}
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 function readableError(e){
@@ -102,13 +103,14 @@ export async function serve({port=0,open=false,work,projects=[]}={}){
       }
       if(req.method!=='POST'||req.headers.origin!==origin||req.headers['x-boardlink']!=='local'||
           !req.headers['content-type']?.startsWith('application/json'))return send(403,{error:'拒绝外部请求'});
-      if(!['/api/doctor','/api/native','/api/pick'].includes(path))return send(404,{error:'未找到该操作'});
+      if(!['/api/doctor','/api/native','/api/pick','/api/design'].includes(path))return send(404,{error:'未找到该操作'});
       if(busy)return send(409,{error:'正在使用客户端，请等待当前任务完成'});
-      const input=await payload(req);
+      const input=await payload(req,path==='/api/design'?2*1024*1024:8192);
       if(busy)return send(409,{error:'客户端忙'});
       busy=true;
       try {
         if(path==='/api/doctor')return send(200,await doctor());
+        if(path==='/api/design')return send(200,await serveDesign(input,{work,sources,local}));
         if(path==='/api/pick'){
           if(process.platform!=='win32'||Object.keys(input).length)return send(400,{error:'选择器不接受外部参数'});
           const file=await pickLocal();
