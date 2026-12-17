@@ -1,0 +1,328 @@
+{
+  "name": "BL-bridge-4",
+  "sheet": {
+    "schematic": "Interface",
+    "name": "P1"
+  },
+  "board": {
+    "width": 1000,
+    "height": 1000,
+    "layers": 2
+  },
+  "parts": [
+    {
+      "id": "J51",
+      "symbol": {
+        "name": "LEGACY_4P",
+        "designator": "J",
+        "raw": true,
+        "pitch": 40,
+        "graphics": [
+          {
+            "type": "RECT",
+            "body": {
+              "dotX1": -30,
+              "dotX2": 30,
+              "dotY1": -80,
+              "dotY2": 80
+            }
+          }
+        ],
+        "pins": [
+          {
+            "num": 1,
+            "name": "P1",
+            "x": 40,
+            "y": 60,
+            "rotation": 180,
+            "length": 10
+          },
+          {
+            "num": 2,
+            "name": "P2",
+            "x": 40,
+            "y": 20,
+            "rotation": 180,
+            "length": 10
+          },
+          {
+            "num": 3,
+            "name": "P3",
+            "x": 40,
+            "y": -20,
+            "rotation": 180,
+            "length": 10
+          },
+          {
+            "num": 4,
+            "name": "P4",
+            "x": 40,
+            "y": -60,
+            "rotation": 180,
+            "length": 10
+          }
+        ]
+      },
+      "footprint": {
+        "auto": "HDR4",
+        "pitch": 100,
+        "hole": 40
+      },
+      "pins": {
+        "1": "PWR",
+        "2": "CMD",
+        "3": "RSP",
+        "4": "RETURN"
+      }
+    },
+    {
+      "id": "J52",
+      "symbol": {
+        "name": "TARGET_4P",
+        "designator": "J",
+        "raw": true,
+        "pitch": 40,
+        "graphics": [
+          {
+            "type": "RECT",
+            "body": {
+              "dotX1": -30,
+              "dotX2": 30,
+              "dotY1": -80,
+              "dotY2": 80
+            }
+          }
+        ],
+        "pins": [
+          {
+            "num": 1,
+            "name": "P1",
+            "x": -40,
+            "y": 60,
+            "rotation": 0,
+            "length": 10
+          },
+          {
+            "num": 2,
+            "name": "P2",
+            "x": -40,
+            "y": 20,
+            "rotation": 0,
+            "length": 10
+          },
+          {
+            "num": 3,
+            "name": "P3",
+            "x": -40,
+            "y": -20,
+            "rotation": 0,
+            "length": 10
+          },
+          {
+            "num": 4,
+            "name": "P4",
+            "x": -40,
+            "y": -60,
+            "rotation": 0,
+            "length": 10
+          }
+        ]
+      },
+      "footprint": {
+        "auto": "HDR4",
+        "pitch": 100,
+        "hole": 40
+      },
+      "pins": {
+        "1": "CMD",
+        "2": "PWR",
+        "3": "RSP",
+        "4": "RETURN"
+      }
+    }
+  ],
+  "sch": {
+    "place": {
+      "J51": [
+        360,
+        510,
+        0
+      ],
+      "J52": [
+        840,
+        510,
+        0
+      ]
+    },
+    "wires": [
+      {
+        "net": "PWR",
+        "points": [
+          [
+            400,
+            570
+          ],
+          [
+            550,
+            570
+          ],
+          [
+            550,
+            530
+          ],
+          [
+            800,
+            530
+          ]
+        ]
+      },
+      {
+        "net": "CMD",
+        "points": [
+          [
+            400,
+            530
+          ],
+          [
+            480,
+            530
+          ],
+          [
+            480,
+            600
+          ],
+          [
+            620,
+            600
+          ],
+          [
+            620,
+            570
+          ],
+          [
+            800,
+            570
+          ]
+        ]
+      },
+      {
+        "net": "RSP",
+        "points": [
+          [
+            400,
+            490
+          ],
+          [
+            800,
+            490
+          ]
+        ]
+      },
+      {
+        "net": "RETURN",
+        "points": [
+          [
+            400,
+            450
+          ],
+          [
+            800,
+            450
+          ]
+        ]
+      }
+    ]
+  },
+  "pcb": {
+    "place": {
+      "J51": [
+        150,
+        500,
+        180
+      ],
+      "J52": [
+        850,
+        500,
+        180
+      ]
+    },
+    "tracks": [
+      {
+        "net": "PWR",
+        "layer": 1,
+        "width": 30,
+        "points": [
+          [
+            150,
+            650
+          ],
+          [
+            405,
+            650
+          ],
+          [
+            505,
+            550
+          ],
+          [
+            850,
+            550
+          ]
+        ]
+      },
+      {
+        "net": "CMD",
+        "layer": 2,
+        "width": 16,
+        "points": [
+          [
+            150,
+            550
+          ],
+          [
+            405,
+            550
+          ],
+          [
+            505,
+            650
+          ],
+          [
+            850,
+            650
+          ]
+        ]
+      },
+      {
+        "net": "RSP",
+        "layer": 1,
+        "width": 16,
+        "points": [
+          [
+            150,
+            450
+          ],
+          [
+            850,
+            450
+          ]
+        ]
+      },
+      {
+        "net": "RETURN",
+        "layer": 1,
+        "width": 30,
+        "points": [
+          [
+            150,
+            350
+          ],
+          [
+            850,
+            350
+          ]
+        ]
+      }
+    ]
+  }
+}

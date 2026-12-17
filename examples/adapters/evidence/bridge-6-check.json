@@ -1,0 +1,66 @@
+{
+  "proof": {
+    "version": "4.1.128.eafc08c8",
+    "mode": "OFFLINE",
+    "editor": "4.1.128",
+    "pages": 1,
+    "consistent": true,
+    "sessionClosed": true,
+    "before": {
+      "files": {
+        "BL-bridge-6.eprj3": "83f360ebcf11f4053c370fa1d32e6f28d8e2afe4261231d6cc7de10905fad4bd",
+        "pcb/PCB1.epcb2": "0cc6c95d17cf9729e4f917089c4df05f63b57ce90500a072db72bb8678ae503f",
+        "sch/Interface/Interface.ecfg": "a785cba0b328cd537ab7e6fcdb880be25a46e5ef4fd46eb4cb71d54304d4e6f4",
+        "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sch/Interface/P1.esch2": "55091258be4bc7f6bf2f50201e6fbf451680fd366355b594154faa9cebcfac1e"
+      },
+      "sha256": "6d877babd0887d920e361c42a998fad8b4d20666c706564f4599c6f19f3e863c"
+    },
+    "after": {
+      "files": {
+        "BL-bridge-6.eprj3": "83f360ebcf11f4053c370fa1d32e6f28d8e2afe4261231d6cc7de10905fad4bd",
+        "pcb/PCB1.epcb2": "0cc6c95d17cf9729e4f917089c4df05f63b57ce90500a072db72bb8678ae503f",
+        "sch/Interface/Interface.ecfg": "a785cba0b328cd537ab7e6fcdb880be25a46e5ef4fd46eb4cb71d54304d4e6f4",
+        "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sch/Interface/P1.esch2": "55091258be4bc7f6bf2f50201e6fbf451680fd366355b594154faa9cebcfac1e"
+      },
+      "sha256": "6d877babd0887d920e361c42a998fad8b4d20666c706564f4599c6f19f3e863c"
+    },
+    "sourceUnchanged": true
+  },
+  "format": {
+    "P1.esch2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "Interface.ecfg": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "PCB1.epcb2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    }
+  },
+  "schematic": {
+    "count": 0,
+    "passed": true
+  },
+  "pcb": {
+    "count": 0,
+    "passed": true
+  },
+  "matching": true
+}

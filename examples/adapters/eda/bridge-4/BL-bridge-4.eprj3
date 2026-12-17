@@ -1,0 +1,72 @@
+{
+  "name": "BL-bridge-4",
+  "owner_uuid": "ce5e053d3e2db84a912f3efb32eb1f2c",
+  "creator_uuid": "ce5e053d3e2db84a912f3efb32eb1f2c",
+  "created_at": "2026-12-17 22:32:45",
+  "updated_at": "2026-12-17 22:32:45",
+  "modifier_uuid": "ce5e053d3e2db84a912f3efb32eb1f2c",
+  "content": "",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "",
+  "branch_uuid": "",
+  "pcb_count": 1,
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "b75051ec055cde45": {
+        "uuid": "b75051ec055cde45",
+        "title": "Board1",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "225e2e8c8b1c5030": {
+        "uuid": "225e2e8c8b1c5030",
+        "name": "Interface",
+        "board": "b75051ec055cde45",
+        "source": "",
+        "version": "1797517965073",
+        "updateTime": 1797517965073
+      }
+    },
+    "sheets": {
+      "3099c0c4b1ffb4bf": {
+        "uuid": "3099c0c4b1ffb4bf",
+        "title": "P1",
+        "schematic_uuid": "225e2e8c8b1c5030",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797517965075",
+        "updateTime": 1797517965075
+      }
+    },
+    "pcbs": {
+      "f51499a735f903ae": {
+        "uuid": "f51499a735f903ae",
+        "title": "PCB1",
+        "board": "b75051ec055cde45",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1797517965065",
+        "updateTime": 1797517965065
+      }
+    },
+    "panels": {},
+    "blockSymbols": {},
+    "owner": {
+      "uuid": "ce5e053d3e2db84a912f3efb32eb1f2c"
+    },
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "",
+    "settings": {}
+  }
+}

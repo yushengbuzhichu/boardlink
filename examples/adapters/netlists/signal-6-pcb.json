@@ -1,0 +1,63 @@
+{
+  "version": "2.0.0",
+  "components": [
+    {
+      "designator": "J51",
+      "pins": [
+        {
+          "number": "1",
+          "net": "PWR"
+        },
+        {
+          "number": "2",
+          "net": "RET_A"
+        },
+        {
+          "number": "3",
+          "net": "CMD"
+        },
+        {
+          "number": "4",
+          "net": "RSP"
+        },
+        {
+          "number": "5",
+          "net": "ENABLE"
+        },
+        {
+          "number": "6",
+          "net": "RET_B"
+        }
+      ]
+    },
+    {
+      "designator": "J52",
+      "pins": [
+        {
+          "number": "1",
+          "net": "PWR"
+        },
+        {
+          "number": "2",
+          "net": "RET_A"
+        },
+        {
+          "number": "3",
+          "net": "RSP"
+        },
+        {
+          "number": "4",
+          "net": "CMD"
+        },
+        {
+          "number": "5",
+          "net": "ENABLE"
+        },
+        {
+          "number": "6",
+          "net": "RET_B"
+        }
+      ]
+    }
+  ]
+}

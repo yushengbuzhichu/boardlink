@@ -1,0 +1,420 @@
+{
+  "name": "BL-signal-6",
+  "sheet": {
+    "schematic": "Interface",
+    "name": "P1"
+  },
+  "board": {
+    "width": 1000,
+    "height": 1000,
+    "layers": 2
+  },
+  "parts": [
+    {
+      "id": "J51",
+      "symbol": {
+        "name": "LEGACY_6P",
+        "designator": "J",
+        "raw": true,
+        "pitch": 40,
+        "graphics": [
+          {
+            "type": "RECT",
+            "body": {
+              "dotX1": -30,
+              "dotX2": 30,
+              "dotY1": -120,
+              "dotY2": 120
+            }
+          }
+        ],
+        "pins": [
+          {
+            "num": 1,
+            "name": "P1",
+            "x": 40,
+            "y": 100,
+            "rotation": 180,
+            "length": 10
+          },
+          {
+            "num": 2,
+            "name": "P2",
+            "x": 40,
+            "y": 60,
+            "rotation": 180,
+            "length": 10
+          },
+          {
+            "num": 3,
+            "name": "P3",
+            "x": 40,
+            "y": 20,
+            "rotation": 180,
+            "length": 10
+          },
+          {
+            "num": 4,
+            "name": "P4",
+            "x": 40,
+            "y": -20,
+            "rotation": 180,
+            "length": 10
+          },
+          {
+            "num": 5,
+            "name": "P5",
+            "x": 40,
+            "y": -60,
+            "rotation": 180,
+            "length": 10
+          },
+          {
+            "num": 6,
+            "name": "P6",
+            "x": 40,
+            "y": -100,
+            "rotation": 180,
+            "length": 10
+          }
+        ]
+      },
+      "footprint": {
+        "auto": "HDR6",
+        "pitch": 100,
+        "hole": 40
+      },
+      "pins": {
+        "1": "PWR",
+        "2": "RET_A",
+        "3": "CMD",
+        "4": "RSP",
+        "5": "ENABLE",
+        "6": "RET_B"
+      }
+    },
+    {
+      "id": "J52",
+      "symbol": {
+        "name": "TARGET_6P",
+        "designator": "J",
+        "raw": true,
+        "pitch": 40,
+        "graphics": [
+          {
+            "type": "RECT",
+            "body": {
+              "dotX1": -30,
+              "dotX2": 30,
+              "dotY1": -120,
+              "dotY2": 120
+            }
+          }
+        ],
+        "pins": [
+          {
+            "num": 1,
+            "name": "P1",
+            "x": -40,
+            "y": 100,
+            "rotation": 0,
+            "length": 10
+          },
+          {
+            "num": 2,
+            "name": "P2",
+            "x": -40,
+            "y": 60,
+            "rotation": 0,
+            "length": 10
+          },
+          {
+            "num": 3,
+            "name": "P3",
+            "x": -40,
+            "y": 20,
+            "rotation": 0,
+            "length": 10
+          },
+          {
+            "num": 4,
+            "name": "P4",
+            "x": -40,
+            "y": -20,
+            "rotation": 0,
+            "length": 10
+          },
+          {
+            "num": 5,
+            "name": "P5",
+            "x": -40,
+            "y": -60,
+            "rotation": 0,
+            "length": 10
+          },
+          {
+            "num": 6,
+            "name": "P6",
+            "x": -40,
+            "y": -100,
+            "rotation": 0,
+            "length": 10
+          }
+        ]
+      },
+      "footprint": {
+        "auto": "HDR6",
+        "pitch": 100,
+        "hole": 40
+      },
+      "pins": {
+        "1": "PWR",
+        "2": "RET_A",
+        "3": "RSP",
+        "4": "CMD",
+        "5": "ENABLE",
+        "6": "RET_B"
+      }
+    }
+  ],
+  "sch": {
+    "place": {
+      "J51": [
+        360,
+        510,
+        0
+      ],
+      "J52": [
+        840,
+        510,
+        0
+      ]
+    },
+    "wires": [
+      {
+        "net": "PWR",
+        "points": [
+          [
+            400,
+            610
+          ],
+          [
+            800,
+            610
+          ]
+        ]
+      },
+      {
+        "net": "RET_A",
+        "points": [
+          [
+            400,
+            570
+          ],
+          [
+            800,
+            570
+          ]
+        ]
+      },
+      {
+        "net": "CMD",
+        "points": [
+          [
+            400,
+            530
+          ],
+          [
+            550,
+            530
+          ],
+          [
+            550,
+            490
+          ],
+          [
+            800,
+            490
+          ]
+        ]
+      },
+      {
+        "net": "RSP",
+        "points": [
+          [
+            400,
+            490
+          ],
+          [
+            480,
+            490
+          ],
+          [
+            480,
+            550
+          ],
+          [
+            620,
+            550
+          ],
+          [
+            620,
+            530
+          ],
+          [
+            800,
+            530
+          ]
+        ]
+      },
+      {
+        "net": "ENABLE",
+        "points": [
+          [
+            400,
+            450
+          ],
+          [
+            800,
+            450
+          ]
+        ]
+      },
+      {
+        "net": "RET_B",
+        "points": [
+          [
+            400,
+            410
+          ],
+          [
+            800,
+            410
+          ]
+        ]
+      }
+    ]
+  },
+  "pcb": {
+    "place": {
+      "J51": [
+        150,
+        500,
+        180
+      ],
+      "J52": [
+        850,
+        500,
+        180
+      ]
+    },
+    "tracks": [
+      {
+        "net": "PWR",
+        "layer": 1,
+        "width": 30,
+        "points": [
+          [
+            150,
+            750
+          ],
+          [
+            850,
+            750
+          ]
+        ]
+      },
+      {
+        "net": "RET_A",
+        "layer": 1,
+        "width": 30,
+        "points": [
+          [
+            150,
+            650
+          ],
+          [
+            850,
+            650
+          ]
+        ]
+      },
+      {
+        "net": "CMD",
+        "layer": 1,
+        "width": 16,
+        "points": [
+          [
+            150,
+            550
+          ],
+          [
+            395,
+            550
+          ],
+          [
+            495,
+            450
+          ],
+          [
+            850,
+            450
+          ]
+        ]
+      },
+      {
+        "net": "RSP",
+        "layer": 2,
+        "width": 16,
+        "points": [
+          [
+            150,
+            450
+          ],
+          [
+            395,
+            450
+          ],
+          [
+            495,
+            550
+          ],
+          [
+            850,
+            550
+          ]
+        ]
+      },
+      {
+        "net": "ENABLE",
+        "layer": 1,
+        "width": 16,
+        "points": [
+          [
+            150,
+            350
+          ],
+          [
+            850,
+            350
+          ]
+        ]
+      },
+      {
+        "net": "RET_B",
+        "layer": 1,
+        "width": 30,
+        "points": [
+          [
+            150,
+            250
+          ],
+          [
+            850,
+            250
+          ]
+        ]
+      }
+    ]
+  }
+}

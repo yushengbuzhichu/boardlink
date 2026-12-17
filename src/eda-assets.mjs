@@ -80,6 +80,11 @@ export async function editorViews(sheets,tab,request) {
     pad={x:p.getState_X(),y:p.getState_Y(),ref,number,net,netMatches:net===expectedNet};
   }
   result.pcb=await render(pcbTab,pad,42);
+  if(request.pcbNetlist){
+    const raw=await eda.pcb_Net.getNetlist('JLCEDA');
+    if(!raw||!JSON.parse(raw)?.components)throw Error('PCB 未返回有效的 JLCEDA 网表');
+    result.pcb.netlist=raw;
+  }
   if(request.drc){
     const check=await eda.pcb_Drc.checkDetailed({includeGroups:true});
     if (!check || !Number.isInteger(check.totalCount) || check.failedItems!==0)throw Error('PCB 检查结果不完整');
