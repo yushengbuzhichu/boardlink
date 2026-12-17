@@ -13,6 +13,8 @@ import {reproduceMutation} from '/src/campaign.mjs';
 import {RELEASE} from '/src/report.mjs';
 import {fixedView,blank,simulateFixed,exportFixed} from './fixed.mjs';
 import {readSheet} from '/src/schedule.mjs';
+import {patchAssembly} from '/src/bindings.mjs';
+import {createDraft,draftView,addBoard,savePort,connectDraft} from './builder.mjs';
 
 const $=q=>document.querySelector(q),all=q=>Array.from(document.querySelectorAll(q));
 const app=$('#app'),modal=$('#modal'),notice=$('#notice'),file=$('#file');
@@ -71,6 +73,7 @@ function render(){
 }
 function rigFrom(data,key){
   const sys=assembleRig(data,key),baseline=assembleRig(data,'v1');
+  s.bindings={};s.draft=null;
   Object.assign(s,{sys,baseline,variant:key,rigVariant:key,scene:variants[key],cable:'H2',focus:0,prior:null,plan:null,importRig:false,liveRig:null,changeNote:''});
 }
 function pairFrom(lib,id){
@@ -150,11 +153,20 @@ async function importFile(f){
     s.fixed.sim=f.name.includes('simulated-');return paintFixed();
   }
   const data=parseJSON(raw);
+  if(fileAction==='draft'){
+    const d=s.draft;
+    if(!d)throw Error('装配草稿已关闭');
+    const parsed=readNetlist(data);
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+    const count=Object.keys(d.uploads).length+1,id='upload-'+count;
+    d.uploads[id]={label:'网表 '+count,netlist:data,source:{type:'JLCEDA',sha256:hash}};
+    d.source=id;d.formName=null;d.selection=[];paintDraft();return;
+  }
   if(fileAction==='project'){
     const p=data.project??data;
     if(p.schema===SYSTEM_SCHEMA){
       const sys=normalizeSystem(p);
-      Object.assign(s,{sys,variant:'custom',scene:'导入的装配',cable:sys.harnesses[0].id,focus:0,baseline:s.comparison??null,prior:null,plan:null,liveRig:null,importRig:true});
+      Object.assign(s,{sys,variant:'custom',scene:'导入的装配',cable:sys.harnesses[0].id,focus:0,baseline:s.comparison??null,prior:null,plan:null,liveRig:null,importRig:true,bindings:{},draft:null});
       await go('overview');toast('已从配置重新计算整机');return;
     }
     if(p.schema===SCHEMA){
@@ -207,7 +219,7 @@ async function readNative(id,extra={}){
   return record;
 }
 async function refreshRig(){
-  if(s.importRig&&s.page==='overview')throw Error('自定义配置没有绑定工程。请在 EDA 联动页选择工程，或导入新配置。');
+  if(s.importRig&&s.page==='overview')return refreshBindings();
   const key=s.importRig?'v2':s.rigVariant;
   const kit=structuredClone(s.data.rig),ids=Array.from(new Set([...Object.values(boardIds(key)),'motor-v1'])),proofs={};
   const held=s.sys;
@@ -258,7 +270,7 @@ async function refreshPair(){
   });
 }
 function showFocus(id,ref,number,net){
-  if(!id)throw Error('此配置未关联原生工程，可在 EDA 联动页选择本地工程。');
+  if(!id||id.startsWith('upload-'))throw Error('此配置未关联原生工程，可在 EDA 联动页选择本地工程。');
   focusTarget={id,ref,number,net};
   zoomRecord=s.records[id]??offline(id,s);
   dialog('嘉立创 EDA 专业版 · 交叉定位',focusIntro(s,id,ref,number,net),true);
@@ -328,8 +340,72 @@ async function prepareFixed(distance=3){
     observations:blank(plan),sim:false,flipAt:plan.total?String(Math.min(17,plan.total)):''};
   paintFixed();
 }
+async function refreshBindings(){
+  const bound=Object.entries(s.bindings??{}).filter(([,k])=>k&&!k.startsWith('upload-'));
+  if(!bound.length)throw Error('当前配置没有绑定可重读工程');
+  const original=s.sys,proofs=Object.create(null),updates=Object.create(null);
+  await edaAction('从专业版重读已绑定工程',async()=>{
+    const cache=new Map();
+    for(const [i,[unit,id]] of bound.entries()){
+      cliProgress((i+1)+' / '+bound.length+'　'+unit,'核对实际位号、针号和网名是否仍与当前声明对应。');
+      if(!cache.has(id))cache.set(id,await readNative(id));
+      const r=cache.get(id);updates[unit]={netlist:r.netlist,sha256:r.source.sha256};
+      proofs[unit]={...r.proof,...r.source};
+    }
+    if(s.sys!==original)throw Error('读取过程中系统输入已变更，请重试');
+    const {project}=patchAssembly(original,updates);
+    Object.assign(s,{sys:project,liveRig:proofs,focus:0,plan:null,draft:null});
+    s.edaMessage='已核验 '+bound.length+' / '+project.boards.length+' 块板，保留未绑定板的配置。';
+    close();toast(s.edaMessage);
+  });
+}
+function paintDraft(keep=false){
+  const top=modal.scrollTop;
+  dialog('组建整机 · 工作草稿',draftView(s,s.draft),true);
+  if(keep)modal.scrollTop=top;
+}
+function rememberDraft(){
+  const d=s.draft;
+  if(d.step==='boards'&&$('#draft-title')){
+    d.system.title=$('#draft-title').value.trim();
+    d.formName=$('#draft-name').value;d.formId=$('#draft-id').value;
+  }
+  if(d.step==='pins')savePort(d,modal);
+}
+function editDraft(op,v){
+  if(op==='builder'){
+    s.draft=createDraft(s);s.draft.uploads={...s.uploads};paintDraft();return;
+  }
+  const d=s.draft;
+  if(!d)throw Error('请重新打开整机工作草稿');
+  const info=d.system;
+  rememberDraft();
+  if(op==='draft-tab')d.step=v;
+  else if(op==='draft-empty'){const fresh=createDraft(s,true);fresh.uploads=d.uploads;s.draft=fresh;}
+  else if(op==='draft-upload')return selectFile('draft');
+  else if(op==='draft-add')addBoard(s,d,modal);
+  else if(op==='draft-save-pins'){toast('本端口已保存到装配草稿');}
+  else if(op==='draft-rebind'){
+    const b=info.boards[Number(v)];d.editing=b.id;d.source=d.bindings[b.id]??d.source;d.selection=b.ports.map(p=>p.ref);
+  }else if(op==='draft-cancel-edit'){
+    d.editing=null;d.formName=null;d.formId=null;d.selection=[];
+  }else if(op==='draft-exclude'){
+    const b=info.boards[Number(v)];
+    if(info.harnesses.some(h=>[h.from,h.to].some(k=>k.startsWith(b.id+'/'))))throw Error('请先在连接线束页将该板占用的线束移出草稿');
+    info.boards.splice(Number(v),1);delete d.bindings[b.id];d.editing=null;d.formId=null;d.formName=null;d.selection=[];
+  }else if(op==='draft-connect')connectDraft(d,modal);
+  else if(op==='draft-disconnect')info.harnesses.splice(Number(v),1);
+  else if(op==='draft-apply'){
+    const sys=normalizeSystem(info);
+    Object.assign(s,{sys,cable:sys.harnesses[0].id,focus:0,bindings:d.bindings,uploads:d.uploads,variant:'custom',scene:'自定义装配',
+      importRig:true,prior:null,plan:null,baseline:s.comparison??null,liveRig:null,draft:null});
+    close();render();toast('已载入装配。导出整机配置可保存本次修改。');return;
+  }
+  paintDraft();
+}
 async function action(key){
   const [op,v,k]=key.split(':'),rest=key.slice(op.length+1);
+  if(op==='builder'||op.startsWith('draft-'))return editDraft(op,v);
   switch(op){
     case 'fixed':return s.fixed?paintFixed():prepareFixed();
     case 'fixed-sim':simulateFixed(s.fixed);return paintFixed();
@@ -358,16 +434,17 @@ async function action(key){
     case 'undo-rig':if(s.prior){s.sys=s.prior;s.prior=null;s.plan=null;s.focus=0;render();toast('已恢复调整前的装配');}return;
     case 'save-rig-base':s.comparison=structuredClone(s.sys);s.baseline=s.comparison;render();toast('已保存本次页面内的比较基准，导入同线束配置后可比较');return;
     case 'view-board':{
-      const id=s.importRig?null:boardIds(s.rigVariant)[v];
+      const id=s.importRig?s.bindings?.[v]:boardIds(s.rigVariant)[v];
       return showFocus(id);
     }
     case 'pin':{
       const p=inspectSystem(s.sys).pins[rest];
       if(!p)throw Error('针脚不在当前装配中');
-      if(s.importRig||!boardIds(s.rigVariant)[p.unit]){
+      const id=s.importRig?s.bindings?.[p.unit]:boardIds(s.rigVariant)[p.unit];
+      if(!id||id.startsWith('upload-')){
         return dialog('针脚声明','<h3>'+E(p.id)+'</h3><p>'+E(p.board+' · '+p.net+' · '+p.role)+'</p><div class="message mt">导入的配置未绑定工程。可在 EDA 联动页选择相应工程再定位。</div>');
       }
-      return showFocus(boardIds(s.rigVariant)[p.unit],p.ref,p.number,p.net);
+      return showFocus(id,p.ref,p.number,p.net);
     }
     case 'straight':case 'reverse':case 'empty':return setPair({...s.pair,wires:makeWires(s.pair.left,s.pair.right,op)});
     case 'pair-fix':{
@@ -476,8 +553,21 @@ async function action(key){
 }
 
 async function changed(node){
-  const [op,index]=node.dataset.control.split(':'),v=node.value;
+  const [op,index,sub]=node.dataset.control.split(':'),v=node.value;
   switch(op){
+    case 'draft-source':rememberDraft();s.draft.source=v;s.draft.formName=null;s.draft.selection=[];return paintDraft();
+    case 'draft-port':{
+      try{savePort(s.draft,modal);}catch(e){node.value=s.draft.currentPort;throw e;}
+      s.draft.currentPort=v;return paintDraft();
+    }
+    case 'draft-role':if(v==='nc')$('[data-control="draft-required:'+index+'"]').value='no';return;
+    case 'draft-wire':case 'draft-lock':{
+      const h=s.draft.system.harnesses[Number(index)];
+      if(op==='draft-lock')h.wires[Number(sub)].locked=node.checked;
+      else try{h.wires=swapTarget(h.wires,Number(sub),v);}catch(e){node.value=h.wires[Number(sub)].b??'';throw e;}
+      const open=all('#modal details').map(x=>x.open);paintDraft(true);
+      all('#modal details').forEach((x,i)=>x.open=open[i]);return;
+    }
     case 'distance':return prepareFixed(Number(v));
     case 'fixed-hyp':s.fixed.hypothesis=v;return;
     case 'fixed-val':{

@@ -14,14 +14,15 @@ export function overview(s){
   const selector=pick('scene',scene,custom?'custom':variant,'装配工况');
   const title=`<div class="heading"><div><span class="eyebrow">整机检查　/　${s.liveRig?'专业版实时网表':s.importRig?'本地系统配置':'工程网表回放'}</span>
     <div class="row"><h1>${E(sys.title)}</h1>${badge(c.status)}</div></div>
-    <div class="row end">${selector}${btn('edit-rig','装配参数','gear')}${btn('exports','导出','down','primary')}</div></div>`;
+    <div class="row end">${selector}${btn('builder','组建整机','plus')}${btn('edit-rig','装配参数','gear')}${btn('exports','导出','down','primary')}</div></div>`;
   const stats=`<div class="stats">${stat('板卡 / 线束',k.boards+' / '+k.cables,k.wires+' 芯 · '+Object.keys(c.pins).length+' 个端点')}
     ${stat('已连接线芯',k.connected+' / '+k.wires,k.nets+' 个导通网络')}
     ${stat('检查冲突',compact(k.conflict),k.pending+' 项待确认',k.conflict?'conflict':k.pending?'pending':'pass')}
     ${stat('受影响端点',compact(touched.size),diff?'较基准新增 '+diff.added.length+' 项':prior?'调整前 '+inspectSystem(prior).counts.conflict+' 项冲突':'按网络去重',touched.size?'pending':'pass')}</div>`;
   const message=f?`<div class="legend"><span><i class="hot"></i>证据路径</span><span><i class="reach"></i>同网受影响</span><span><i></i>其他线芯</span><span class="note">点击板卡看原图，点击线束调线序</span></div>`:
     '<div class="legend"><span><i class="safe"></i>已声明的连接均通过</span><span class="note">点击板卡看原图，点击线束调线序</span></div>';
-  const graph=`<section class="panel">${section('跨板连接图','',s.importRig?btn('import','导入配置','up','sm'):btn('refresh-rig','从专业版重读','refresh','sm soft',s.edaBusy?'disabled':''))}
+  const bound=Object.values(s.bindings??{}).some(k=>k&&!k.startsWith('upload-'));
+  const graph=`<section class="panel">${section('跨板连接图','',s.importRig&&!bound?btn('import','导入配置','up','sm'):btn('refresh-rig',s.importRig?'重读已绑定工程':'从专业版重读','refresh','sm soft',s.edaBusy?'disabled':''))}
     <div class="plot rig-plot">${rigDiagram(sys,c,f)}${compactRig(sys,c,f)}</div>${message}</section>`;
   const issues=c.findings.map((x,i)=>`<button data-act="issue:${i}" class="issue ${x.level} ${i===focus?'selected':''}" aria-pressed="${i===focus}">
     <span class="num">${compact(i+1)}</span><span class="grow"><b>${E(x.title)}</b><small>${E(x.code)}　·　${x.affected.length} 个端点</small></span>${icon('chev')}</button>`).join('');
@@ -53,7 +54,7 @@ function pathPanel(s,c,f){
       return via+`<button class="path-node ${i===0||last?'key':''}" data-act="pin:${E(v.pin)}" title="查看 ${E(v.pin)} 的专业版定位"><small>${E(p.unit)}</small><b>${E(p.ref+'.'+p.number)}</b><code>${E(p.net||'未标注')}</code></button>`;
     }).join('')}</div>
     <div class="path-footer"><p class="footnote">${E(f.boards.join('　/　'))}　·　${f.pathWires.length} 段线芯，板内依网表同网连接</p>
-    ${s.importRig?'<small>配置导入模式，原生定位需绑定工程</small>':btn('pin:'+target(f),'定位到原理图与 PCB','probe','sm soft')}</div></section>`;
+    ${s.importRig&&!s.bindings?.[target(f).split('/')[0]]?'<small>配置导入模式，原生定位需绑定工程</small>':btn('pin:'+target(f),'定位到原理图与 PCB','probe','sm soft')}</div></section>`;
 }
 function target(f){return f.path.find(x=>x.pin.startsWith('DRV/'))?.pin??f.path[0].pin;}
 export function listIssues(s){

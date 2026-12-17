@@ -24,8 +24,10 @@ function board(x,y,w,h,id,name,desc,hot,side='right') {
 }
 
 export function rigDiagram(s,r,focus){
-  if(s.boards.length!==4||!['CTRL','HUB','DRV','SEN'].every(k=>s.boards.some(b=>b.id===k))||
-     !['H1','H2','H3'].every(k=>s.harnesses.some(h=>h.id===k)))return genericDiagram(s,r,focus);
+  const layout={H1:['CTRL/J10','HUB/J20',8],H2:['HUB/J21','DRV/J30',6],H3:['HUB/J22','SEN/J40',5]};
+  if(s.boards.length!==4||s.harnesses.length!==3||
+     !s.harnesses.every(h=>Object.hasOwn(layout,h.id)&&layout[h.id][0]===h.from&&
+       layout[h.id][1]===h.to&&layout[h.id][2]===h.wires.length))return genericDiagram(s,r,focus);
   const active=new Set(focus?.pathWires??[]),affected=new Set(focus?.wires??[]);
   const trace=focus?.level==='pending'?color.pending:color.conflict;
   const boxes={CTRL:[18,128,164,100],HUB:[337,100,168,156],DRV:[661,26,173,99],SEN:[661,231,173,99]};
@@ -58,11 +60,37 @@ export function rigDiagram(s,r,focus){
     if(b.id==='HUB')out+=area(501,123,8,34,3,'#496675')+area(501,199,8,34,3,'#496675');
   }
   if(focus?.boards.includes('SEN')&&!hitUnits.has('SEN'))out+=text(746,218,'共享网络受影响','svg-tag','middle','#b2692c');
-  if(focus?.code==='POWER_SHORT')out+=area(314,29,216,32,6,'#fff0ec','#f4b6a9')+text(422,50,'5 V → GND   /   跨板导通','svg-alert','middle',trace);
+  if(focus?.code==='POWER_SHORT')out+=area(296,29,252,32,6,'#fff0ec','#f4b6a9')+text(422,50,shorten(r.pins[focus.path[0].pin].net,11)+' → '+shorten(r.pins[focus.path.at(-1).pin].net,10)+'   /   跨板导通','svg-alert','middle',trace);
   return out+'</svg>';
 }
 function genericDiagram(s,r,focus){
-  return '<div class="generic">'+s.harnesses.map(h=>'<button class="generic-link" data-act="cable:'+E(h.id)+'"><b>'+E(h.from)+'</b><span>'+E(h.id)+' · '+h.wires.length+' 芯</span><b>'+E(h.to)+'</b></button>').join('')+'</div>';
+  const path=new Set(focus?.pathWires??[]),near=new Set(focus?.wires??[]);
+  const byUnit=new Map(s.boards.map(b=>[b.id,b]));
+  const port=k=>{const [id,ref]=k.split('/'),b=byUnit.get(id);return {b,p:b.ports.find(p=>p.ref===ref)};};
+  const endpoint=(v,key,x,side)=>{
+    const hot=focus?.path.some(x=>x.pin.startsWith(key+'.'));
+    const textId=shorten(v.b.id,12),title=shorten(v.b.name,9),desc=shorten(v.p.ref,9)+' / '+v.p.pins.length+' 针';
+    return '<g class="hit" tabindex="0" role="button" aria-label="查看 '+E(key)+'" data-act="view-board:'+E(v.b.id)+'"><title>'+E(v.b.name+' · '+key)+'</title>'+
+      board(x,32,207,103,textId,title,desc,hot,side)+'</g>';
+  };
+  return '<div class="generic">'+s.harnesses.map(h=>{
+    const A=port(h.from),B=port(h.to);
+    const at=(idx,count)=>82+(idx-(count-1)/2)*Math.min(8,66/Math.max(1,count-1));
+    const curves=h.wires.map(w=>{
+      const k=h.id+':'+w.id,ai=A.p.pins.findIndex(x=>x.number===w.a),bi=B.p.pins.findIndex(x=>x.number===w.b);
+      const y=at(ai,A.p.pins.length),end=bi<0?y:at(bi,B.p.pins.length);
+      const hot=path.has(k),missing=w.b===null;
+      const stroke=hot||missing?color[focus?.level??'conflict']:near.has(k)?'#ec9d85':focus?'#b4c8ce':'#329782';
+      const d='M226 '+y+' C385 '+y+' 467 '+end+' 626 '+end;
+      return {hot,shape:'<g><title>'+E(k+'　'+w.a+' → '+(w.b??'未接'))+'</title>'+line(d,stroke,hot?3.5:h.wires.length>16?1.1:2.3,missing?'stroke-dasharray="6 5"':'')+'</g>'};
+    }).sort((a,b)=>Number(a.hot)-Number(b.hot)).map(x=>x.shape).join('');
+    const label=shorten(h.id,13)+' · '+h.wires.length+' 芯';
+    return '<svg class="custom-harness" viewBox="0 0 852 167" role="img" aria-label="'+E(h.from+' 通过 '+h.id+' 连接 '+h.to)+'">'+
+      '<g class="hit" data-act="cable:'+E(h.id)+'" tabindex="0" role="button" aria-label="编辑 '+E(h.id)+'">'+
+      area(222,5,410,150,0,'transparent')+curves+area(331,10,190,25,7,'white','#ccdcdf')+text(426,27,label,'svg-tag','middle','#246967')+
+      text(426,149,shorten(h.wires.map(w=>w.b??'−').join(' · '),50),'svg-small','middle')+'</g>'+
+      endpoint(A,h.from,19,'right')+endpoint(B,h.to,626,'left')+'</svg>';
+  }).join('')+'</div>';
 }
 export function pairDiagram(project,result){
   const {left,right}=project;

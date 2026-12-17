@@ -6,13 +6,30 @@ import {parseJSON,readNetlist} from './netlist.mjs';
 import {normalizeSystem} from './system.mjs';
 import {digest,readProject} from './eda.mjs';
 import {batchCSV,systemCSV,systemHTML} from './system-report.mjs';
+import {patchAssembly,bindingManifest,BINDING_SCHEMA} from './bindings.mjs';
 
 export const rigNames=['v1','v2','locked','overload','unknown','crossed'];
 export const samplePath=id=>join(root,'examples/system/eda',id,'BL-'+id+'.eprj3');
 export async function loadSystem(key,{native=false,work,onBoard}={}){
   if(!rigNames.includes(key)) {
-    if(native)throw new Error('自定义整机请用 EDA 联动读取后导出的系统配置');
     const input=parseJSON(await readFile(key,'utf8'));
+    if(input?.schema===BINDING_SCHEMA){
+      const {template,entries}=bindingManifest(input);
+      const updates=Object.create(null),proofs=Object.create(null);
+      for(const entry of entries){
+        const {id,schematic}=entry;
+        const file=native?entry.project:entry.netlist;
+        if(!file)throw Error(id+' 缺少'+(native?'原生工程路径':'网表路径，请提供离线文件或启用 --native'));
+        const target=resolve(dirname(key),file);
+        if(onBoard)onBoard(id);
+        const live=native?await readProject(target,{work,schematic}):null;
+        const text=live?live.text:await readFile(target,'utf8');
+        updates[id]={netlist:parseJSON(text),sha256:digest(text)};
+        if(live)proofs[id]=live.proof;
+      }
+      return {...patchAssembly(template,updates),proofs};
+    }
+    if(native)throw new Error('原生重读需要提供含 .eprj3 路径的 boardlink-bindings/1 清单');
     return {project:normalizeSystem(input.project??input)};
   }
   const kit=rigLibrary(),proofs={};

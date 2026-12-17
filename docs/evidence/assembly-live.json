@@ -1,0 +1,221 @@
+{
+  "assembled": {
+    "method": "custom manifest via CLI vs. exported netlists",
+    "equal": true,
+    "counts": {
+      "boards": 4,
+      "cables": 3,
+      "wires": 19,
+      "connected": 19,
+      "nets": 8,
+      "conflict": 0,
+      "pending": 0
+    },
+    "budgets": [
+      {
+        "source": "CTRL/J10.1",
+        "net": "BUS_5V",
+        "maxMa": 900,
+        "drawMa": 810,
+        "marginMa": 90,
+        "loads": [
+          {
+            "pin": "DRV/J30.1",
+            "drawMa": 620
+          },
+          {
+            "pin": "SEN/J40.1",
+            "drawMa": 190
+          }
+        ]
+      },
+      {
+        "source": "CTRL/J10.8",
+        "net": "AUX_3V3",
+        "maxMa": 300,
+        "drawMa": 35,
+        "marginMa": 265,
+        "loads": [
+          {
+            "pin": "SEN/J40.5",
+            "drawMa": 35
+          }
+        ]
+      }
+    ],
+    "proofs": {
+      "CTRL": {
+        "version": "4.1.128.eafc08c8",
+        "mode": "OFFLINE",
+        "editor": "4.1.128",
+        "pages": 1,
+        "consistent": true,
+        "sessionClosed": true,
+        "before": {
+          "files": {
+            "BL-control-8.eprj3": "fb972e38dc3868cb5a13adeef8a0cad96bb161d269af55c4e057ec2c8474f324",
+            "pcb/PCB1.epcb2": "bebb34c1702056083a0bb66aabd57233fda11cad041db9f6751cd8bded86eb90",
+            "sch/Interface/Interface.ecfg": "6f438b2b69627f857e5905562122329537b17394348d05bbe1885f88ae2104f6",
+            "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sch/Interface/P1.esch2": "04d0dad2bf3d6b8c4b150e6f5cf64b44d6bfc643b3139c50ba9057007bcb1a53"
+          },
+          "sha256": "009593d8523c8c6fbbde190bd66cd992e8a6ccd33e443219269f5110e5e8ad3a"
+        },
+        "after": {
+          "files": {
+            "BL-control-8.eprj3": "fb972e38dc3868cb5a13adeef8a0cad96bb161d269af55c4e057ec2c8474f324",
+            "pcb/PCB1.epcb2": "bebb34c1702056083a0bb66aabd57233fda11cad041db9f6751cd8bded86eb90",
+            "sch/Interface/Interface.ecfg": "6f438b2b69627f857e5905562122329537b17394348d05bbe1885f88ae2104f6",
+            "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sch/Interface/P1.esch2": "04d0dad2bf3d6b8c4b150e6f5cf64b44d6bfc643b3139c50ba9057007bcb1a53"
+          },
+          "sha256": "009593d8523c8c6fbbde190bd66cd992e8a6ccd33e443219269f5110e5e8ad3a"
+        },
+        "sourceUnchanged": true
+      },
+      "HUB": {
+        "version": "4.1.128.eafc08c8",
+        "mode": "OFFLINE",
+        "editor": "4.1.128",
+        "pages": 1,
+        "consistent": true,
+        "sessionClosed": true,
+        "before": {
+          "files": {
+            "BL-hub-3.eprj3": "8c10cc984aa08031aa9ee56dcece195cdb6d61f2bf0a651dfb308df15cf9e7b8",
+            "pcb/PCB1.epcb2": "3020c108845e5b966690b693b81327d9512066b02aab7538f912e02133cabd09",
+            "sch/Interface/Interface.ecfg": "a408baa2d4332722d9658a3c689224294a0373ef402c84f0f1707a60c08e2b38",
+            "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sch/Interface/P1.esch2": "148eda52b896a034318302a172f69310831c10d569fdacacdc6f2842b93c4a6f"
+          },
+          "sha256": "309ec00cb1a1a944c2c9b1451d592b41ac58ac6c2c04bf4f1d63a9cd4b6d83df"
+        },
+        "after": {
+          "files": {
+            "BL-hub-3.eprj3": "8c10cc984aa08031aa9ee56dcece195cdb6d61f2bf0a651dfb308df15cf9e7b8",
+            "pcb/PCB1.epcb2": "3020c108845e5b966690b693b81327d9512066b02aab7538f912e02133cabd09",
+            "sch/Interface/Interface.ecfg": "a408baa2d4332722d9658a3c689224294a0373ef402c84f0f1707a60c08e2b38",
+            "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sch/Interface/P1.esch2": "148eda52b896a034318302a172f69310831c10d569fdacacdc6f2842b93c4a6f"
+          },
+          "sha256": "309ec00cb1a1a944c2c9b1451d592b41ac58ac6c2c04bf4f1d63a9cd4b6d83df"
+        },
+        "sourceUnchanged": true
+      },
+      "DRV": {
+        "version": "4.1.128.eafc08c8",
+        "mode": "OFFLINE",
+        "editor": "4.1.128",
+        "pages": 1,
+        "consistent": true,
+        "sessionClosed": true,
+        "before": {
+          "files": {
+            "BL-motor-v1.eprj3": "8d668382a6d1f8c860c3599cf87d5b2dd7e17cfa7f032f10bcddad82c169ad60",
+            "pcb/PCB1.epcb2": "2866bda75cfac6baedb81e72aea3c4b583a0cd815774a614afd8bfbc8c8a421c",
+            "sch/Interface/Interface.ecfg": "9fa335a5634d357f5568bfab7c83c4923554c7d819141e88d6aa2469d41075b6",
+            "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sch/Interface/P1.esch2": "0d3051c5846ed4d7f1dbbb8077c37a14c87c495e971f8fc9e3a5804dc1c5d6b6"
+          },
+          "sha256": "332958a3ff69ddb3bff37c319ad8c09a6c61f0b952703d4597e0f91ec9811ccb"
+        },
+        "after": {
+          "files": {
+            "BL-motor-v1.eprj3": "8d668382a6d1f8c860c3599cf87d5b2dd7e17cfa7f032f10bcddad82c169ad60",
+            "pcb/PCB1.epcb2": "2866bda75cfac6baedb81e72aea3c4b583a0cd815774a614afd8bfbc8c8a421c",
+            "sch/Interface/Interface.ecfg": "9fa335a5634d357f5568bfab7c83c4923554c7d819141e88d6aa2469d41075b6",
+            "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sch/Interface/P1.esch2": "0d3051c5846ed4d7f1dbbb8077c37a14c87c495e971f8fc9e3a5804dc1c5d6b6"
+          },
+          "sha256": "332958a3ff69ddb3bff37c319ad8c09a6c61f0b952703d4597e0f91ec9811ccb"
+        },
+        "sourceUnchanged": true
+      },
+      "SEN": {
+        "version": "4.1.128.eafc08c8",
+        "mode": "OFFLINE",
+        "editor": "4.1.128",
+        "pages": 1,
+        "consistent": true,
+        "sessionClosed": true,
+        "before": {
+          "files": {
+            "BL-sense-5.eprj3": "33a82300d513a591bb53c3b1be0274b245df2add853e0981e68b60f87076548a",
+            "pcb/PCB1.epcb2": "47d6017e9733bcad7178d760f526d296ac4a883cd7ae998d3d156aa57cbd663b",
+            "sch/Interface/Interface.ecfg": "43c52d933b0f53c7ed85fca3103514c8bfbf1de59b342030c50182c32c03e2dc",
+            "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sch/Interface/P1.esch2": "12ffb0c78c50cb0361471fc960099be6eee84e3c4d47eb8934b4c331269dd01a"
+          },
+          "sha256": "2896b187e60bfcc011041604c53bbb3b3a8788a59851d1e3644590d37e38bdaa"
+        },
+        "after": {
+          "files": {
+            "BL-sense-5.eprj3": "33a82300d513a591bb53c3b1be0274b245df2add853e0981e68b60f87076548a",
+            "pcb/PCB1.epcb2": "47d6017e9733bcad7178d760f526d296ac4a883cd7ae998d3d156aa57cbd663b",
+            "sch/Interface/Interface.ecfg": "43c52d933b0f53c7ed85fca3103514c8bfbf1de59b342030c50182c32c03e2dc",
+            "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sch/Interface/P1.esch2": "12ffb0c78c50cb0361471fc960099be6eee84e3c4d47eb8934b4c331269dd01a"
+          },
+          "sha256": "2896b187e60bfcc011041604c53bbb3b3a8788a59851d1e3644590d37e38bdaa"
+        },
+        "sourceUnchanged": true
+      }
+    },
+    "batch": 72,
+    "replay": 126
+  },
+  "builder": {
+    "method": "two explicitly bound projects, roles and current reviewed in the local UI",
+    "status": "pass",
+    "counts": {
+      "boards": 2,
+      "cables": 1,
+      "wires": 4,
+      "connected": 4,
+      "nets": 4,
+      "conflict": 0,
+      "pending": 0
+    },
+    "budgets": [
+      {
+        "source": "CPU/J1.1",
+        "net": "5V_OUT",
+        "maxMa": 900,
+        "drawMa": 620,
+        "marginMa": 280,
+        "loads": [
+          {
+            "pin": "MOTOR/J2.1",
+            "drawMa": 620
+          }
+        ]
+      }
+    ],
+    "proofs": {
+      "CPU": {
+        "version": "4.1.128.eafc08c8",
+        "editor": "4.1.128",
+        "mode": "OFFLINE",
+        "sourceUnchanged": true,
+        "consistent": true,
+        "sessionClosed": true,
+        "files": 5,
+        "type": "eprj3",
+        "sha256": "0afdb4cdf089f07c83e040f560cb9a9cf4e47d1fa1210e77541e9eeef6678c62",
+        "projectSha256": "3d8cd1fb352659e091d1f435ec1d918909509489c28d4678059a97268c056924"
+      },
+      "MOTOR": {
+        "version": "4.1.128.eafc08c8",
+        "editor": "4.1.128",
+        "mode": "OFFLINE",
+        "sourceUnchanged": true,
+        "consistent": true,
+        "sessionClosed": true,
+        "files": 5,
+        "type": "eprj3",
+        "sha256": "58d158fabfffe4cc2214dc340181e12868be6a333a442181012356550dedc2d5",
+        "projectSha256": "73754a304ce795dbc5700589ee4308048fd728d52f1c9be6245a37934b51a672"
+      }
+    }
+  }
+}

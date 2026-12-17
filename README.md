@@ -24,6 +24,8 @@ node bin/boardlink.mjs serve --open
 
 ## 可复现实验
 
+使用自己的工程时，按[装配与绑定指南](docs/assembly.md)选择多个连接器，声明供电、通道和针脚要求。整机检查支持从空白组建新项目，也可以参考[四板实读清单](examples/system/live-assembly.json)。
+
 在「故障诊断 → 容错测点表」中模拟一次误记，或直接导入[错在第 17 行的模拟记录](examples/system/measurements/simulated-one-error.csv)。原装时连通表无法区分的双回地故障，在保留原装读数并拔开指定三端后，可以定位到 H2 第 6 芯。参见[判断依据、最少测试表与独立复算](docs/measurement.md)。
 
 |运行命令|预期结果|

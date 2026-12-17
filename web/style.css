@@ -309,3 +309,25 @@ body:has(dialog[open]){overflow:hidden}
  .via .ico{transform:rotate(90deg);order:-1}
  .plot:not(.rig-plot):has(.pair-svg):after{content:"可左右滑动查看另一端";display:block;padding:6px;font-size:11px;position:sticky;left:0;text-align:center;color:#516b78}
 }
+
+.inset{padding:16px;box-shadow:none}
+.ref-picker{max-height:180px;overflow:auto;border:1px solid var(--line);border-radius:7px;padding:7px 10px;background:#f9fbfc}
+.ref-picker label{padding:4px 0;overflow-wrap:anywhere}
+.ref-picker input{flex-shrink:0}
+.ref-picker label+label{border-top:1px solid #e2eaed}
+#modal .layout.two{align-items:start}
+#modal .field.grow{min-width:160px}
+#modal .tabs{flex-wrap:wrap}
+#modal td select{min-width:76px}
+#modal td [data-control^="draft-role"]{min-width:112px}
+#modal td [data-control^="draft-required"]{min-width:75px}
+#modal td [data-prop]{width:76px}
+#modal td [data-prop="service"]{width:100px}
+#modal td:has([data-prop]){padding-left:4px;padding-right:4px}
+#modal .layout .pick-source{flex-wrap:wrap}
+@media(max-width:880px){#modal .layout.two{grid-template-columns:1fr}}
+
+.generic .custom-harness{min-width:565px;max-height:240px;flex-shrink:0}
+.generic .custom-harness+.custom-harness{border-top:1px solid #d4e2e5;padding-top:7px}
+.generic:has(.custom-harness:only-child){min-height:235px;justify-content:center}
+@media(max-width:660px){.rig-plot>.generic{display:none}}
