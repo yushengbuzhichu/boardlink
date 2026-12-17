@@ -71,8 +71,12 @@ function inspectSegment(b,cable,issue){
       pairState='ambiguous';issue('PAIR_SIZE',id,'数据对编号对应的线芯数不为 2');
     }else {pairState='paired';pair=data[0].pair;}
   }else issue('PAIR_UNKNOWN',id,'没有完整的双绞对编号，无法从网表推断实际绞合','pending');
+  if(pair&&cable.dataPairs&&!cable.dataPairs.includes(pair))
+    issue('PAIR_GRADE',id,'当前使用的 '+pair+' 未列入已核对的数据线对');
+  for(const w of rows)if(w.allowed&&(!w.allowed.includes(w.source)||w.destination&&!w.allowed.includes(w.destination)))
+    issue('CORE_ROLE',id+':'+w.id,'线芯用途超出已声明范围，请复核线径和用途','conflict',[id+':'+w.id]);
   const polarity=cross?'reversed':data.length===2&&data.every(w=>w.compatible)?'straight':'unknown';
-  return {id,from,to,lengthM:cable.lengthM,loopOhm:cable.loopOhm,rows,pair,pairState,polarity};
+  return {id,from,to,lengthM:cable.lengthM,loopOhm:cable.loopOhm,dataPairs:cable.dataPairs,rows,pair,pairState,polarity};
 }
 
 function termination(b,topology,issue){

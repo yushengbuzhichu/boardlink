@@ -33,6 +33,7 @@
       "to": "LINE/J1",
       "lengthM": 18,
       "loopOhm": 3.2,
+      "dataPairs": ["D"],
       "wires": [
         {"id": "1", "a": "1", "b": "1", "pair": "P", "lockA": true, "lockB": true},
         {"id": "2", "a": "2", "b": "2", "pair": "Q", "lockA": true, "lockB": true},
@@ -48,6 +49,7 @@
       "to": "END/J1",
       "lengthM": 32,
       "loopOhm": 5.7,
+      "dataPairs": ["D"],
       "wires": [
         {"id": "1", "a": "1", "b": "1", "pair": "P", "lockA": true, "lockB": true},
         {"id": "2", "a": "2", "b": "2", "pair": "Q", "lockA": true, "lockB": true},

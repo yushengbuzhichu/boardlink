@@ -133,17 +133,22 @@ export function bindBus(config,netlists){
   check(byId.size===nodes.length&&Object.keys(netlists).every(id=>byId.has(id)),'板号重复或有额外网表');
   const ports=new Map(nodes.flatMap(n=>n.contacts.map(c=>[c.port,c])));
   const cables=list(config.cables,1,128,'干线线束').map(h=>{
-    named(h,['id','from','to','wires','lengthM','loopOhm'],'线束');
+    named(h,['id','from','to','wires','lengthM','loopOhm','dataPairs'],'线束');
     const id=token(h.id,'线束编号'),from=clean(h.from,'起点'),to=clean(h.to,'终点');
     check(ports.has(from)&&ports.has(to)&&from!==to,id+' 端口不存在或起止相同');
     const lengthM=positive(h.lengthM,id+' 长度 m',1e5);
     const loopOhm=h.loopOhm===undefined?null:positive(h.loopOhm,id+' 差分对直流往返电阻 Ω',1e4);
     const wires=list(h.wires,1,32,id+' 的线芯').map(w=>{
-      named(w,['id','a','b','pair','lockA','lockB'],id+' 线芯');
-      return {id:token(w.id,'芯号'),a:token(w.a,'A 端针号'),b:w.b===null?null:token(w.b,'B 端针号'),
+      named(w,['id','a','b','pair','lockA','lockB','allowed'],id+' 线芯');
+      const allowed=w.allowed===undefined?null:list(w.allowed,1,4,id+' 允许分配的用途').slice();
+      if(allowed)check(new Set(allowed).size===allowed.length&&allowed.every(k=>['p','n','g','v'].includes(k)),id+' 线芯用途须为 p、n、g 或 v 且不能重复');
+      return {allowed,id:token(w.id,'芯号'),a:token(w.a,'A 端针号'),b:w.b===null?null:token(w.b,'B 端针号'),
         pair:w.pair==null?null:token(w.pair,'双绞对编号'),lockA:flag(w.lockA,'A 端锁定'),lockB:flag(w.lockB,'B 端锁定')};
     });
-    return {id,from,to,lengthM,loopOhm,wires};
+    const dataPairs=h.dataPairs===undefined?null:list(h.dataPairs,1,16,id+' 已核对的数据线对').map(k=>token(k,'双绞对编号'));
+    if(dataPairs)check(new Set(dataPairs).size===dataPairs.length&&dataPairs.every(k=>wires.filter(w=>w.pair===k).length===2),
+      id+' 已核对的数据线对须各含两根芯且不能重复');
+    return {id,from,to,lengthM,loopOhm,wires,dataPairs};
   });
   const external=list(config.external??[],0,128,'外接并联终端').map(row=>{
     named(row,['station','id','ohm'],'外接终端');
