@@ -374,6 +374,19 @@ body:has(dialog[open]){overflow:hidden}
 .design-legend small{margin-left:auto}
 .design-manual{margin-top:12px}
 .design-manual input{flex:1;min-width:120px;font:15px var(--mono);letter-spacing:1px}
+.terminal-grid,.terminal-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;align-items:start}
+.terminal-card,.terminal-summary{border:1px solid var(--line);border-radius:10px;background:#f7fafb;padding:12px 15px;min-width:0;font-size:13px;overflow-wrap:anywhere}
+.terminal-controls,.wire-form{display:grid;grid-template-columns:minmax(0,1fr) 102px;gap:10px;margin:8px 0}
+.terminal-card label{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;font-size:12px;color:var(--muted);min-width:0}
+.terminal-card input,.terminal-card select{width:100%;max-width:100%;min-width:0;font-size:13px;height:34px}
+.terminal-model{font:600 13px/1.65 var(--mono);color:var(--ink)}.terminal-model span,.terminal-source,.terminal-wire summary{color:var(--green)}
+.terminal-wire{padding-top:8px;margin-top:7px;border-top:1px solid var(--line)}.terminal-wire summary{font-weight:600;font-size:12px}
+.wire-form{grid-template-columns:76px 90px minmax(0,1fr)}
+.terminal-guard{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6}
+.terminal-guard.interchangeable{color:#92500e}.terminal-guard .ico{flex-shrink:0}
+.terminal-summary p{grid-column:1/-1}
+@media(max-width:880px){.terminal-grid,.terminal-summary{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.terminal-card{padding:10px}.terminal-controls{grid-template-columns:minmax(0,1fr) 90px;gap:6px}.wire-form{grid-template-columns:repeat(2,minmax(0,1fr))}.wire-form label:last-child{grid-column:1/-1}.terminal-card input,.terminal-card select{padding-left:7px;font-size:12px}.terminal-model{font-size:12px}}
 .design-ready{justify-content:space-between;overflow-wrap:anywhere;background:#edf8f4;border:1px solid #bedaD2;border-radius:10px;padding:16px}
 .design-brief{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .design-right .design-brief{grid-template-columns:repeat(2,minmax(0,1fr))}

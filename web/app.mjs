@@ -726,6 +726,7 @@ async function changed(node){
   const [op,index,sub]=node.dataset.control.split(':'),v=node.value;
   switch(op){
     case 'design-width':return design(op,v);
+    case 'design-connector':return design(op,{ref:index,key:sub,value:v});
     case 'draft-source':rememberDraft();s.draft.source=v;s.draft.formName=null;s.draft.selection=[];return paintDraft();
     case 'draft-port':{
       try{savePort(s.draft,modal);}catch(e){node.value=s.draft.currentPort;throw e;}
