@@ -138,6 +138,16 @@ node scripts/verify-adapter.mjs reports/adapter-live-01/report.json
 
 [回填与复测](https://github.com/yushengbuzhichu/boardlink/commit/20131d1)修正了复测时丢失原装视图的问题。浏览器测试覆盖返工、撤销、读数矛盾、错表拒收、恢复原装读数、导出及验收工单暂停，另以 26 种宽度复核四个页面状态。详见[七种工况的复现步骤与边界](rs485.md)。
 
+## 同一组接插件在不同工位上的风险
+
+分站安装时，主站和中间站相隔 18 m。拆下来检修，两个 B 键却会放在一起。之前的 J51/J52 两端推荐无法表达跨板可达关系，也不能说明三种键是否够用。[多座求解器](https://github.com/yushengbuzhichu/boardlink/commit/5b66b27)逐对计风险，分别锁定板座和线端。用独立穷举比较 1,400 组小图，含 283 组并列最优。四只全互达时，不能只展示一个换件较少、仍然可以误插的方案就宣布通过。
+
+[误插重放](https://github.com/yushengbuzhichu/boardlink/commit/8b24996)分别处理一端悬空和双向互换。共地面板的反例中，只挪了阀线，短路回路却经过编码器线束。导出错误装配，再交给整机命令独立计算，核对两条线芯和四个针脚。改变 PCB 朝向不能反转线壳的腔位表。
+
+[原生换键](https://github.com/yushengbuzhichu/boardlink/commit/c56a8d0)同时检查插座、配套线壳、封装和丝印，要求整板几何不变。[命令行改版](https://github.com/yushengbuzhichu/boardlink/commit/2586509)回插整机时再核对供电与测阻。将新选型套在旧网表上会因 J2 料号不符被拒绝。
+
+[工作台联动](https://github.com/yushengbuzhichu/boardlink/commit/4c7f610)初测发现 1501 像素宽时导航超出 14 像素。调整样式后，在 33 个宽度复测 9 种界面，再跑原有三站与整机操作。下载的 ZIP 共 45 个文件，经解压核对路径、摘要和目标料号后，使用内含的绑定清单与选型重新计算。再从 EDA 联动页重读改版中间站，核对 [29 个器件、两项 DRC 和重开摘要](evidence/keying-live.json)。[操作说明与复现命令](keying.md)区分真实工程回读、装配声明和未做的实物验证。
+
 ## 复核开发轨迹
 
 ```sh

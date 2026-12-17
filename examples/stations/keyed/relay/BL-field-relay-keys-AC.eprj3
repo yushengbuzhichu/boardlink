@@ -1,0 +1,72 @@
+{
+  "name": "BL-field-relay-keys-AC",
+  "owner_uuid": "dd4090f30344926d2ca1d4ecf070124b",
+  "creator_uuid": "dd4090f30344926d2ca1d4ecf070124b",
+  "created_at": "2026-12-17 23:07:49",
+  "updated_at": "2026-12-17 23:07:49",
+  "modifier_uuid": "dd4090f30344926d2ca1d4ecf070124b",
+  "content": "",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "",
+  "branch_uuid": "",
+  "pcb_count": 1,
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "9c37b6fd6e61c3e1": {
+        "uuid": "9c37b6fd6e61c3e1",
+        "title": "Board1",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "65548f785e87d7e5": {
+        "uuid": "65548f785e87d7e5",
+        "name": "Interface",
+        "board": "9c37b6fd6e61c3e1",
+        "source": "",
+        "version": "1797548869242",
+        "updateTime": 1797548869242
+      }
+    },
+    "sheets": {
+      "ab140118b0f08ddb": {
+        "uuid": "ab140118b0f08ddb",
+        "title": "P1",
+        "schematic_uuid": "65548f785e87d7e5",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797548869242",
+        "updateTime": 1797548869242
+      }
+    },
+    "pcbs": {
+      "4883c6fa19d5735d": {
+        "uuid": "4883c6fa19d5735d",
+        "title": "PCB1",
+        "board": "9c37b6fd6e61c3e1",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1797548869242",
+        "updateTime": 1797548869242
+      }
+    },
+    "panels": {},
+    "blockSymbols": {},
+    "owner": {
+      "uuid": "dd4090f30344926d2ca1d4ecf070124b"
+    },
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "",
+    "settings": {}
+  }
+}

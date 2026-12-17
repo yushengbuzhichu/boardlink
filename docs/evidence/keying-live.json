@@ -1,0 +1,256 @@
+{
+  "format": "boardlink-keying-evidence/1",
+  "input": "嘉立创 EDA 专业版三站原理图实读。可达范围、压接件、线材和线壳为示例声明。",
+  "scope": "新建中间站并读回原理图与 PCB。下列 ZIP 摘要只对应本次下载。重新生成时工程标识及时间会变化。未做实物试插。",
+  "nativeProofs": {
+    "CTRL": {
+      "version": "4.1.128.eafc08c8",
+      "mode": "OFFLINE",
+      "editor": "4.1.128",
+      "pages": 1,
+      "consistent": true,
+      "sourceUnchanged": true,
+      "sessionClosed": true,
+      "projectSha256": "6cad7531cddc6e8461f5b7b7a6aa2e43a22002a272ee87c293fa1c692b332c6e",
+      "afterSha256": "6cad7531cddc6e8461f5b7b7a6aa2e43a22002a272ee87c293fa1c692b332c6e",
+      "netlistSha256": "cdde3f8680b6d09628cfcbf9c51b20a7366b4f877a3cf917286af7fd704f18d3",
+      "offlineMatch": true
+    },
+    "LINE": {
+      "version": "4.1.128.eafc08c8",
+      "mode": "OFFLINE",
+      "editor": "4.1.128",
+      "pages": 1,
+      "consistent": true,
+      "sourceUnchanged": true,
+      "sessionClosed": true,
+      "projectSha256": "4d8e392fbabb2c7a7649aac2a52aa322188e7a371ba023a306d9aa46814a9aa8",
+      "afterSha256": "4d8e392fbabb2c7a7649aac2a52aa322188e7a371ba023a306d9aa46814a9aa8",
+      "netlistSha256": "ae777bad5b5a840c35f432a4d280a80ed86543177c864f49e086171f616d5b2b",
+      "offlineMatch": true
+    },
+    "END": {
+      "version": "4.1.128.eafc08c8",
+      "mode": "OFFLINE",
+      "editor": "4.1.128",
+      "pages": 1,
+      "consistent": true,
+      "sourceUnchanged": true,
+      "sessionClosed": true,
+      "projectSha256": "d9344a14e7234056f408a6c9202150b7d0828e91e7e77e86f559c0099db80424",
+      "afterSha256": "d9344a14e7234056f408a6c9202150b7d0828e91e7e77e86f559c0099db80424",
+      "netlistSha256": "39047f6b7ced97936a38ec3ab4df2f052079351d3ddeccd3d3c1a5f8ea0cb3a5",
+      "offlineMatch": true
+    }
+  },
+  "original": {
+    "seats": 4,
+    "excluded": 0,
+    "reachable": 6,
+    "blocked": 4,
+    "risks": 2,
+    "unknown": 0,
+    "riskPairs": 1,
+    "events": 3,
+    "replayed": 3
+  },
+  "events": [
+    {
+      "kind": "single",
+      "from": "CTRL/J2",
+      "to": "LINE/J2",
+      "plug": "W1:A",
+      "disconnected": "W2:A",
+      "status": "conflict",
+      "conflicts": 13,
+      "pending": 2,
+      "codes": [
+        "NO_SUPPLY",
+        "REQUIRED_OPEN",
+        "PAIR_ENDPOINT"
+      ],
+      "lead": {
+        "code": "NO_SUPPLY",
+        "title": "负载缺少供电端",
+        "detail": "该网络只有用电端和无源转接点",
+        "path": [
+          "LINE/J1.1"
+        ],
+        "wires": []
+      }
+    },
+    {
+      "kind": "single",
+      "from": "LINE/J2",
+      "to": "CTRL/J2",
+      "plug": "W2:A",
+      "disconnected": "W1:A",
+      "status": "conflict",
+      "conflicts": 12,
+      "pending": 0,
+      "codes": [
+        "REQUIRED_OPEN"
+      ],
+      "lead": {
+        "code": "REQUIRED_OPEN",
+        "title": "必接针没有线芯",
+        "detail": "LINE/J1.1 必须连接到线束",
+        "path": [
+          "LINE/J1.1"
+        ],
+        "wires": []
+      }
+    },
+    {
+      "kind": "swap",
+      "from": "CTRL/J2",
+      "to": "LINE/J2",
+      "plug": "W1:A",
+      "disconnected": null,
+      "status": "conflict",
+      "conflicts": 1,
+      "pending": 2,
+      "codes": [
+        "NO_SUPPLY",
+        "PAIR_ENDPOINT"
+      ],
+      "lead": {
+        "code": "NO_SUPPLY",
+        "title": "负载缺少供电端",
+        "detail": "该网络只有用电端和无源转接点",
+        "path": [
+          "LINE/J1.1"
+        ],
+        "wires": []
+      }
+    }
+  ],
+  "change": [
+    {
+      "port": "LINE/J2",
+      "plug": "W2:A",
+      "oldModel": "B06B-BNIMK-B-1",
+      "newModel": "B06B-BNIEK-C-1",
+      "oldHousing": "BNIRP-06V-B-M",
+      "newHousing": "BNIRP-06V-C-E",
+      "boardChange": true,
+      "plugChange": true,
+      "cost": 2,
+      "parts": 2
+    }
+  ],
+  "result": {
+    "seats": 4,
+    "excluded": 0,
+    "reachable": 6,
+    "blocked": 6,
+    "risks": 0,
+    "unknown": 0,
+    "riskPairs": 0,
+    "events": 0,
+    "replayed": 0
+  },
+  "built": {
+    "boards": [
+      {
+        "station": "LINE",
+        "kind": "relay",
+        "entry": "eda/relay/BL-field-relay-keys-AC.eprj3",
+        "proof": {
+          "changed": [
+            {
+              "ref": "J2",
+              "from": "B06B-BNIMK-B-1",
+              "to": "B06B-BNIEK-C-1",
+              "fromHousing": "BNIRP-06V-B-M",
+              "toHousing": "BNIRP-06V-C-E"
+            }
+          ],
+          "components": 29,
+          "pads": 115,
+          "segments": 213,
+          "vias": 6,
+          "networks": 33,
+          "geometryUnchanged": true
+        },
+        "drc": {
+          "schematic": {
+            "count": 0,
+            "passed": true
+          },
+          "pcb": {
+            "count": 0,
+            "passed": true
+          }
+        },
+        "sha256": "1429313e0d21a8665eaa99ec4e943b015246730a32244506d5dc29330366f4f2",
+        "editor": "4.1.128",
+        "schematic": "evidence/relay-schematic.png",
+        "pcb": "evidence/relay-pcb.png"
+      }
+    ],
+    "sources": {
+      "CTRL": "6cad7531cddc6e8461f5b7b7a6aa2e43a22002a272ee87c293fa1c692b332c6e",
+      "LINE": "1429313e0d21a8665eaa99ec4e943b015246730a32244506d5dc29330366f4f2",
+      "END": "d9344a14e7234056f408a6c9202150b7d0828e91e7e77e86f559c0099db80424"
+    },
+    "models": {
+      "CTRL/J2": "B06B-BNIMK-B-1",
+      "LINE/J1": "B06B-BNISK-A-1",
+      "LINE/J2": "B06B-BNIEK-C-1",
+      "END/J1": "B06B-BNISK-A-1"
+    },
+    "electrical": "pass",
+    "profile": "pass",
+    "unchanged": {
+      "system": true,
+      "power": true,
+      "meter": true
+    },
+    "directionalBlocks": 6
+  },
+  "files": {
+    "BL-field-relay-keys-AC.eprj3": "b6ded278f9dda9bf6b3b37ccf12b7e2f2556b28c654ae491da4b652d4c71b5e9",
+    "pcb/PCB1.epcb2": "95fea155210f0a3f75730b949189eaf0c10a12827e55013210ace62ca52e666c",
+    "sch/Interface/Interface.ecfg": "0b262baa5f4be2ee00852e4a6ccd8f1332cc8974ff2a7810e11f7a9419e83737",
+    "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sch/Interface/P1.esch2": "46fae5cde261e462f1661d075cb1a1af9eb7cfe7dfe2652246beaba3fd1569a1"
+  },
+  "drc": {
+    "schematic": {
+      "count": 0,
+      "passed": true
+    },
+    "pcb": {
+      "count": 0,
+      "passed": true
+    }
+  },
+  "matching": true,
+  "reopened": {
+    "proof": {
+      "version": "4.1.128.eafc08c8",
+      "editor": "4.1.128",
+      "mode": "OFFLINE",
+      "sourceUnchanged": true,
+      "consistent": true,
+      "sessionClosed": true,
+      "files": 5
+    },
+    "source": {
+      "type": "eprj3",
+      "sha256": "c372cf4fb47e6b3fa3bd1013205f6da449b2f33654baf65124d85c802b7e5ef2",
+      "projectSha256": "1429313e0d21a8665eaa99ec4e943b015246730a32244506d5dc29330366f4f2"
+    },
+    "components": 29,
+    "schematic": {
+      "count": 0,
+      "passed": true
+    },
+    "pcb": {
+      "count": 0,
+      "passed": true
+    }
+  },
+  "archiveSha256": "f9df216b39155f28146cff5771a2f3f416cdad4b50d00932506e8d904c0a5471"
+}

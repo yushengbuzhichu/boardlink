@@ -8,6 +8,7 @@
 
 |现场问题|可运行的案例|可以核对的结果|
 |---|---|---|
+|同壳插头误入相邻板座|[共地控制柜与三站检修](docs/keying.md)|重放单插和互换，找到跨线束短路路径。换中间站 J2 和配套线壳，生成并回读改版工程|
 |末站极性正确，中间站却反接|[50 m 温度采集干线](docs/rs485.md)|两段交叉互相抵消。定位到 LINE，保留 A 端，调整 B 端 4 个触点|
 |驱动板改版，旧线束两端已封胶|[四板巡检车](docs/routing.md)|生成可编辑的原理图和已布线 PCB，回读两侧网表和 DRC，插回整机后冲突从 3 项降到 0 项|
 |两条回地都通，断一根后电压还够吗|[巡检车与阀组的供电复核](docs/power.md)|按各芯线阻和负载重算，受备料与压接件限制，找出最少换芯方案|
@@ -105,6 +106,22 @@ node bin/boardlink.mjs repair v2 --harness H2 --out reports/repair-v2
 node bin/boardlink.mjs design sealed --harness H2 --native --out reports/sealed-board
 node bin/boardlink.mjs system reports/sealed-board/assembly/system.json
 ```
+
+## 误插重放与多座防呆
+
+在「端子防呆」打开共地控制柜，追踪 24 V 阀线误插反序风扇座时经过另一条线束形成的短路。用自己的整机接线表也可以指定实际线壳、单向可达范围、锁定和物料成本，计算最少还需隔离几对。见[现场案例、输入格式与原生改版](docs/keying.md)。
+
+```sh
+node bin/boardlink.mjs keying panel --fix --out reports/panel-01
+node bin/boardlink.mjs system reports/panel-01/replay/02.json
+node bin/boardlink.mjs keying field --scenario bench
+node bin/boardlink.mjs keying field --scenario service --fix --native --build --out reports/keyed-01
+node bin/boardlink.mjs keying reports/keyed-01/field.json --profile reports/keyed-01/keying.json --native
+```
+
+前 3 条可离线运行。面板调整后 6 个错误方向受阻，原装误插仍可独立重现短路。四只插头同台且都能互达时，三种机械键至少留下 1 对可误插。后两条调用专业版，对三只同台的检修情况，只更换中间站 J2 与对应线壳，重开三份交付工程，6 个错误方向全部受阻。依次退出 0、2、2、0、0。另有[已生成的中间站工程](examples/stations/keyed/relay)与[实读凭证](docs/evidence/keying-live.json)。尚未实物试插。
+
+![中间站右侧 J2 换为 C 键，保留原布局布线后经专业版回读](docs/evidence/keying-ready.png)
 
 ## 端子选型与物理防呆
 

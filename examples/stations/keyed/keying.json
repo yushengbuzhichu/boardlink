@@ -1,0 +1,123 @@
+{
+  "schema": "boardlink-keying/1",
+  "title": "温度采集 · 三只插头同台检修",
+  "seats": [
+    {
+      "port": "CTRL/J2",
+      "family": "bni-b",
+      "pin1": "bottom",
+      "contact": "SBNI-01T-P0.5",
+      "awg": 22,
+      "od": 1.6,
+      "housing": "BNIRP-06V-B-M",
+      "reach": [
+        "LINE/J1",
+        "LINE/J2"
+      ],
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "allowed": [
+        "bni-a",
+        "bni-b",
+        "bni-c"
+      ],
+      "lockBoard": true,
+      "lockPlug": true,
+      "boardCost": 1,
+      "plugCost": 1
+    },
+    {
+      "port": "LINE/J1",
+      "family": "bni-a",
+      "pin1": "bottom",
+      "contact": "SBNI-01T-P0.5",
+      "awg": 22,
+      "od": 1.6,
+      "housing": "BNIRP-06V-A-S",
+      "reach": [
+        "CTRL/J2",
+        "LINE/J2"
+      ],
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "allowed": [
+        "bni-a",
+        "bni-b",
+        "bni-c"
+      ],
+      "lockBoard": true,
+      "lockPlug": true,
+      "boardCost": 1,
+      "plugCost": 1
+    },
+    {
+      "port": "LINE/J2",
+      "family": "bni-c",
+      "pin1": "bottom",
+      "contact": "SBNI-01T-P0.5",
+      "awg": 22,
+      "od": 1.6,
+      "housing": "BNIRP-06V-C-E",
+      "reach": [
+        "CTRL/J2",
+        "LINE/J1"
+      ],
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "allowed": [
+        "bni-a",
+        "bni-b",
+        "bni-c"
+      ],
+      "lockBoard": false,
+      "lockPlug": false,
+      "boardCost": 1,
+      "plugCost": 1
+    },
+    {
+      "port": "END/J1",
+      "family": "bni-a",
+      "pin1": "bottom",
+      "contact": "SBNI-01T-P0.5",
+      "awg": 22,
+      "od": 1.6,
+      "housing": "BNIRP-06V-A-S",
+      "reach": [],
+      "cavities": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "allowed": [
+        "bni-a",
+        "bni-b",
+        "bni-c"
+      ],
+      "lockBoard": true,
+      "lockPlug": true,
+      "boardCost": 1,
+      "plugCost": 1
+    }
+  ]
+}
