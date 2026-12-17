@@ -84,3 +84,21 @@ test('板端声明保留逻辑电平，导出整机文本编码用户提供的�
   assert.doesNotMatch(systemHTML(r),/<img src/);
   assert.match(systemHTML(r),/&lt;img/);
 });
+
+test('本机随机端口落在 Fetch 禁用表时重新分配，用户显式端口不被擅自更换',async()=>{
+  const {listenLocal}=await import('../src/server.mjs');
+  const {EventEmitter}=await import('node:events');
+  const create=ports=>Object.assign(new EventEmitter(),{
+    bound:null,closed:[],listen(port,host,cb){
+      assert.equal(host,'127.0.0.1');assert.equal(port,0);this.bound=ports.shift()??6000;cb();
+    },
+    close(cb){this.closed.push(this.bound);this.bound=null;cb();},
+    address(){return {port:this.bound};}
+  });
+  const server=create([6000,6667,10080,47123]);await listenLocal(server,0);
+  assert.deepEqual(server.closed,[6000,6667,10080]);assert.equal(server.bound,47123);
+  assert.equal(server.listenerCount('error'),0);
+  const stuck=create([]);await assert.rejects(listenLocal(stuck,0),/分配/);assert.equal(stuck.bound,null);
+  assert.equal(stuck.closed.length,12);assert.equal(stuck.listenerCount('error'),0);
+  await assert.rejects(serve({port:6666}),/浏览器不允许/);
+});

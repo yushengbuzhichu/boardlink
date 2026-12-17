@@ -62,6 +62,24 @@ async function pickLocal(){
   await snapshot(file);
   return file;
 }
+// HTTP ports blocked by the Fetch standard (https://fetch.spec.whatwg.org/#port-blocking).
+// Some Windows machines allocate ephemeral TCP ports from as low as 1024.
+const blocked=new Set([1,7,9,11,13,15,17,19,20,21,22,23,25,37,42,43,53,69,77,79,87,95,101,102,103,104,
+  109,110,111,113,115,117,119,123,135,137,139,143,161,179,389,427,465,512,513,514,515,526,530,531,532,540,548,
+  554,556,563,587,601,636,989,990,993,995,1719,1720,1723,2049,3659,4045,4190,5060,5061,6000,6566,
+  6665,6666,6667,6668,6669,6679,6697,10080]);
+export async function listenLocal(server,port){
+  if(blocked.has(port))throw Error('浏览器不允许在端口 '+port+' 使用 HTTP，请选择其他端口或设为 0 自动分配');
+  for(let attempt=0;attempt<12;attempt++){
+    await new Promise((ok,fail)=>{
+      server.once('error',fail);
+      server.listen(port,'127.0.0.1',()=>{server.off('error',fail);ok();});
+    });
+    if(!blocked.has(server.address().port))return;
+    await new Promise((ok,fail)=>server.close(e=>e?fail(e):ok()));
+  }
+  throw Error('系统未分配到浏览器可访问的端口，请通过 --port 指定本地端口');
+}
 export async function serve({port=0,open=false,work,projects=[]}={}){
   if(!Number.isInteger(port)||port<0||port>65535)throw Error('端口范围应为 0 到 65535');
   const lib=library(),rig=rigLibrary();
@@ -147,7 +165,7 @@ export async function serve({port=0,open=false,work,projects=[]}={}){
       } finally {busy=false;}
     }catch(e){if(!res.headersSent)send(400,{error:readableError(e)});}
   });
-  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(port,'127.0.0.1',ok);});
+  await listenLocal(server,port);
   host='127.0.0.1:'+server.address().port;origin='http://'+host;
   console.log('板间通　'+origin+'　|　仅本机访问，按 Ctrl+C 退出');
   if(open)browse(origin);
