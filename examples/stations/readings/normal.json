@@ -1,0 +1,8 @@
+{
+  "schema": "boardlink-rs485-readings/1",
+  "source": "simulation",
+  "readings": {
+    "CTRL": 62.15,
+    "END": 62.15
+  }
+}

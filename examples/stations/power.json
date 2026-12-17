@@ -1,0 +1,14 @@
+{
+  "schema": "boardlink-power/1",
+  "title": "50 m 温度采集干线 · 仅供电与回流芯 AWG22 · 导体 50 ℃",
+  "returns": {
+    "CTRL/J2.1": "CTRL/J2.5",
+    "LINE/J1.1": "LINE/J1.5",
+    "END/J1.1": "END/J1.5"
+  },
+  "cables": {
+    "W1": {"lengthMm": 18000, "awg": 22, "temperatureC": 50, "endsMohm": [4, 5], "maxMa": 400},
+    "W2": {"lengthMm": 32000, "awg": 22, "temperatureC": 50, "endsMohm": [4, 5], "maxMa": 400}
+  },
+  "watch": ["W1:1", "W1:2", "W1:5", "W1:6", "W2:1", "W2:2", "W2:5", "W2:6"]
+}

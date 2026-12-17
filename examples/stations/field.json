@@ -1,0 +1,11 @@
+{
+  "schema": "boardlink-rs485-bindings/1",
+  "config": "trunk.json",
+  "meter": "meter.json",
+  "power": "power.json",
+  "bindings": {
+    "CTRL": {"netlist": "netlists/master.json", "project": "eda/master/BL-field-master.eprj3"},
+    "LINE": {"netlist": "netlists/relay.json", "project": "eda/relay/BL-field-relay.eprj3"},
+    "END": {"netlist": "netlists/end.json", "project": "eda/end/BL-field-end.eprj3"}
+  }
+}
