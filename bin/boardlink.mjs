@@ -28,6 +28,9 @@ const usage = [
   '  system redundant [--native]         九芯双回地装配复核',
   '  system v1 --batch --diagnose       故障注入与隔离规划（默认遮挡 HUB）',
   '  system 系统.json --hidden A,B       自定义系统与遮挡板卡列表',
+  '  power 整机 --profile 供电.json [--native] [--scan]  计算压降、峰值与回地偏移',
+  '    [--watch H1:2,H1:9] [--disconnect H1:2,H2:6]  逐一断开目标和同时断开的组合',
+  '    [--stock 备料.json] [--budget 12000] [--fix --out 新目录]  搜索和复算换线方案',
   '  resilience v1 --from CTRL/J10.2 --to DRV/J30.2  检查断芯与拔束后的两点连通',
   '    [--cores 1] [--bundles 0] [--out 新目录]       分别要求能承受的故障数量',
   '  probe v1 --distance 3 --out 新目录  生成可纠正一次误记的固定测试表',
@@ -56,6 +59,7 @@ async function main() {
     pin:{type:'string'},solve:{type:'string'},batch:{type:'boolean'},diagnose:{type:'boolean'},
     hidden:{type:'string'},forbid:{type:'string'},project:{type:'string',multiple:true},
     from:{type:'string'},to:{type:'string'},cores:{type:'string'},bundles:{type:'string'},
+    profile:{type:'string'},scan:{type:'boolean'},watch:{type:'string'},disconnect:{type:'string'},stock:{type:'string'},budget:{type:'string'},
     distance:{type:'string'},read:{type:'string'},intact:{type:'boolean'},
     harness:{type:'string'},use:{type:'string'},trace:{type:'string'},j51:{type:'string'},j52:{type:'string'},draft:{type:'boolean'},
     schematic:{type:'string'},work:{type:'string'},out:{type:'string',short:'o'}
@@ -67,6 +71,7 @@ async function main() {
     connectors:['json'],list:['json'],doctor:['json'],pins:['schematic','work','json'],extract:['schematic','work','out'],
     demo:['json','work','native','fix','order','out'],check:['json','work','fix','order','out'],serve:['port','open','work','project'],
     system:['json','work','native','fix','solve','batch','diagnose','hidden','forbid','out'],
+    power:['json','work','native','profile','scan','watch','disconnect','stock','budget','fix','out'],
     resilience:['json','work','native','from','to','cores','bundles','out'],
     probe:['json','work','native','hidden','forbid','intact','distance','read','out'],
     adapter:['json','work','native','harness','use','out'],
@@ -89,6 +94,10 @@ async function main() {
     await serve({port:Number(v.port??0),open:v.open,work:v.work,projects:v.project});return;
   }
   if (!arg) throw new Error('缺少示例编号或文件，请运行 --help');
+  if(cmd==='power'){
+    const {runPower}=await import('../src/power-io.mjs');
+    return runPower(arg,v);
+  }
   if(cmd==='resilience'){
     const {runResilience}=await import('../src/resilience-io.mjs');
     return runResilience(arg,v);
