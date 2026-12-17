@@ -37,4 +37,4 @@ export const stat=(title,value,detail='',tone='')=>'<div class="stat '+tone+'"><
 export const busy=(msg='正在计算')=>'<div class="loading"><span class="spinner"></span>'+E(msg)+'</div>';
 export const compact=n=>String(n).padStart(2,'0');
 export const sourceLabel=p=>p.source?.type==='eprj3'?'EDA 直读':p.source?.type==='JLCEDA'?'JLCEDA 网表':'手工声明';
-export const variants={v2:'驱动 V2 · 沿用旧线束',v1:'驱动 V1 · 基准装配',locked:'V2 · 端子 1 锁定',overload:'V1 · 传感器过载',unknown:'V1 · 缺少负载数据',crossed:'V1 · 串口跨通道'};
+export const variants={v2:'驱动 V2 · 沿用旧线束',v1:'驱动 V1 · 基准装配',locked:'V2 · 端子 1 锁定',sealed:'V2 · H2 封胶不可改线',overload:'V1 · 传感器过载',unknown:'V1 · 缺少负载数据',crossed:'V1 · 串口跨通道'};

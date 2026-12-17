@@ -55,6 +55,8 @@ test('A03 插入保留原端子与锁定，只增加六对固定同号插合，�
   assert.equal(a.current.status,'pass');
   assert.deepEqual(a.current.counts,{boards:5,cables:3,wires:19,connected:19,contacts:6,nets:8,conflict:0,pending:0});
   assert.equal(a.current.wires.length,19);assert.equal(a.current.contacts.length,6);
+  assert.equal(a.paths.length,6);assert.ok(a.paths.every(w=>w.locked));
+  assert.deepEqual(a.paths[0].pins.map(p=>p.pin),['HUB/J21.1','ADP/J51.1','ADP/J52.2','DRV/J30.2']);
   assert.equal(a.current.budgets[0].marginMa,90);
   const path=traceSystem(a.project,'CTRL/J10.1','DRV/J30.2');
   assert.deepEqual(path.map(p=>p.pin),['CTRL/J10.1','HUB/J20.1','HUB/J21.1','ADP/J51.1','ADP/J52.2','DRV/J30.2']);
@@ -65,6 +67,8 @@ test('A03 插入保留原端子与锁定，只增加六对固定同号插合，�
   assert.equal(systemCSV(report).split('\r\n').length,21);
   assert.match(systemHTML(report),/6 对固定插合/);
   assert.match(systemHTML(report),/ADP\/J52.2/);
+  report.adapter={...reviewAdapters(s,'H2',rows),applied:a};
+  assert.match(systemHTML(report),/从原线芯到目标针脚/);
 });
 
 test('A04 换序反求以旧线束 B 端实际针号为自变量，不能将芯号当作插针',()=>{

@@ -4,7 +4,9 @@ import {pairView,boardEditor,readBoard,importBoardView,boardInfo,swapTarget} fro
 import {nativePage,boardIds,offline,sourceNames,focusIntro,nativeViews} from './native.mjs';
 import {diagnosis,constraints,batchView,labDetail} from './lab.mjs';
 import {editRig,help,projects,reportFiles,exportsView,saveFile} from './dialogs.mjs';
-import {normalizeSystem,inspectSystem,applyPlan,SYSTEM_SCHEMA} from '/src/system.mjs';
+import {normalizeSystem,inspectSystem,cablesOf,applyPlan,SYSTEM_SCHEMA} from '/src/system.mjs';
+import {inspectAdapter,insertAdapter} from '/src/adapter.mjs';
+import {adapterView,matingView,pool,portConfirmation,confirmPorts,adapterConnections} from './adapter.mjs';
 import {normalizeProject,makeWires,suggest,SCHEMA} from '/src/engine.mjs';
 import {readNetlist,selectBoard,parseJSON} from '/src/netlist.mjs';
 import {makeSample} from '/src/samples.mjs';
@@ -22,7 +24,7 @@ const pages={overview:['整机检查',overview],wiring:['双板接线',pairView]
 const route={overview:'overview',wiring:'pair',probe:'probe',batch:'batch',chip:'eda'};
 const activeKey=page=>Object.keys(route).find(k=>route[k]===page);
 const s={page:'overview',pairId:'C04',variant:'v2',focus:0,cable:'H2',source:'motor-v2',
-  sheets:{},records:{},edaBusy:false,doctor:null,labSource:'base',batchFilter:'all',readings:[],labToken:0};
+  sheets:{},records:{},adapterSources:{},adapterViews:{},edaBusy:false,doctor:null,labSource:'base',batchFilter:'all',readings:[],labToken:0};
 let toastTimer,seq=0,worker,exportFiles=[],fileAction,boardInput,focusTarget,zoomRecord;
 const requests=new Map();
 function task(op,fields={}){
@@ -73,7 +75,7 @@ function render(){
 }
 function rigFrom(data,key){
   const sys=assembleRig(data,key),baseline=assembleRig(data,'v1');
-  s.bindings={};s.draft=null;
+  s.bindings={};s.draft=null;s.adapterReview=null;s.restore=null;
   Object.assign(s,{sys,baseline,variant:key,rigVariant:key,scene:variants[key],cable:'H2',focus:0,prior:null,plan:null,importRig:false,liveRig:null,changeNote:''});
 }
 function pairFrom(lib,id){
@@ -87,6 +89,7 @@ function setPair(p,note='已重新检查接线'){
 }
 function changeRig(sys,note,keepPlan=false){
   const checked=normalizeSystem(sys);
+  s.restore={adapterReview:s.adapterReview};s.adapterReview=null;
   s.prior=s.sys;s.sys=checked;s.changeNote=note;s.focus=0;
   if(!keepPlan)s.plan=null;
   close();render();toast(note);
@@ -166,7 +169,7 @@ async function importFile(f){
     const p=data.project??data;
     if(p.schema===SYSTEM_SCHEMA){
       const sys=normalizeSystem(p);
-      Object.assign(s,{sys,variant:'custom',scene:'导入的装配',cable:sys.harnesses[0].id,focus:0,baseline:s.comparison??null,prior:null,plan:null,liveRig:null,importRig:true,bindings:{},draft:null});
+      Object.assign(s,{sys,variant:'custom',scene:'导入的装配',cable:cablesOf(sys)[0].id,focus:0,baseline:s.comparison??null,prior:null,plan:null,liveRig:null,importRig:true,bindings:{},draft:null,adapterReview:null,restore:null});
       await go('overview');toast('已从配置重新计算整机');return;
     }
     if(p.schema===SCHEMA){
@@ -215,11 +218,14 @@ async function readNative(id,extra={}){
   const record=await post('native',{id,schematic:s.sheets[id]||undefined,...extra});
   record.readAt=new Date().toLocaleTimeString('zh-CN',{hour12:false});
   s.doctor={version:record.proof.version,mode:record.proof.mode};
+  if(record.adapter)record.adapter.proof=record.proof;
+  const previous=pool(s).find(a=>a.id===id);
+  if(previous&&previous.projectSha256!==record.source.projectSha256)s.adapterSources[id]={...previous,stale:true};
   s.records[id]=record;
   return record;
 }
 async function refreshRig(){
-  if(s.importRig&&s.page==='overview')return refreshBindings();
+  if(s.importRig)return refreshBindings();
   const key=s.importRig?'v2':s.rigVariant;
   const kit=structuredClone(s.data.rig),ids=Array.from(new Set([...Object.values(boardIds(key)),'motor-v1'])),proofs={};
   const held=s.sys;
@@ -240,7 +246,7 @@ async function refreshRig(){
       }
     }
     const sys=normalizeSystem(fresh),v=inspectSystem(sys);
-    Object.assign(s,{sys,baseline:base,focus:0,liveRig:proofs,activeRig:kit,prior:null,plan:null,changeNote:'',importRig:false,variant:key,rigVariant:key,cable:sys.harnesses.some(h=>h.id===s.cable)?s.cable:'H2'});
+    Object.assign(s,{sys,baseline:base,focus:0,liveRig:proofs,activeRig:kit,prior:null,plan:null,changeNote:'',importRig:false,adapterReview:null,restore:null,variant:key,rigVariant:key,cable:cablesOf(sys).some(h=>h.id===s.cable)?s.cable:'H2'});
     resetLab();s.edaMessage='本次实读 '+ids.length+' 份工程（含比较版本），重算 '+v.counts.wires+' 芯，发现 '+v.counts.conflict+' 项冲突。';
     await go('overview');toast(s.edaMessage);
   });
@@ -298,6 +304,72 @@ async function solve(){
     if(modal.open)dialog('最少改线 · '+h,repairView(plan));
   }finally{s.solving=false;}
 }
+let selection,localCandidate,adapterToken=0;
+async function chooseAdapter(){
+  const token=++adapterToken,sys=s.sys,id=s.cable,records=pool(s);
+  selection=null;
+  dialog('保留线束 · '+id,busy('反求目标针序，并将各样板接入整机复查…'),true);
+  const review=await task('adapters',{system:sys,id,config:{records}});
+  if(token!==adapterToken||sys!==s.sys||s.cable!==id||!modal.open)return;
+  selection={sys,id,records,review};
+  dialog('保留线束 · 选转接板',adapterView(s,review,records),true);
+}
+function selectedAdapter(){
+  if(!selection||selection.sys!==s.sys||selection.id!==s.cable)throw Error('装配已变更，请重新进行选型');
+  return selection;
+}
+async function readAdapter(id){
+  const original=s.sys,cable=s.cable,all=id==='all';
+  const ids=all?s.data.adapters.map(a=>a.id):[id];
+  let done=false;
+  await edaAction('转接板 · 原理图与 PCB 一致性核对',async()=>{
+    for(const [i,k] of ids.entries()){
+      cliProgress((i+1)+' / '+ids.length+'　'+sourceNames(s.data)[k],'独立读取原理图和 PCB 网表，逐针比对网络并获取两项详细检查结果。');
+      const r=await readNative(k,{adapter:true});
+      if(original!==s.sys||cable!==s.cable)throw Error('读取期间装配已变化，请重新选型');
+      s.adapterViews[k]=r;
+      if(k.startsWith('local-')){
+        localCandidate={...r.adapter,input:s.adapterSources[k]?.input};
+        const ports=portConfirmation(localCandidate);
+        dialog('核对转接板接入方向',ports);return;
+      }
+      s.adapterSources[k]=r.adapter;
+    }
+    s.edaMessage='已实读 '+ids.length+' 份转接板，按新网表复查。';
+    done=true;
+  });
+  if(done)await chooseAdapter();
+}
+async function chooseLocalAdapter(){
+  let id;
+  await edaAction('载入本地转接板',async()=>{
+    cliProgress('选择本地 .eprj3 工程','仅在本机读取独立副本，随后核对两个端口的方向。');
+    const r=await post('pick');
+    if(!r.cancelled){s.data.local.push(r.entry);s.localAdapter=id=r.entry.id;}
+    else id=null;
+  });
+  if(id)await readAdapter(id);
+  else if(id===null)await chooseAdapter();
+}
+function applyAdapter(index){
+  const {sys,id,records,review}=selectedAdapter(),record=records[index];
+  if(!record||!review.accepted.includes(record.id)||pool(s).find(a=>a.id===record.id)!==record){
+    throw Error('所选转接板没有最新的通过记录，请重新核对');
+  }
+  const m=insertAdapter(sys,id,record);
+  if(m.current.status!=='pass'||!m.lockedPreserved)throw Error('插入复查未通过，原装配保持不变');
+  const keys=['variant','scene','importRig','bindings','baseline','liveRig','adapterReview','cable','rigVariant','prior','changeNote'];
+  const restore=Object.fromEntries(keys.map(k=>[k,s[k]]));
+  const bindings={...(s.importRig?s.bindings:boardIds(s.rigVariant)),[m.board]:record.id};
+  const applied={adapter:m.adapter,board:m.board,mating:m.mating,oldTarget:m.oldTarget,order:m.order,paths:m.paths,lockedPreserved:true};
+  const proof=record.live?{...record.proof,sha256:record.sha256,projectSha256:record.projectSha256}:null;
+  const liveRig=s.liveRig&&proof?{...s.liveRig,[m.board]:proof}:null;
+  const adapterReview={...review,applied,assemblyProofs:s.liveRig??{},original:sys};
+  Object.assign(s,{restore,sys:m.project,prior:sys,bindings,adapterReview,variant:'custom',importRig:true,
+    liveRig,scene:'保留 '+id+' · '+record.name,plan:null,draft:null,focus:0,
+    changeNote:'已插入 '+record.name+'，原线束及端子锁定均未改变'});
+  close();render();toast('已复查整机，未写回原工程');window.scrollTo(0,0);
+}
 function handleLock(cmd,i,node){
   const select=$('[data-control="hwire:'+i+'"]');
   if(cmd==='lock'){select.disabled=node.checked;return;}
@@ -348,13 +420,30 @@ async function refreshBindings(){
     const cache=new Map();
     for(const [i,[unit,id]] of bound.entries()){
       cliProgress((i+1)+' / '+bound.length+'　'+unit,'核对实际位号、针号和网名是否仍与当前声明对应。');
-      if(!cache.has(id))cache.set(id,await readNative(id));
-      const r=cache.get(id);updates[unit]={netlist:r.netlist,sha256:r.source.sha256};
+      const adapter=pool(s).find(a=>a.id===id);
+      if(!cache.has(id))cache.set(id,await readNative(id,{adapter:!!adapter}));
+      const r=cache.get(id);
+      if(adapter){
+        const recheck={...r.adapter,input:adapter.input,output:adapter.output};
+        inspectAdapter(recheck);
+        s.adapterSources[id]=recheck;s.adapterViews[id]=r;
+      }
+      updates[unit]={netlist:r.netlist,sha256:r.source.sha256};
       proofs[unit]={...r.proof,...r.source};
     }
     if(s.sys!==original)throw Error('读取过程中系统输入已变更，请重试');
     const {project}=patchAssembly(original,updates);
     Object.assign(s,{sys:project,liveRig:proofs,focus:0,plan:null,draft:null});
+    if(s.adapterReview){
+      const applied=s.adapterReview.applied;
+      const a=pool(s).find(a=>a.id===applied.adapter);
+      if(!a||a.stale||!a.live)s.adapterReview=null;
+      else{
+        const original=s.adapterReview.original;
+        const newCheck=await task('adapters',{system:original,id:s.adapterReview.harness,config:{records:pool(s)}});
+        s.adapterReview={...newCheck,original,applied,assemblyProofs:proofs};
+      }
+    }
     s.edaMessage='已核验 '+bound.length+' / '+project.boards.length+' 块板，保留未绑定板的配置。';
     close();toast(s.edaMessage);
   });
@@ -397,8 +486,8 @@ function editDraft(op,v){
   else if(op==='draft-disconnect')info.harnesses.splice(Number(v),1);
   else if(op==='draft-apply'){
     const sys=normalizeSystem(info);
-    Object.assign(s,{sys,cable:sys.harnesses[0].id,focus:0,bindings:d.bindings,uploads:d.uploads,variant:'custom',scene:'自定义装配',
-      importRig:true,prior:null,plan:null,baseline:s.comparison??null,liveRig:null,draft:null});
+    Object.assign(s,{sys,cable:cablesOf(sys)[0].id,focus:0,bindings:d.bindings,uploads:d.uploads,variant:'custom',scene:'自定义装配',
+      importRig:true,prior:null,plan:null,baseline:s.comparison??null,liveRig:null,draft:null,adapterReview:null,restore:null});
     close();render();toast('已载入装配。导出整机配置可保存本次修改。');return;
   }
   paintDraft();
@@ -407,6 +496,28 @@ async function action(key){
   const [op,v,k]=key.split(':'),rest=key.slice(op.length+1);
   if(op==='builder'||op.startsWith('draft-'))return editDraft(op,v);
   switch(op){
+    case 'adapters':return chooseAdapter();
+    case 'adapter-details':return dialog('转接前后逐针核对',adapterConnections(s.adapterReview),true);
+    case 'adapter-apply':return applyAdapter(Number(v));
+    case 'adapter-pick':return chooseLocalAdapter();
+    case 'adapter-local':return readAdapter($('[data-control="adapter-source"]').value);
+    case 'adapter-read':return readAdapter(v);
+    case 'adapter-export':{
+      const {review}=selectedAdapter();
+      return saveFile({id:'adapters.json',text:()=>JSON.stringify(review,null,2)+'\n'});
+    }
+    case 'adapter-ports':{
+      localCandidate=s.adapterSources[v];return dialog('核对转接板接入方向',portConfirmation(localCandidate));
+    }
+    case 'adapter-confirm':{
+      if(localCandidate?.id!==v)throw Error('请重新选择转接板');
+      s.adapterSources[v]=confirmPorts(localCandidate,modal);return chooseAdapter();
+    }
+    case 'adapter-canvas':{
+      const r=selectedAdapter().records[Number(v)];
+      zoomRecord=s.adapterViews[r.id]??offline(r.id,s);
+      return dialog(r.name+' · 专业版画布',nativeViews(zoomRecord)+'<div class="dialog-actions">'+btn('adapters','返回选型','back','primary')+'</div>',true);
+    }
     case 'fixed':return s.fixed?paintFixed():prepareFixed();
     case 'fixed-sim':simulateFixed(s.fixed);return paintFixed();
     case 'fixed-csv':return exportFixed(s.fixed,true);
@@ -424,14 +535,23 @@ async function action(key){
     case 'findings':return dialog('整机检查明细',listIssues(s));
     case 'affected':return dialog('整个受影响的网络',impact(s));
     case 'edit-rig':return dialog('装配参数',editRig(s));
-    case 'cable':s.cable=v;render();return dialog('编辑线束 · '+v,cableEditor(s));
+    case 'cable':{
+      const h=s.sys.harnesses.find(x=>x.id===v);
+      if(h?.kind==='mating')return dialog('固定插合 · '+v,matingView(s,h));
+      if(!h)throw Error('线束不存在');
+      if(s.cable!==v)s.plan=null;
+      s.cable=v;render();return dialog('编辑线束 · '+v,cableEditor(s));
+    }
     case 'save-cable':return saveCable(false);
     case 'save-solve':return saveCable(true);
     case 'budget':return dialog('共享供电预算',loadEditor(s));
     case 'save-budget':return saveBudget();
     case 'solve':return solve();
     case 'apply-repair':return changeRig(applyPlan(s.sys,s.plan),s.plan.harness+' 已移动 '+s.plan.minMoves+' 个端子，整机已复查',true);
-    case 'undo-rig':if(s.prior){s.sys=s.prior;s.prior=null;s.plan=null;s.focus=0;render();toast('已恢复调整前的装配');}return;
+    case 'undo-rig':if(s.prior){
+      Object.assign(s,{sys:s.prior,prior:null,plan:null,focus:0,adapterReview:null},s.restore??{});
+      s.restore=null;render();toast('已恢复调整前的装配');
+    }return;
     case 'save-rig-base':s.comparison=structuredClone(s.sys);s.baseline=s.comparison;render();toast('已保存本次页面内的比较基准，导入同线束配置后可比较');return;
     case 'view-board':{
       const id=s.importRig?s.bindings?.[v]:boardIds(s.rigVariant)[v];
@@ -502,7 +622,7 @@ async function action(key){
       const item=s.batch.cases[Number(v)],sys=reproduceMutation(s.lab,item);
       const fromCurrent=s.labSource==='current';
       Object.assign(s,{sys,baseline:s.lab,prior:s.lab,focus:0,variant:'custom',scene:item.id,cable:item.harness,plan:null,changeNote:'重放 '+item.id,
-        liveRig:fromCurrent?s.liveRig:null,importRig:fromCurrent&&s.importRig,rigVariant:fromCurrent?s.rigVariant:'v1'});
+        liveRig:fromCurrent?s.liveRig:null,importRig:fromCurrent&&s.importRig,rigVariant:fromCurrent?s.rigVariant:'v1',adapterReview:null,restore:null});
       return go('overview');
     }
     case 'add-project':return dialog('使用自己的工程',projects(s.data.canPick));

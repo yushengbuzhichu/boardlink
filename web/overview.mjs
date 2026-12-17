@@ -1,7 +1,7 @@
 import {E,icon,btn,badge,pick,section,stat,compact,variants} from './ui.mjs';
 import {rigDiagram,compactRig} from './diagrams.mjs';
 import {STATUS,ROLES} from '/src/engine.mjs';
-import {inspectSystem,compareSystem} from '/src/system.mjs';
+import {inspectSystem,compareSystem,cablesOf} from '/src/system.mjs';
 
 export function overview(s){
   const {sys,variant,focus,cable,prior,plan}=s;
@@ -15,23 +15,28 @@ export function overview(s){
   const title=`<div class="heading"><div><span class="eyebrow">整机检查　/　${s.liveRig?'专业版实时网表':s.importRig?'本地系统配置':'工程网表回放'}</span>
     <div class="row"><h1>${E(sys.title)}</h1>${badge(c.status)}</div></div>
     <div class="row end">${selector}${btn('builder','组建整机','plus')}${btn('edit-rig','装配参数','gear')}${btn('exports','导出','down','primary')}</div></div>`;
-  const stats=`<div class="stats">${stat('板卡 / 线束',k.boards+' / '+k.cables,k.wires+' 芯 · '+Object.keys(c.pins).length+' 个端点')}
+  const stats=`<div class="stats">${stat('板卡 / 线束',k.boards+' / '+k.cables,k.wires+' 芯 · '+(k.contacts?k.contacts+' 对固定插合':Object.keys(c.pins).length+' 个端点'))}
     ${stat('已连接线芯',k.connected+' / '+k.wires,k.nets+' 个导通网络')}
     ${stat('检查冲突',compact(k.conflict),k.pending+' 项待确认',k.conflict?'conflict':k.pending?'pending':'pass')}
     ${stat('受影响端点',compact(touched.size),diff?'较基准新增 '+diff.added.length+' 项':prior?'调整前 '+inspectSystem(prior).counts.conflict+' 项冲突':'按网络去重',touched.size?'pending':'pass')}</div>`;
   const message=f?`<div class="legend"><span><i class="hot"></i>证据路径</span><span><i class="reach"></i>同网受影响</span><span><i></i>其他线芯</span><span class="note">点击板卡看原图，点击线束调线序</span></div>`:
-    '<div class="legend"><span><i class="safe"></i>已声明的连接均通过</span><span class="note">点击板卡看原图，点击线束调线序</span></div>';
+    '<div class="legend"><span><i class="safe"></i>已声明的连接均通过</span>'+(k.contacts?'<span><i style="background:#7562ae"></i>固定插合</span>':'')+'<span class="note">点击板卡看原图，点击线束调线序</span></div>';
   const bound=Object.values(s.bindings??{}).some(k=>k&&!k.startsWith('upload-'));
   const graph=`<section class="panel">${section('跨板连接图','',s.importRig&&!bound?btn('import','导入配置','up','sm'):btn('refresh-rig',s.importRig?'重读已绑定工程':'从专业版重读','refresh','sm soft',s.edaBusy?'disabled':''))}
     <div class="plot rig-plot">${rigDiagram(sys,c,f)}${compactRig(sys,c,f)}</div>${message}</section>`;
   const issues=c.findings.map((x,i)=>`<button data-act="issue:${i}" class="issue ${x.level} ${i===focus?'selected':''}" aria-pressed="${i===focus}">
     <span class="num">${compact(i+1)}</span><span class="grow"><b>${E(x.title)}</b><small>${E(x.code)}　·　${x.affected.length} 个端点</small></span>${icon('chev')}</button>`).join('');
+  const adapted=s.adapterReview?.applied?.paths;
+  const success=`<div class="ok-panel">${icon('shield',39)}<b>当前装配通过</b>
+    ${adapted?`<p>原线束 ${adapted.length} 芯保持不变，冲突 ${s.adapterReview.base.counts.conflict} → 0</p>
+    ${btn('adapter-details','查看转接前后针脚','wiring','sm')}`:'<p>按已声明的线序、电气范围和通道检查，未发现冲突或缺项。</p>'}</div>`;
   const list=`<section class="panel issue-panel">${section('检查结果','',btn('findings','全部 '+c.findings.length+' 项','layers','sm ghost'))}
-    ${issues?'<div class="issue-list">'+issues+'</div>':'<div class="ok-panel">'+icon('shield',39)+'<b>当前装配通过</b><p>按已声明的线序、电气范围和通道检查，未发现冲突或缺项。</p></div>'}
-    <div class="bottom"><div class="row nowrap">${pick('cable',Object.fromEntries(sys.harnesses.map(x=>[x.id,x.id+' · '+x.wires.length+' 芯'])),cable,'选择求解线束')}
-    ${btn('solve','求最少改线','wiring','primary grow',s.solving?'disabled':'')}</div><p class="footnote mt8">${E(h.from)} → ${E(h.to)}　·　${h.wires.filter(w=>w.locked).length} 个端子锁定</p></div></section>`;
+    ${issues?'<div class="issue-list">'+issues+'</div>':success}
+    <div class="bottom"><div class="row nowrap">${pick('cable',Object.fromEntries(cablesOf(sys).map(x=>[x.id,x.id+' · '+x.wires.length+' 芯'])),cable,'选择求解线束')}
+    ${btn('solve','求最少改线','wiring','primary grow',s.solving?'disabled':'')}</div><p class="footnote mt8">${E(h.from)} → ${E(h.to)}　·　${h.wires.filter(w=>w.locked).length} 个端子锁定</p>
+    <div class="mt8">${btn('adapters','保留线束 · 选转接板','chip','soft full-width',s.edaBusy?'disabled':'')}</div></div></section>`;
   const trace=f?pathPanel(s,c,f):'';
-  const comparison=prior?`<section class="panel">${section('本次复查','变更保留在本地配置中，源工程未写回。',btn('undo-rig','回到调整前','back','sm'))}
+  const comparison=prior?`<section class="panel" id="recheck">${section('本次复查','变更保留在本地配置中，源工程未写回。',btn('undo-rig','回到调整前','back','sm'))}
     <div class="message ${c.status}">${E(s.changeNote||'线束配置已调整')}　·　冲突 ${inspectSystem(prior).counts.conflict} → ${k.conflict}　·　待确认 ${inspectSystem(prior).counts.pending} → ${k.pending}</div></section>`:'';
   const curr=`<section class="panel">${section('共享供电预算','按功能声明汇总，不含瞬态和线损。',btn('budget','修改负载','edit','sm'))}
     ${c.budgets.map(b=>`<div class="budget"><div class="row between"><b class="mono">${E(b.net)}</b><span class="${b.marginMa===null?'warn-text':b.marginMa<0?'bad':'good'}">${b.drawMa??'待确认'} / ${b.maxMa??'?'} mA</span></div>
@@ -42,7 +47,7 @@ export function overview(s){
     ${diff?`<div class="row">${badge(diff.previous.status,'基准 · '+STATUS[diff.previous.status])}${icon('arrow')}${badge(c.status,'当前 · '+STATUS[c.status])}<span class="tag">新增 ${diff.added.length} 项</span></div>
       <div class="table-wrap mt8"><table><thead><tr><th>变更针脚</th><th>基准网络</th><th>当前网络</th></tr></thead><tbody>${[...diff.changedPins,...diff.removedPins].slice(0,50).map(id=>`<tr><td><code>${E(id)}</code></td><td>${E(pinText(diff.previous.pins[id]))}</td><td>${E(pinText(c.pins[id]))}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">未发现针脚声明变化</td></tr>'}</tbody></table></div>`:'<div class="message">请先设定比较基准。改动线序后可通过复查记录比较调整前后。</div>'}</section>`;
   const table=`<section class="panel">${section('线束与端子','选择一束，设置 B 端针序或锁定不可移动的端子。',btn('import','导入配置','up','sm'))}
-    <div class="table-wrap"><table><thead><tr><th>线束</th><th>A 端</th><th>B 端</th><th>B 端针序</th><th>锁定</th><th>操作</th></tr></thead><tbody>${sys.harnesses.map(x=>`<tr><td><b>${E(x.id)}</b></td><td>${E(x.from)}</td><td>${E(x.to)}</td><td><code>${E(x.wires.map(w=>w.b??'−').join(' · '))}</code></td><td>${x.wires.filter(w=>w.locked).length}</td><td>${btn('cable:'+x.id,'编辑线序','wiring','sm')}</td></tr>`).join('')}</tbody></table></div></section>`;
+    <div class="table-wrap"><table><thead><tr><th>线束</th><th>A 端</th><th>B 端</th><th>B 端针序</th><th>锁定</th><th>操作</th></tr></thead><tbody>${sys.harnesses.map(x=>`<tr><td><b>${E(x.id)}</b></td><td>${E(x.from)}</td><td>${E(x.to)}</td><td><code>${E(x.wires.map(w=>w.b??'−').join(' · '))}</code></td><td>${x.wires.filter(w=>w.locked).length}</td><td>${btn('cable:'+x.id,x.kind==='mating'?'固定插合':'编辑线序',x.kind==='mating'?'link':'wiring','sm')}</td></tr>`).join('')}</tbody></table></div></section>`;
   return title+stats+'<div class="layout">'+graph+list+'</div>'+trace+comparison+'<div class="layout two">'+curr+rev+'</div>'+table;
 }
 const pinText=p=>p?p.net+' · '+(p.drawMa!=null?p.drawMa+' mA':p.maxMa!=null?p.maxMa+' mA':p.role==='passive'?'转接':ROLES[p.role]):'—';
@@ -50,7 +55,7 @@ function pathPanel(s,c,f){
   return `<section class="panel">${section('故障路径',f.detail,'<div class="row tight"><span class="tag">'+f.path.length+' 个针脚</span>'+btn('affected','影响范围 · '+f.affected.length,'layers','sm')+'</div>')}
     <div class="path">${f.path.map((v,i)=>{
       const p=c.pins[v.pin],last=i===f.path.length-1;
-      const via=i?`<div class="via ${v.via.type}"><span>${E(v.via.tag)}</span>${icon('arrow',19)}<span>${v.via.type==='wire'?'线芯':'板内'}</span></div>`:'';
+      const via=i?`<div class="via ${v.via.type}"><span>${E(v.via.tag)}</span>${icon('arrow',19)}<span>${v.via.type==='wire'?'线芯':v.via.type==='mating'?'插合':'板内'}</span></div>`:'';
       return via+`<button class="path-node ${i===0||last?'key':''}" data-act="pin:${E(v.pin)}" title="查看 ${E(v.pin)} 的专业版定位"><small>${E(p.unit)}</small><b>${E(p.ref+'.'+p.number)}</b><code>${E(p.net||'未标注')}</code></button>`;
     }).join('')}</div>
     <div class="path-footer"><p class="footnote">${E(f.boards.join('　/　'))}　·　${f.pathWires.length} 段线芯，板内依网表同网连接</p>
@@ -90,5 +95,5 @@ export function repairView(plan){
     ${p.locked.length?'<div class="message mt">锁定线芯　'+E(p.locked.join('、'))+'</div>':''}
     ${p.plan?`<div class="flows mt">${p.plan.map(w=>{const m=p.moves.find(x=>x.core===w.id);return `<div class="flow ${m?'changed':''}"><small>${E(p.harness)} · 芯 ${E(w.id)}</small><b>${m?E(m.from+' → '+m.to):E(w.b)}</b><small>${m?'移动':w.locked?'已锁定':'保留'}</small></div>`;}).join('')}</div>`:''}
     <div class="message mt ${ok?'pass':p.plan?'pending':'conflict'}">${!p.plan?'当前约束下无完整通过的方案。核对锁定位置、供电预算、接口声明或其他线束。':!ok?'存在多个同成本候选。上方只展示其中一个，需人工选择。':!ready?'当前线序已满足所有声明，无需改线。':'唯一最少移动方案　'+E(p.plan.map(w=>w.b).join(', '))+'。仅更新本地线束配置，不改动 EDA 工程。'}</div>
-    <div class="dialog-actions">${btn('cable:'+p.harness,'编辑锁定条件','lock')}${ready?btn('apply-repair','采用方案并复查','check','primary'):btn('close','返回检查','back','primary')}</div>`;
+    <div class="dialog-actions">${btn('cable:'+p.harness,'编辑锁定条件','lock')}${!ready?btn('adapters','保留线束 · 选转接板','chip','soft'):''}${ready?btn('apply-repair','采用方案并复查','check','primary'):btn('close','返回检查','back','primary')}</div>`;
 }

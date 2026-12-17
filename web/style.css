@@ -331,3 +331,24 @@ body:has(dialog[open]){overflow:hidden}
 .generic .custom-harness+.custom-harness{border-top:1px solid #d4e2e5;padding-top:7px}
 .generic:has(.custom-harness:only-child){min-height:235px;justify-content:center}
 @media(max-width:660px){.rig-plot>.generic{display:none}}
+
+.full-width{width:100%}
+.adapter-target{background:#f4f8fa;border:1px solid var(--line);padding:14px 16px;border-radius:10px}
+.adapter-target .flow{padding:8px 4px;background:#fff;border:1px solid #d7e3e8}
+.adapter-target .flow.changed{background:#e4f6ef;border-color:#afdfd1}
+.adapter-target .flow b{font-size:16px;margin:0}
+.adapter-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.adapter-card{border:1px solid var(--line);border-radius:11px;padding:14px;display:flex;flex-direction:column;min-width:0}
+.adapter-card.accepted{border-color:#63b6a6;box-shadow:inset 0 3px 0 #168572}
+.adapter-card h3{font-size:15px}
+.adapter-card .message{font-size:13px;overflow-wrap:anywhere}
+.adapter-pcb{padding:0;border:0;background:#111a1e;width:100%;border-radius:7px;overflow:hidden;cursor:zoom-in;margin:12px 0 0}
+.adapter-pcb img{display:block;object-fit:contain;width:100%;height:176px}
+.adapter-order{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}
+.adapter-order span{display:inline-block;font:600 13px var(--mono);padding:5px;background:#f3f6f8;border-radius:4px;color:#456575}
+.adapter-order span.cross{color:#126755;background:#dff4ed}
+.adapter-actions{margin-top:auto;padding-top:14px}
+#recheck{scroll-margin-top:95px}
+.via.mating{color:#7164aa}
+@media(max-width:980px){.adapter-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:660px){.adapter-cards{grid-template-columns:1fr}.adapter-target .flows{grid-template-columns:repeat(3,minmax(0,1fr))}}

@@ -7,10 +7,11 @@ import {library,rigLibrary,root} from './library.mjs';
 import {doctor,readProject,digest,snapshot} from './eda.mjs';
 import {readNetlist} from './netlist.mjs';
 import {samplePath} from './system-io.mjs';
+import {adapterLibrary,adapterPath,adapterNames,cleanAdapterNetlist} from './adapter-io.mjs';
 
-const modules=['netlist','engine','report','samples','rig','system','system-report','campaign','diagnosis','fixed','schedule','bindings'];
+const modules=['netlist','engine','report','samples','rig','system','system-report','campaign','diagnosis','fixed','schedule','bindings','adapter','tree'];
 const webFiles=new Map([['/','web/index.html'],['/index.html','web/index.html'],
-  ...['style.css','app.mjs','ui.mjs','diagrams.mjs','worker.mjs','logo.svg','overview.mjs','pair.mjs','lab.mjs','native.mjs','dialogs.mjs','fixed.mjs','builder.mjs'].map(n=>['/'+n,'web/'+n]),
+  ...['style.css','app.mjs','ui.mjs','diagrams.mjs','worker.mjs','logo.svg','overview.mjs','pair.mjs','lab.mjs','native.mjs','dialogs.mjs','fixed.mjs','builder.mjs','adapter.mjs'].map(n=>['/'+n,'web/'+n]),
   ...modules.map(n=>['/src/'+n+'.mjs','src/'+n+'.mjs'])]);
 const mime={html:'text/html',mjs:'text/javascript',css:'text/css',svg:'image/svg+xml',png:'image/png',json:'application/json'};
 const secure={
@@ -67,6 +68,13 @@ export async function serve({port=0,open=false,work,projects=[]}={}){
   const sources=new Map();
   for(const id of Object.keys(rig.netlists))sources.set(id,samplePath(id));
   for(const id of Object.keys(lib.netlists))sources.set(id,join(root,'examples/eda',id,'BL-'+id+'.eprj3'));
+  const adapters=adapterLibrary();
+  for(const row of adapters){
+    const path=adapterPath(row.id);
+    sources.set(row.id,path);
+    try{if((await snapshot(path)).sha256!==row.projectSha256)row.stale=true;}
+    catch{row.stale=true;}
+  }
   const local=projects.map((f,i)=>{
     if(!f.toLowerCase().endsWith('.eprj3'))throw Error('--project 只接受 .eprj3 文件');
     const id='local-'+(i+1);sources.set(id,resolve(f));return {id,label:'本地工程 '+(i+1)};
@@ -84,10 +92,10 @@ export async function serve({port=0,open=false,work,projects=[]}={}){
       if(req.method==='GET'){
         const staticPath=webFiles.get(path);
         if(staticPath)return send(200,await readFile(join(root,staticPath)),staticPath.split('.').at(-1));
-        if(path==='/api/data')return send(200,{lib,rig,field,local,canPick:process.platform==='win32'});
+        if(path==='/api/data')return send(200,{lib,rig,adapters,field,local,canPick:process.platform==='win32'});
         const image=/^\/evidence\/([a-z0-9-]+)\/(schematic|pcb)\.png$/.exec(path);
         if(image&&sources.has(image[1])&&!image[1].startsWith('local-')){
-          const dir=Object.hasOwn(rig.netlists,image[1])?'system/evidence':'evidence/client';
+          const dir=Object.hasOwn(rig.netlists,image[1])?'system/evidence':Object.hasOwn(adapterNames,image[1])?'adapters/evidence':'evidence/client';
           return send(200,await readFile(join(root,'examples',dir,image[1]+'-'+image[2]+'Screen.png')),'png');
         }
         return send(404,{error:'未找到该资源'});
@@ -110,15 +118,28 @@ export async function serve({port=0,open=false,work,projects=[]}={}){
           return send(200,{entry});
         }
         if(typeof input?.id!=='string'||!sources.has(input.id))return send(400,{error:'未授权的工程标识'});
+        if(Object.keys(input).some(k=>!['id','ref','number','expectedNet','schematic','view','adapter'].includes(k))||
+          [input.view,input.adapter].some(k=>k!==undefined&&typeof k!=='boolean'))throw Error('无法识别的读取参数');
         const {id,ref,number,expectedNet,schematic}=input;
         if([ref,number,expectedNet,schematic].some(v=>v!==undefined&&(typeof v!=='string'||v.length>512)))throw Error('参数格式错误');
         if((ref&&!number)||(number&&!ref))throw Error('位号和针号需同时提供');
-        const views=input.view===true?{ref,number,expectedNet,drc:true}:undefined;
+        if(input.adapter&&!Object.hasOwn(adapterNames,id)&&!id.startsWith('local-'))throw Error('请指定转接板工程');
+        const views=input.view||input.adapter?{ref,number,expectedNet,drc:true,pcbNetlist:input.adapter===true}:undefined;
         const r=await readProject(sources.get(id),{work,schematic,views});
         const netlist=readNetlist(r.text);
         const filtered={version:netlist.version,components:netlist.components.map(c=>({designator:c.ref,pins:c.pins.map(p=>({number:p.number,net:p.net}))}))};
         const {version,editor,mode,sourceUnchanged,consistent,before,sessionClosed}=r.proof;
-        return send(200,{id,netlist:filtered,views:r.views,warnings:netlist.warnings,
+        let adapter;
+        if(input.adapter){
+          if(!r.views?.pcb?.netlist)throw Error('此工程没有唯一可读的 PCB 网表');
+          const pcb=cleanAdapterNetlist(r.views.pcb.netlist);
+          // Keep native library metadata, file information and raw properties off the wire.
+          delete r.views.pcb.netlist;
+          adapter={id,name:adapterNames[id]??local.find(x=>x.id===id).label,schematic:cleanAdapterNetlist(r.text),pcb,
+            sha256:digest(r.text),projectSha256:before.sha256,live:true,
+            checks:{schematic:r.views.schematic.check,pcb:r.views.pcb.check}};
+        }
+        return send(200,{id,netlist:filtered,views:r.views,adapter,warnings:netlist.warnings,
           source:{type:'eprj3',sha256:digest(r.text),projectSha256:before.sha256},
           proof:{version,editor,mode,sourceUnchanged,consistent,sessionClosed,files:Object.keys(before.files).length}});
       } finally {busy=false;}

@@ -66,12 +66,14 @@ function adapterDetail(r){
   const contactTable=c.contacts?.length?'<h2>固定插合 · 不计入线芯数</h2><p>按装配定义的同号触点计算导通。未注入触点开路或接触电阻异常。</p><pre>'+
     E(c.contacts.map(w=>w.id+'　'+w.a+' ↔ '+w.b).join('\n'))+'</pre>':'';
   if(!a)return contactTable;
+  const route=a.applied.paths?'<h2>从原线芯到目标针脚</h2><pre>'+
+    E(a.applied.paths.map(w=>a.harness+':'+w.core+(w.locked?' 固定':'')+'　'+w.pins.map(p=>p.pin+' ('+p.net+')').join(' → ')).join('\n'))+'</pre>':'';
   return '<h2>保留旧线束 · '+E(a.harness)+'</h2><p>'+E(a.from)+' → '+E(a.to)+'　采用 '+E(a.applied.adapter)+
     '。旧线芯、针序和锁定条件均已逐项比对。</p>'+
     a.candidates.map(x=>'<article><b>'+E(x.name)+'　'+E(x.reason?'排除':STATUS[x.status])+'</b>　'+(x.live?'专业版重读':'存档网表')+
       '<p>'+E(x.reason??x.order.map(p=>p.from+'→'+p.to+' '+p.net).join('　'))+'</p>'+
       (x.findings?.length?detail(x):'')+'<small>工程 SHA-256　'+E(x.projectSha256??'未提供')+'</small></article>').join('')+
-    '<p>'+E(a.scope)+'</p>'+contactTable;
+    '<p>'+E(a.scope)+'</p>'+route+contactTable;
 }
 export function systemHTML(r){
   const c=r.current;

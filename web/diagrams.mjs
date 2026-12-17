@@ -1,5 +1,6 @@
 import {E} from './ui.mjs';
 import {ROLES} from '/src/engine.mjs';
+import {treeLayout} from '/src/tree.mjs';
 const color={pass:'#188874',conflict:'#dd523f',pending:'#bc770c',neutral:'#9eafb6'};
 const area=(x,y,w,h,r,fill,stroke='none',extra='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" '+extra+'/>';
 const text=(x,y,str,cl='',anchor='start',fill='')=>'<text x="'+x+'" y="'+y+'" class="'+cl+'" text-anchor="'+anchor+'"'+(fill?' fill="'+fill+'"':'')+'>'+E(str)+'</text>';
@@ -63,8 +64,64 @@ export function rigDiagram(s,r,focus){
   if(focus?.code==='POWER_SHORT')out+=area(296,29,252,32,6,'#fff0ec','#f4b6a9')+text(422,50,shorten(r.pins[focus.path[0].pin].net,11)+' → '+shorten(r.pins[focus.path.at(-1).pin].net,10)+'   /   跨板导通','svg-alert','middle',trace);
   return out+'</svg>';
 }
+function treeDiagram(layout,r,focus){
+  const {width,height,nodes,links}=layout;
+  const path=new Set(focus?.path.filter(x=>x.via?.type!=='net').map(x=>x.via?.tag)??[]),affected=new Set(focus?.affected??[]);
+  const selected=new Set(focus?.path.map(x=>x.pin.split('/')[0])??[]);
+  let out=`<svg class="topology tree" viewBox="0 0 ${width} ${height}" role="img" aria-label="${nodes.length} 块板的装配拓扑，紫色为固定插合">
+    <defs><pattern id="patch-grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".9" fill="#c4d3d7"/></pattern></defs>`+
+    area(0,0,width,height,8,'url(#patch-grid)');
+  for(const {h,x,y,toX,toY} of links){
+    const mate=h.kind==='mating',id=E(h.id);
+    const pinIndex=key=>{
+      const [unit,ref]=key.split('/');
+      const p=nodes.find(o=>o.id===unit).board.ports.find(p=>p.ref===ref);
+      return p.pins.map(p=>p.number);
+    };
+    const input=pinIndex(h.from),output=pinIndex(h.to);
+    const offset=(pins,key)=>{
+      const n=pins.indexOf(key);
+      return (n-(pins.length-1)/2)*Math.min(4.8,29/Math.max(1,pins.length-1));
+    };
+    const middle=(x+toX)/2,midY=Math.min(y,toY);
+    const curve=(start,end)=>'M'+x+' '+start+' C'+middle+' '+start+' '+middle+' '+end+' '+toX+' '+end;
+    const shape=h.wires.map(w=>{
+      const a=h.from+'.'+w.a,b=h.to+'.'+w.b,tag=h.id+':'+w.id;
+      const hot=path.has(tag)||w.b===null,near=affected.has(a)||affected.has(b);
+      const hue=hot?color[focus?.level??'conflict']:near?'#e89876':mate?'#7562ae':focus?'#b6c5cb':'#279780';
+      const dy=offset(input,w.a),dy2=w.b===null?dy:offset(output,w.b);
+      return {hot,s:'<g><title>'+E(tag+' · '+a+' → '+(w.b===null?'未接':b))+'</title>'+
+        line(curve(y+dy,toY+dy2),hue,hot?3.2:1.8,w.b===null?'stroke-dasharray="4 5"':'')+'</g>'};
+    }).sort((a,b)=>Number(a.hot)-Number(b.hot));
+    const title=mate?h.wires.length+' 对插合':shorten(h.id,6)+' · '+h.wires.length+' 芯';
+    const isHot=shape.some(x=>x.hot);
+    out+=`<g data-act="cable:${id}" class="hit" tabindex="0" role="button" aria-label="${E(title)}">`+
+      line(curve(y,toY),'transparent',42)+shape.map(x=>x.s).join('')+
+      area(middle-42,midY-48,84,25,6,'white',isHot?'#f3ac95':mate?'#cfc6e8':'#c7deda')+
+      text(middle,midY-31,title,'svg-tag','middle',isHot?'#b63b25':mate?'#6d559d':'#27685e')+
+      area(x-3,y-17,7,34,2,'#45626d')+area(toX-4,toY-17,7,34,2,'#45626d')+'</g>';
+  }
+  for(const {board:b,id,x,y,width:w,height:h} of nodes){
+    const hot=selected.has(id),passive=b.ports.every(p=>p.pins.every(pin=>pin.role==='passive'));
+    const hue=hot?'#c9503e':passive?'#6851a1':'#0c7768';
+    const anyMate=links.some(l=>l.h.kind==='mating'&&l.h.from.split('/')[0]===id);
+    const pins=b.ports.reduce((n,p)=>n+p.pins.length,0);
+    const refs=b.ports.map(p=>p.ref).join(' / ');
+    const code=shorten(id,12),name=shorten(anyMate?b.name.replace(/转接板$/,'')||b.name:b.name,w<168?8:10);
+    out+=`<g data-act="view-board:${E(id)}" class="hit" tabindex="0" role="button" aria-label="查看 ${E(b.name)} 原生画布"><title>${E(b.name+' · '+refs)}</title>`+
+      area(x+1,y+4,w,h,9,'#1936460b')+area(x,y,w,h,9,hot?'#fff5f2':anyMate?'#faf8ff':'white',hot?'#e98877':anyMate?'#ad9ed2':'#9dbdbf','stroke-width="1.5"')+
+      area(x+14,y+14,23,19,4,hue);
+    for(let i=0;i<3;i++)out+=line('M'+(x+18)+' '+(y+19+i*4.5)+' h15','#fff',1.5);
+    out+=text(x+44,y+28,code,'svg-kicker','start',hue)+
+      text(x+14,y+56,name,'svg-name')+text(x+14,y+77,shorten(refs,19),'svg-small')+
+      text(x+14,y+97,(anyMate?'无源换序':b.ports.length+' 个接口')+' · '+pins+' 针','svg-tag','start',hue)+'</g>';
+  }
+  return out+'</svg>';
+}
 function genericDiagram(s,r,focus){
-  const path=new Set(focus?.pathWires??[]),near=new Set(focus?.wires??[]);
+  const layout=treeLayout(s);
+  if(layout)return treeDiagram(layout,r,focus);
+  const path=new Set(focus?.path.filter(x=>x.via?.type!=='net').map(x=>x.via?.tag)??[]),near=new Set(focus?.wires??[]);
   const byUnit=new Map(s.boards.map(b=>[b.id,b]));
   const port=k=>{const [id,ref]=k.split('/'),b=byUnit.get(id);return {b,p:b.ports.find(p=>p.ref===ref)};};
   const endpoint=(v,key,x,side)=>{
@@ -84,7 +141,7 @@ function genericDiagram(s,r,focus){
       const d='M226 '+y+' C385 '+y+' 467 '+end+' 626 '+end;
       return {hot,shape:'<g><title>'+E(k+'　'+w.a+' → '+(w.b??'未接'))+'</title>'+line(d,stroke,hot?3.5:h.wires.length>16?1.1:2.3,missing?'stroke-dasharray="6 5"':'')+'</g>'};
     }).sort((a,b)=>Number(a.hot)-Number(b.hot)).map(x=>x.shape).join('');
-    const label=shorten(h.id,13)+' · '+h.wires.length+' 芯';
+    const label=h.kind==='mating'?h.wires.length+' 对固定插合':shorten(h.id,13)+' · '+h.wires.length+' 芯';
     return '<svg class="custom-harness" viewBox="0 0 852 167" role="img" aria-label="'+E(h.from+' 通过 '+h.id+' 连接 '+h.to)+'">'+
       '<g class="hit" data-act="cable:'+E(h.id)+'" tabindex="0" role="button" aria-label="编辑 '+E(h.id)+'">'+
       area(222,5,410,150,0,'transparent')+curves+area(331,10,190,25,7,'white','#ccdcdf')+text(426,27,label,'svg-tag','middle','#246967')+
@@ -125,7 +182,7 @@ export function pairDiagram(project,result){
 
 /** Compact, accessible connector-by-connector route for portrait layouts. */
 export function compactRig(s,r,focus){
-  const active=new Set(focus?.pathWires??[]),near=new Set(focus?.wires??[]);
+  const active=new Set(focus?.path.filter(x=>x.via?.type!=='net').map(x=>x.via?.tag)??[]),near=new Set(focus?.wires??[]);
   return '<div class="portable-rig">'+s.harnesses.map(h=>{
     const port=key=>{
       const [id,ref]=key.split('/'),b=s.boards.find(b=>b.id===id);
@@ -135,6 +192,6 @@ export function compactRig(s,r,focus){
       const k=h.id+':'+w.id,c=active.has(k)?'hot':w.b==null?'open':near.has(k)?'near':focus?'base':'safe';
       return '<i class="'+c+'"></i>';
     }).join('');
-    return `<div class="portrait-lane">${port(h.from)}<button class="portrait-bundle" data-act="cable:${E(h.id)}"><b>${E(h.id)} · ${h.wires.length} 芯</b><span>${wires}</span></button>${port(h.to)}</div>`;
+    return `<div class="portrait-lane">${port(h.from)}<button class="portrait-bundle" data-act="cable:${E(h.id)}"><b>${h.kind==='mating'?h.wires.length+' 对固定插合':E(h.id)+' · '+h.wires.length+' 芯'}</b><span>${wires}</span></button>${port(h.to)}</div>`;
   }).join('')+'</div>';
 }

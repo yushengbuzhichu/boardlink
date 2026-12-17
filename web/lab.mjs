@@ -1,5 +1,5 @@
 import {E,icon,btn,badge,pick,section,stat,busy,compact} from './ui.mjs';
-import {inspectSystem} from '/src/system.mjs';
+import {inspectSystem,cablesOf} from '/src/system.mjs';
 import {STATUS} from '/src/engine.mjs';
 
 export function labHeading(s,title,sub,kind){
@@ -15,7 +15,7 @@ export function diagnosis(s){
   const title=labHeading(s,'故障隔离与测点规划','在有限可见的测点上，找出哪些故障能区分，以及还需要拔开哪些插头。','probe');
   const setup=`<section class="panel">${section('可接触条件','',btn('constraints','修改条件','gear','sm'))}
     <div class="row"><span class="tag">${config.hidden.length?'遮挡 '+E(config.hidden.join(' / ')):'所有板端可测'}</span>
-      <span class="tag">${config.forbidden.length?'不可拔 '+E(config.forbidden.join(' / ')):'所有插头可拔'}</span>
+      <span class="tag">${config.forbidden.length?'不可拔 '+E(config.forbidden.join(' / ')):'所有线束插头可拔'}</span>
       <span class="tag">${config.intactOnly?'仅原装读数':'允许第二轮拆接'}</span><span class="tag">${config.kinds.map(k=>({open:'断芯',swap:'互换',short:'桥接'})[k]).join(' / ')}</span>
       <span class="grow"></span>${btn('reset-lab','恢复默认条件','refresh','sm ghost')}</div></section>`;
   const warning='<div class="message pending mt">'+icon('warn')+'无源、完全断电且隔离的测试夹具模型。每次至多一个故障，假定读数无噪声，拔下的线端触点可测。下列结果是计算与回放，不代表电路板实测。</div>';
@@ -38,7 +38,7 @@ export function diagnosis(s){
 export function constraints(s){
   const c=s.config,sys=s.lab;
   return `<h3>板端不可接触</h3><div class="check-group">${sys.boards.map(b=>check('hidden',b.id,b.id+' · '+b.name,c.hidden.includes(b.id))).join('')}</div>
-    <h3 class="mt">禁止拔开的线端</h3><div class="check-group">${sys.harnesses.flatMap(h=>['A','B'].map(end=>{
+    <h3 class="mt">禁止拔开的线端</h3>${sys.harnesses.some(h=>h.kind==='mating')?'<p class="footnote">板对板固定插合保持导通，不作为可拔线端或断芯故障。</p>':''}<div class="check-group">${cablesOf(sys).flatMap(h=>['A','B'].map(end=>{
       const id=h.id+'-'+end;return check('forbidden',id,id+' · '+(end==='A'?h.from:h.to),c.forbidden.includes(id));
     })).join('')}</div><h3 class="mt">包含的单故障</h3><div class="check-group">${Object.entries({open:'断芯',swap:'互换',short:'桥接'}).map(([k,n])=>check('kinds',k,n,c.kinds.includes(k))).join('')}</div>
     <div class="mt">${check('intactOnly','yes','仅用原装读数，不执行第二轮',c.intactOnly)}</div>
@@ -78,7 +78,7 @@ export function batchView(s){
   const title=labHeading(s,'批量故障验证','从已通过的装配出发，逐根断开线芯，再枚举同束内所有两芯互换。','batch'),b=s.batch;
   if(!b)return title+'<section class="panel">'+(s.labError?'<div class="message conflict">'+E(s.labError)+'</div>':busy('逐项改变接线并重算整机…'))+'</section>';
   const stats=`<div class="stats">${stat('注入变体',b.total,b.opens+' 断芯 · '+b.swaps+' 互换')}${stat('发现冲突',b.conflicts,'项','conflict')}${stat('装配等效',b.equivalent,'项 · 拓扑相同 '+b.unchangedTopology+' 项','pass')}${stat('需人工复核',b.review,'项',b.review?'pending':'pass')}</div>`;
-  const byHarness=s.lab.harnesses.map(h=>{
+  const byHarness=cablesOf(s.lab).map(h=>{
     const sub=b.cases.filter(x=>x.harness===h.id),n=sub.filter(x=>x.status==='conflict').length;
     return `<div class="budget"><div class="row between"><b>${E(h.id)}　<small>${E(h.from+' → '+h.to)}</small></b><span>${n} / ${sub.length} 触发冲突</span></div>
     <div class="bar"><i style="width:${n/sub.length*100}%"></i></div></div>`;

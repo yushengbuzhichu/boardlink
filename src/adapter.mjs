@@ -64,7 +64,12 @@ export function insertAdapter(data,harness,record){
   const project=normalizeSystem(s);
   if(JSON.stringify(project.harnesses.find(x=>x.id===harness).wires)!==old)throw Error('旧线束意外发生变化');
   const current=inspectSystem(project);
-  return {project,current,board:id,mating:link,adapter:m.id,oldTarget:target,order:m.order,lockedPreserved:true};
+  const paths=h.wires.map(w=>{
+    const row=m.order.find(pair=>pair.from===w.b);
+    const pins=[h.from+'.'+w.a,h.to+'.'+w.b,id+'/'+m.output+'.'+row.to,target+'.'+row.to];
+    return {core:w.id,locked:w.locked,pins:pins.map(pin=>({pin,net:current.pins[pin].net}))};
+  });
+  return {project,current,board:id,mating:link,adapter:m.id,oldTarget:target,order:m.order,paths,lockedPreserved:true};
 }
 export function reviewAdapters(data,harness,records,{design=true}={}){
   const system=normalizeSystem(data),base=inspectSystem(system);
@@ -72,7 +77,8 @@ export function reviewAdapters(data,harness,records,{design=true}={}){
   if(!h||h.kind==='mating')throw Error('请选择目标线束');
   if(!Array.isArray(records)||!records.length)throw Error('没有可供比较的转接板');
   const candidates=records.map(r=>{
-    const item={id:r.id,name:r.name,live:!!r.live,checks:r.checks,projectSha256:r.projectSha256,proof:r.proof};
+    const item={id:r.id,name:r.name,live:!!r.live,checks:r.checks,projectSha256:r.projectSha256,proof:r.proof,
+      input:r.input??'J51',output:r.output??'J52'};
     try{
       const x=insertAdapter(system,harness,r);
       const {current:c}=x;

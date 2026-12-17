@@ -1,7 +1,7 @@
 import {E,icon,btn,section} from './ui.mjs';
 import {auditSystem,systemCSV,systemHTML,batchCSV} from '/src/system-report.mjs';
 import {buildReport,toHTML,toCSV} from '/src/report.mjs';
-import {inspectSystem} from '/src/system.mjs';
+import {inspectSystem,cablesOf} from '/src/system.mjs';
 
 export const help=`<div class="docs">
   <div><h3>先复现一个装机问题</h3><p>整机检查选择「驱动 V2 · 沿用旧线束」，检查 5 V 返回地的跨板路径。点 J30.1 查看原图，启动专业版后可调用 CLI 实时定位。选择 H2，点击「求最少改线」，复核后采用方案。</p></div>
@@ -26,7 +26,7 @@ export function projects(canPick){
     <div class="dialog-actions">${btn('goto:pair','转到双板接线','wiring')}</div></div>`;
 }
 export function editRig(s){
-  return `<div class="downloads">${s.sys.harnesses.map(h=>`<button class="download" data-act="cable:${E(h.id)}">${icon('wiring',22)}<span class="grow"><b>${E(h.id)}　·　${h.wires.length} 芯</b><small>${E(h.from+' → '+h.to)}　·　${h.wires.filter(w=>w.locked).length} 芯锁定</small></span>${icon('chev')}</button>`).join('')}
+  return `<div class="downloads">${cablesOf(s.sys).map(h=>`<button class="download" data-act="cable:${E(h.id)}">${icon('wiring',22)}<span class="grow"><b>${E(h.id)}　·　${h.wires.length} 芯</b><small>${E(h.from+' → '+h.to)}　·　${h.wires.filter(w=>w.locked).length} 芯锁定</small></span>${icon('chev')}</button>`).join('')}
     <button class="download" data-act="budget">${icon('bolt',22)}<span class="grow"><b>共享供电预算</b><small>设置电源上限和各支路最大电流</small></span>${icon('chev')}</button>
     <button class="download" data-act="import">${icon('up',22)}<span class="grow"><b>导入本地配置或报告</b><small>整机 boardlink-system/1 或双板 boardlink/1</small></span>${icon('chev')}</button></div>`;
 }
@@ -53,6 +53,7 @@ export function reportFiles(s){
   if(s.prior){r.prior=s.prior;r.before=inspectSystem(s.prior);}
   if(s.plan)r.repair=s.plan;
   if(s.liveRig)r.nativeProofs=s.liveRig;
+  if(s.adapterReview)r.adapter=s.adapterReview;
   return [html('整机检查报告',()=>systemHTML(r)),csv('wiring','线束装配表','每一芯的两端针号、网络和关联问题',()=>systemCSV(r)),
     json('system','整机配置','在网页或 CLI 中重新导入复算',s.sys),json('report','检查与复查数据','故障路径、受影响网络、预算和已有复查记录',r)];
 }

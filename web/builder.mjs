@@ -4,7 +4,7 @@ import {emptySystem,draftBoard,portMap,newHarness,matchBoard} from '/src/binding
 import {readNetlist,clean} from '/src/netlist.mjs';
 import {normalizeBoard,ROLES} from '/src/engine.mjs';
 import {assembleRig} from '/src/rig.mjs';
-import {normalizeSystem,inspectSystem} from '/src/system.mjs';
+import {normalizeSystem,inspectSystem,cablesOf} from '/src/system.mjs';
 import {makeSample} from '/src/samples.mjs';
 import {selectBoard} from '/src/netlist.mjs';
 import {swapTarget} from './pair.mjs';
@@ -43,7 +43,7 @@ function bar(d){
     pin.role==='unknown'||!pin.net||pin.role==='supply'&&pin.maxMa==null||pin.role==='load'&&pin.drawMa==null||
     !['passive','nc','gnd'].includes(pin.role)&&!pin.voltage).length;
   return `<div class="row between mb"><div class="tabs">${Object.entries({boards:'1　添加板卡',pins:'2　声明接口',cables:'3　连接线束',review:'4　整机复查'}).map(([k,n])=>`<button data-act="draft-tab:${k}" class="${d.step===k?'on':''}">${n}</button>`).join('')}</div>
-    <div class="row tight"><span class="tag">${info.boards.length} 板</span><span class="tag">${info.harnesses.length} 束</span><span class="tag ${unknown?'pending':'pass'}">${unknown} 针缺声明或网名</span></div></div>`;
+    <div class="row tight"><span class="tag">${info.boards.length} 板</span><span class="tag">${cablesOf(info).length} 束</span><span class="tag ${unknown?'pending':'pass'}">${unknown} 针缺声明或网名</span></div></div>`;
 }
 function boards(s,d){
   const list=sources(s,d),info=d.system;
@@ -151,7 +151,7 @@ function cableView(d){
       <label class="field grow">B 端${pick('draft-to',options,keys[1],'新线束 B 端')}</label>
       <label class="field">初始线序${pick('draft-order',{number:'同针号',ordinal:'依位置',reverse:'反序',empty:'全悬空'},'number','初始线序')}</label>
       <div style="align-self:end">${btn('draft-connect','建立线束','plus','primary')}</div></div>`:'<p class="footnote">可用端口不足两个。如需新接线束，请添加板卡或调整端口占用。</p>'}
-    ${info.harnesses.map((h,i)=>`<details class="message mt" ${i===info.harnesses.length-1?'open':''}><summary>${E(h.id+'　'+h.from+' → '+h.to+'　·　'+h.wires.length+' 芯')}</summary><div class="row end">${btn('draft-disconnect:'+i,'从草稿移出线束','minus','sm')}</div>
+    ${info.harnesses.map((h,i)=>h.kind==='mating'?`<div class="message mt"><b>${E(h.id)} · ${h.wires.length} 对固定插合</b>　${E(h.from+' → '+h.to)} ${btn('draft-disconnect:'+i,'从草稿移出插合','minus','sm')}</div>`:`<details class="message mt" ${i===info.harnesses.length-1?'open':''}><summary>${E(h.id+'　'+h.from+' → '+h.to+'　·　'+h.wires.length+' 芯')}</summary><div class="row end">${btn('draft-disconnect:'+i,'从草稿移出线束','minus','sm')}</div>
       <div class="table-wrap"><table><thead><tr><th>线芯</th><th>A 端针号</th><th>网络</th><th>B 端针号</th><th>锁定</th></tr></thead><tbody>
       ${h.wires.map((w,j)=>`<tr><td>${E(w.id)}</td><td>${E(w.a)}</td><td>${E(ports.get(h.from)?.pins.find(p=>p.number===w.a)?.net??'针号缺失')}</td>
         <td>${pick('draft-wire:'+i+':'+j,{'':'未接',...Object.fromEntries((ports.get(h.to)?.pins??[]).map(p=>[p.number,p.number+' · '+p.net]))},w.b??'','线芯 '+w.id+' 对端').replace('<select ',w.locked?'<select disabled ':'<select ')}</td>

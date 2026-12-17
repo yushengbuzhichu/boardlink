@@ -76,6 +76,12 @@ node scripts/verify-adapter.mjs reports/adapter-live-01/report.json
 
 第一条命令应以 2 退出。第二条命令调用专业版 CLI，在新目录写入完整报告。第三条重新计算离线结果，核对原装及插板后的完整网络、每块候选的逐针映射和所有原工程的摘要。原生检查不能代替实物验证。
 
+## 在工作台里复核转接方向
+
+从「V2 · H2 封胶不可改线」进入选型，点击「重读全部样板」。[浏览器测试](evidence/browser-adapter.json)记录了 15 次实际调用，包括 5 份整机与基准工程、3 份转接板、一次 [J52.2 图元回查](evidence/adapter-j52.png)、一次作为外部输入读取的原创样板，以及插入该样板后重读 5 块板。记录中的 `local-2` 是把同一份 `bridge-6` 从本地工程入口导入，便于验证方向确认和外部绑定。未使用第三方设计。
+
+[选型页](evidence/adapter-selection.png)并排展示三种结果。插入第五块板后，早期逐束视图需要滚动才能找到目标插合对。后来给小型树状装配增加了[整幅连接图](evidence/adapter-overview.png)，保留[逐针跳转](evidence/adapter-wires.png)。遇到回路、并行连接、孤立节点或过密图形时仍逐端口展示，防止简图丢失一条关键连接。
+
 ## 复核开发轨迹
 
 ```sh
