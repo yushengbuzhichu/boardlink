@@ -1,0 +1,215 @@
+{
+  "schema": "boardlink-system/1",
+  "title": "试验柜 · 共地控制面板",
+  "boards": [
+    {
+      "id": "SUP",
+      "name": "柜内配电",
+      "ports": [
+        {
+          "ref": "P1",
+          "pins": [
+            {
+              "number": "1",
+              "net": "V24",
+              "role": "supply",
+              "service": "BUS-V24",
+              "voltage": [
+                23.52,
+                24.48
+              ],
+              "maxMa": 500,
+              "required": true
+            },
+            {
+              "number": "2",
+              "net": "GND",
+              "role": "gnd",
+              "required": true
+            }
+          ]
+        },
+        {
+          "ref": "P2",
+          "pins": [
+            {
+              "number": "1",
+              "net": "V5",
+              "role": "supply",
+              "service": "BUS-V5",
+              "voltage": [
+                4.9,
+                5.1
+              ],
+              "maxMa": 500,
+              "required": true
+            },
+            {
+              "number": "2",
+              "net": "GND",
+              "role": "gnd",
+              "required": true
+            }
+          ]
+        },
+        {
+          "ref": "P3",
+          "pins": [
+            {
+              "number": "1",
+              "net": "GND",
+              "role": "gnd",
+              "required": true
+            },
+            {
+              "number": "2",
+              "net": "V12",
+              "role": "supply",
+              "service": "BUS-V12",
+              "voltage": [
+                11.76,
+                12.24
+              ],
+              "maxMa": 500,
+              "required": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PANEL",
+      "name": "控制面板 · 电磁阀、编码器与风扇",
+      "ports": [
+        {
+          "ref": "J1",
+          "pins": [
+            {
+              "number": "1",
+              "net": "V24",
+              "role": "load",
+              "service": "BUS-V24",
+              "voltage": [
+                21.6,
+                26.400000000000002
+              ],
+              "drawMa": 280,
+              "required": true
+            },
+            {
+              "number": "2",
+              "net": "GND",
+              "role": "gnd",
+              "required": true
+            }
+          ]
+        },
+        {
+          "ref": "J2",
+          "pins": [
+            {
+              "number": "1",
+              "net": "V5",
+              "role": "load",
+              "service": "BUS-V5",
+              "voltage": [
+                4.5,
+                5.5
+              ],
+              "drawMa": 100,
+              "required": true
+            },
+            {
+              "number": "2",
+              "net": "GND",
+              "role": "gnd",
+              "required": true
+            }
+          ]
+        },
+        {
+          "ref": "J3",
+          "pins": [
+            {
+              "number": "1",
+              "net": "GND",
+              "role": "gnd",
+              "required": true
+            },
+            {
+              "number": "2",
+              "net": "V12",
+              "role": "load",
+              "service": "BUS-V12",
+              "voltage": [
+                10.8,
+                13.200000000000001
+              ],
+              "drawMa": 340,
+              "required": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "harnesses": [
+    {
+      "id": "L1",
+      "from": "SUP/P1",
+      "to": "PANEL/J1",
+      "wires": [
+        {
+          "id": "1",
+          "a": "1",
+          "b": "1",
+          "locked": true
+        },
+        {
+          "id": "2",
+          "a": "2",
+          "b": "2",
+          "locked": true
+        }
+      ]
+    },
+    {
+      "id": "L2",
+      "from": "SUP/P2",
+      "to": "PANEL/J2",
+      "wires": [
+        {
+          "id": "1",
+          "a": "1",
+          "b": "1",
+          "locked": true
+        },
+        {
+          "id": "2",
+          "a": "2",
+          "b": "2",
+          "locked": true
+        }
+      ]
+    },
+    {
+      "id": "L3",
+      "from": "SUP/P3",
+      "to": "PANEL/J3",
+      "wires": [
+        {
+          "id": "1",
+          "a": "1",
+          "b": "1",
+          "locked": true
+        },
+        {
+          "id": "2",
+          "a": "2",
+          "b": "2",
+          "locked": true
+        }
+      ]
+    }
+  ]
+}

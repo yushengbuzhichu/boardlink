@@ -1,0 +1,85 @@
+{
+  "schema": "boardlink-keying/1",
+  "title": "24 V 阀、5 V 编码器与反序 12 V 风扇",
+  "seats": [
+    {
+      "port": "SUP/P1",
+      "family": "psi-a",
+      "housing": "PSIP-02V-LE-A",
+      "awg": 22,
+      "od": 1.6,
+      "contact": "SPSI-001T-M1.1",
+      "reach": [],
+      "lockBoard": true,
+      "lockPlug": true
+    },
+    {
+      "port": "PANEL/J1",
+      "family": "psi-a",
+      "housing": "PSIP-02V-LE-A",
+      "awg": 22,
+      "od": 1.6,
+      "contact": "SPSI-001T-M1.1",
+      "reach": [
+        "PANEL/J2",
+        "PANEL/J3"
+      ],
+      "lockBoard": true,
+      "lockPlug": true
+    },
+    {
+      "port": "SUP/P2",
+      "family": "psi-a",
+      "housing": "PSIP-02V-LE-A",
+      "awg": 22,
+      "od": 1.6,
+      "contact": "SPSI-001T-M1.1",
+      "reach": [],
+      "lockBoard": true,
+      "lockPlug": true
+    },
+    {
+      "port": "PANEL/J2",
+      "family": "psi-a",
+      "housing": "PSIP-02V-LE-A",
+      "awg": 22,
+      "od": 1.6,
+      "contact": "SPSI-001T-M1.1",
+      "reach": [
+        "PANEL/J1",
+        "PANEL/J3"
+      ],
+      "allowed": [
+        "psi-a",
+        "psi-b"
+      ],
+      "lockBoard": false,
+      "lockPlug": false
+    },
+    {
+      "port": "SUP/P3",
+      "family": "psi-a",
+      "housing": "PSIP-02V-LE-A",
+      "awg": 22,
+      "od": 1.6,
+      "contact": "SPSI-001T-M1.1",
+      "reach": [],
+      "lockBoard": true,
+      "lockPlug": true
+    },
+    {
+      "port": "PANEL/J3",
+      "family": "psi-a",
+      "housing": "PSIP-02V-LE-A",
+      "awg": 22,
+      "od": 1.6,
+      "contact": "SPSI-001T-M1.1",
+      "reach": [
+        "PANEL/J1",
+        "PANEL/J2"
+      ],
+      "lockBoard": false,
+      "lockPlug": false
+    }
+  ]
+}
