@@ -8,6 +8,7 @@ import {repairInput} from './repair-io.mjs';
 import {reviewAdapters} from './adapter.mjs';
 import {systemHTML,systemCSV,auditSystem} from './system-report.mjs';
 import {pinOrder} from './layout.mjs';
+import {processProfile} from './fabrication.mjs';
 import {digest} from './eda.mjs';
 import {escapeHTML as E} from './report.mjs';
 
@@ -45,11 +46,13 @@ export async function buildDesign(out,options){
     await writeFile(file,data,{flag:'wx'});files[name]=data;
   };
   await put('layout.json',g.layout);
+  await put('fabrication.json',{profile:processProfile,measured:g.written.process,comparison:g.comparison});
   await put('pin-map.csv','\uFEFFJ51,J52,NET,TRACE_MIL,LENGTH_MM,VIAS\r\n'+g.layout.routes.map(r=>
     [r.from,r.to,r.net,g.layout.traceWidth,(r.lengthMil*.0254).toFixed(3),r.viaCount].join(',')).join('\r\n')+'\r\n');
   if(request)await put('input.json',request.original);
   const report={format:'boardlink-design/1',status:options.draft?'draft':'verified',code:g.code,
     entry:'project/'+g.entry,order:g.layout.order,metrics:g.layout.metrics,traceWidth:g.layout.traceWidth,scope:designScope,
+    comparison:g.comparison,process:processProfile.id,
     mode:request?'automatic':'given',...(request?{title:request.title,harness:request.harness,from:request.from,to:request.to,
       search:request.search,before:request.before,inputSha256:digest(JSON.stringify(request.original))}:{})};
   if(options.proofs&&Object.keys(options.proofs).length)report.sourceProofs=options.proofs;
@@ -95,7 +98,7 @@ export async function buildDesign(out,options){
 }
 
 export function designHTML(r,layout){
-  const m=r.metrics,draft=r.status==='draft';
+  const m=r.metrics,draft=r.status==='draft',p=r.written.process,c=r.comparison;
   const caption=draft?'工程草稿 · 尚未在专业版验证':r.after?'专业版与装配复核通过':'专业版复核通过 · 未关联整机';
   const pics=draft?'':Object.entries(r.screens).map(([k,src])=>'<figure><figcaption>嘉立创 EDA 专业版　'+
     (k==='pcb'?'双层 PCB':'原理图')+'</figcaption><img alt="'+E(k)+'" src="'+E(src)+'"></figure>').join('');
@@ -109,7 +112,10 @@ export function designHTML(r,layout){
 ${counts}<section>${m.nets} 芯　·　${m.widthMm} × ${m.heightMm} mm　·　${r.traceWidth} mil 线宽　·　${m.segments} 段铜线　·　${m.vias} 个过孔　·　平面线长合计 ${m.lengthMm} mm<br>
 文件复查　${r.written.pins} 个针脚　·　最小异网铜间距 ${r.written.copper.clearanceMil} mil　·　最小铜到板边 ${r.written.copper.edgeMil} mil
 ${draft?'':'<br>专业版 '+E(r.native.editor)+'　原理图违规 '+r.checks.schematic.count+' 项　·　PCB 违规 '+r.checks.pcb.count+' 项　·　两份网表逐针一致'}</section>
-<p class="caution">${E(r.scope)} 本记录没有验证实物。打开工程时请保留 project 整个目录。</p>
+<h2>布局布线对照</h2>
+<p>同一针序、板框和线宽，以每个需要绕行的通道两次换层为基准。过孔 ${c.baseline.vias} → ${m.vias}，平面线长 ${c.baseline.lengthMm} → ${m.lengthMm} mm。${c.states?'通道排序比较了 '+c.states+' 个子集状态。':'本例可直接分层。'} 线长不含过孔的垂直距离。</p>
+<p>按双层 FR-4、1 oz、锣边预检。最小孔壁间距 ${p.drillGapMil} mil，插件焊环 ${p.pthRingMil} mil，${p.viaRingMil?'过孔焊环 '+p.viaRingMil+' mil，':''}同层 45° 转弯 ${p.bends45} 处，最小丝印字号 ${p.silk.minFontMil} mil。字符距焊盘用包围框估算。<a href="fabrication.json">检查参数与结果</a>　<a href="https://www.jlc.com/portal/vtechnology.html">嘉立创工艺能力</a></p>
+<p class="caution">${E(r.scope)} 本记录没有验证实物。当前模板没有连续参考平面，不能据此判断高速、差分或阻抗受控信号合格。打开工程时请保留 project 整个目录。</p>
 <p>工程入口　<code>${E(r.entry)}</code>　<a href="pin-map.csv">针序表</a>　<a href="review.json">核验记录</a>　${r.kind==='system'?'<a href="assembly/report.html">整机路径与复算</a>':r.kind==='pair'?'<a href="assembly/paths.json">穿过转接板的实际路径</a>':''}</p>
 <h2>从旧线束端 J51 到目标板端 J52</h2><table><thead><tr><th>输入</th><th>输出</th><th>网络</th><th>平面线长</th><th>过孔</th></tr></thead><tbody>${layout.routes.map(t=>'<tr><td>'+t.from+'</td><td>'+t.to+'</td><td>'+E(t.net)+'</td><td>'+(t.lengthMil*.0254).toFixed(2)+' mm</td><td>'+t.viaCount+'</td></tr>').join('')}</tbody></table>
 ${pics}<p>工程摘要 SHA-256　<code>${E(r.projectSha256)}</code></p></html>`;

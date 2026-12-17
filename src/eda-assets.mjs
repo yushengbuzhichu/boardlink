@@ -16,10 +16,22 @@ export async function editorViews(sheets,tab,request) {
     for(let i=0;i<bytes.length;i+=8192)encoded+=String.fromCharCode(...bytes.subarray(i,i+8192));
     return 'data:'+blob.type+';base64,'+btoa(encoded);
   }
-  async function render(id,point,radius) {
+  async function render(id,point,radius,frame) {
     const bounds=await eda.dmt_EditorControl.zoomToAllPrimitives(id);
     if(!bounds)throw Error('画布定位失败');
-    if(!point)return {image:await image(id)};
+    if(!point){
+      if(frame){
+        const {x1,x2,y1,y2}=frame;
+        if(![x1,x2,y1,y2].every(Number.isFinite)||x1>=x2||y1>=y2)throw Error('指定画布区域无效');
+        // On first open the editor can still restore its own fit after reporting
+        // document-ready. Wait for a rendered frame before the final region fit.
+        await image(id);
+        if(!await eda.dmt_EditorControl.zoomToRegion(x1,x2,y2,y1,id))throw Error('指定画布区域定位失败');
+        await new Promise(done=>setTimeout(done,550));
+        if(!await eda.dmt_EditorControl.zoomToRegion(x1,x2,y2,y1,id))throw Error('画布区域重新定位失败');
+      }
+      return {image:await image(id)};
+    }
     await image(id);
     const {x,y}=point;
     if(![x,y].every(Number.isFinite))throw Error('针脚坐标缺失');
@@ -52,7 +64,7 @@ export async function editorViews(sheets,tab,request) {
     }
     if(!found)throw Error('在原理图画布找不到 '+ref+'.'+number);
   }
-  result.schematic=await render(tab,point,10);
+  result.schematic=await render(tab,point,10,request.schematicFrame);
   if(request.drc){
     const violations=await eda.sch_Drc.check(true,false,true);
     if(!Array.isArray(violations))throw Error('原理图详细检查未返回列表');
@@ -79,7 +91,7 @@ export async function editorViews(sheets,tab,request) {
     const p=matches[0],net=p.getState_Net()??'';
     pad={x:p.getState_X(),y:p.getState_Y(),ref,number,net,netMatches:net===expectedNet};
   }
-  result.pcb=await render(pcbTab,pad,42);
+  result.pcb=await render(pcbTab,pad,42,request.pcbFrame);
   if(request.pcbNetlist){
     const raw=await eda.pcb_Net.getNetlist('JLCEDA');
     if(!raw||!JSON.parse(raw)?.components)throw Error('PCB 未返回有效的 JLCEDA 网表');

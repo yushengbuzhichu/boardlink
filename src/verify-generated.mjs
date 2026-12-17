@@ -29,7 +29,14 @@ export async function verifyGenerated(index,generated,{work}={}){
     need(result?.ok&&s?.error===0&&s?.warning===0,basename(name)+' 没有通过专业版格式检查，停止采用');
     format[name]={error:s.error,warning:s.warning,info:s.info,byCode:s.byCode};
   }
-  const view=await readProject(index,{work,views:{drc:true,pcbNetlist:true}});
+  const {width,height,order}=generated.layout;
+  // The 4.1 headless PCB screenshot excludes the right-hand property pane.
+  // Use the full canvas aspect ratio, with the board centered in its visible
+  // region. Verified with 2, 4 and 16 pins. No design coordinates are changed.
+  const span=Math.max(height*1.13,width*.93);
+  const view=await readProject(index,{work,views:{drc:true,pcbNetlist:true,
+    pcbFrame:{x1:width/2-.67*span,x2:width/2+1.13*span,y1:(height-span)/2,y2:(height+span)/2},
+    schematicFrame:{x1:50,x2:1010,y1:50,y2:565+40*(order.length-1)}}});
   const {proof,views:{schematic:sch,pcb:board}}=view;
   need(proof.sourceUnchanged&&proof.sessionClosed&&proof.consistent&&proof.before.sha256===checked.snapshot.sha256&&
     proof.after.sha256===checked.snapshot.sha256,'专业版读取的工程与生成时不一致');

@@ -1,6 +1,7 @@
 import {E,btn,badge,icon,pick,busy} from './ui.mjs';
 import {layoutAdapter,pinOrder} from '/src/layout.mjs';
 import {auditCopper} from '/src/copper.mjs';
+import {checkProcess,routingComparison} from '/src/fabrication.mjs';
 import {designScope} from '/src/synthesis.mjs';
 import {reviewAdapters} from '/src/adapter.mjs';
 import {nativeViews} from './native.mjs';
@@ -28,6 +29,14 @@ function mapRows(job){
   return job.layout.routes.map(t=>`<button type="button" data-act="design-net:${t.from}" class="design-track${job.net===t.from?' selected':''}" aria-pressed="${job.net===t.from}">
     <b>${t.from} <span>→</span> ${t.to}</b><span>${(t.lengthMil*.0254).toFixed(2)} mm</span><span>${t.viaCount?'双层 · '+t.viaCount+' 孔':t.layer===1?'顶层':'底层'}</span></button>`).join('');
 }
+function ruleNote(m,compare,p){
+  const text=compare.baseline.vias?'过孔 '+compare.baseline.vias+' → '+m.vias+'，平面线长减少 '+compare.savedMm+' mm。':'可直接分层，本例无需换层过孔。';
+  return `<details class="design-rules mt8"><summary>${E(text)} 查看布线规则</summary>
+    <div class="footnote mt8">基准采用同一针序、相同板框和线宽，每条需要绕行的跨层通道使用两个过孔。当前走线仅在同层受阻时换层。${compare.states?'已比较 '+compare.states+' 个通道子集状态。':''}</div>
+    <div class="footnote mt8">双层 FR-4 · 1 oz · 锣边 / 最小异网铜间距 ${p.gapMil} mil，最小孔壁间距 ${p.drillGapMil} mil，最小插件焊环 ${p.pthRingMil} mil，铜到板边 ${p.edgeMil} mil。${p.silk?'最小丝印字号 '+p.silk.minFontMil+' mil。':''}</div>
+    <div class="footnote mt8">仅按低速直连转接板复核。当前没有连续参考平面，不可据此判断高速、差分、阻抗、温升或载流合格。</div>
+  </details>`;
+}
 function resultView(job){
   const {result:x,mode}=job,r=x.report,m=r.metrics,v=r.status==='verified';
   const label=v?r.after?'原生检查与装配复核通过':'原生检查通过 · 未核对外部装配':'草稿 · 未经专业版复核';
@@ -38,6 +47,7 @@ function resultView(job){
    ${btn('design-save','下载完整工程包','down','primary')}</div>
    <div class="design-brief mt"><div><b>${m.widthMm} × ${m.heightMm} mm</b><small>成板外形</small></div><div><b>${m.segments} 段 · ${m.vias} 过孔</b><small>两层走线</small></div>
    <div><b>${r.written.pins} 个针脚</b><small>文件级复查</small></div><div><b>${r.written.copper.clearanceMil} mil</b><small>最小异网铜间距</small></div></div>
+   ${ruleNote(m,r.comparison,r.written.process)}
    ${v?'<h3 class="mt">专业版实际画布</h3>'+nativeViews(job.record):''}
    <p class="footnote mt">${E(designScope)}</p>
    <div class="dialog-actions">${btn('design-edit','返回布线预览','back')}${v&&mode==='system'?btn('design-apply','插入本次装配','check','primary'):''}${v?btn('open-source:'+x.entry.id,'去 EDA 联动页','chip','soft'):''}</div>`;
@@ -58,6 +68,7 @@ function view(job){
     <div class="design-routes">${mapRows(job)}</div>
     <p class="footnote mt8" id="design-track-note">${job.net?E(b.routes[job.net-1].net)+'　·　已突出显示此网络':'点选针脚或列表可单独查看一条线路。'}</p>
     <div class="message mt8">${icon('shield',15)} 已复核 ${audit.connected} 路实际铜线连通。${req?'原装 '+req.before.counts.conflict+' 项冲突。':'没有关联整机。'}专业版尚未读取。</div></section></div>
+    ${ruleNote(m,job.comparison,job.process)}
     <p class="footnote mt">${E(designScope)}</p>
     <div class="dialog-actions">${btn('design-build:draft','只导出草稿','file')+btn('design-build:live','生成工程并用专业版复核','chip','primary')}</div>`;
 }
@@ -73,7 +84,9 @@ export function designActions(ctx){
   }
   function layout(order,width){
     const board=layoutAdapter(order,{traceWidth:width});
-    job.audit=auditCopper(board,order);job.layout=board;job.net=0;job.layer=0;job.result=null;paint();
+    job.audit=auditCopper(board,order);job.layout=board;job.net=0;job.layer=0;job.result=null;
+    job.process=checkProcess(board,job.audit);
+    job.comparison=routingComparison(board,layoutAdapter(order,{reference:true,traceWidth:width}));paint();
   }
   function manualOrder(){
     const text=modal.querySelector('#order-manual')?.value;

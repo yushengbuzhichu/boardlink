@@ -388,3 +388,6 @@ body:has(dialog[open]){overflow:hidden}
 .design-track:hover,.design-track.selected{background:var(--tint);color:var(--green)}
 .design-track.selected{box-shadow:inset 3px 0 var(--green)}
 @media(max-width:790px){.design-layout{grid-template-columns:1fr;gap:14px}.design-brief{grid-template-columns:repeat(2,minmax(0,1fr))}.design-pcb{height:275px}.design-stage{padding:12px}.design-brief b{font-size:15px}.design-brief>div{padding:10px}.design-track{font-size:12px}.design-legend{gap:8px}}
+.design-rules{padding:10px 14px;border:1px solid var(--line);border-radius:9px;background:#f6f9fa}
+.design-rules summary{font-size:13px;font-weight:600;color:var(--green)}
+.design-rules[open]{padding-bottom:14px}
