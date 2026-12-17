@@ -16,6 +16,8 @@ import {RELEASE} from '/src/report.mjs';
 import {fixedView,blank,simulateFixed,exportFixed} from './fixed.mjs';
 import {readSheet} from '/src/schedule.mjs';
 import {patchAssembly} from '/src/bindings.mjs';
+import {verifyOrder,repinOrder,checkReturn} from '/src/repair.mjs';
+import {orderView,orderFile} from './rework.mjs';
 import {createDraft,draftView,addBoard,savePort,connectDraft} from './builder.mjs';
 
 const $=q=>document.querySelector(q),all=q=>Array.from(document.querySelectorAll(q));
@@ -144,18 +146,28 @@ async function takeReading(value){
   await setReadings([...s.readings,{id:r.id,a:r.a,b:r.b,phase:r.phase,connected,simulated:value==='sim'}]);
 }
 function selectFile(kind){
-  file.accept=kind==='fixed'?'.txt,.csv,text/csv':'.json,.net,.enet,.txt,application/json';
+  file.accept=['fixed','work-return'].includes(kind)?'.txt,.csv,text/csv':'.json,.net,.enet,.txt,application/json';
   fileAction=kind;file.value='';file.click();
 }
 async function importFile(f){
   if(!f)return;
   if(f.size>32*1024*1024)throw Error('网页单文件上限 32 MiB，请按子系统拆分');
   const bytes=await f.arrayBuffer(),raw=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+  if(fileAction==='work-return'){
+    if(!job)throw Error('请先载入改线工单');
+    job.result=null;
+    try{job.result=checkReturn(job.order,raw);}
+    finally{paintOrder(true);}
+    return;
+  }
   if(fileAction==='fixed'){
     s.fixed.observations=readSheet(raw,s.fixed.plan);
     s.fixed.sim=f.name.includes('simulated-');return paintFixed();
   }
   const data=parseJSON(raw);
+  if(fileAction==='work-load'||fileAction==='project'&&data.format==='boardlink-repin/1'){
+    job={order:await verifyOrder(data),imported:true};return paintOrder();
+  }
   if(fileAction==='draft'){
     const d=s.draft;
     if(!d)throw Error('装配草稿已关闭');
@@ -303,6 +315,29 @@ async function solve(){
     s.plan=plan;
     if(modal.open)dialog('最少改线 · '+h,repairView(plan));
   }finally{s.solving=false;}
+}
+let job;
+function paintOrder(bottom=false){
+  dialog('改线工单 · '+job.order.harness,orderView(job.order,job),true);
+  if(bottom)modal.scrollTop=modal.scrollHeight;
+}
+async function createOrder(mode){
+  const pair=s.page==='pair',current=pair?s.pair:s.sys;
+  const before=mode==='after'?(pair?s.pairBefore:s.prior):current;
+  if(!before)throw Error('没有可供比对的原装配置');
+  let after=current;
+  if(mode!=='after'){
+    if(pair){
+      const fix=suggest(current);
+      if(!fix)throw Error('请先核对接口声明，当前没有唯一候选');
+      after={...current,wires:fix.wires};
+    }else after=applyPlan(current,s.plan);
+  }
+  const harness=pair?undefined:s.plan?.harness??s.cable;
+  const order=await repinOrder(before,after,harness);
+  if(current!==(pair?s.pair:s.sys))throw Error('装配已变化，请重新生成');
+  job={order,canApply:mode!=='after',pair,source:current};
+  paintOrder();
 }
 let selection,localCandidate,adapterToken=0;
 async function chooseAdapter(){
@@ -496,6 +531,17 @@ async function action(key){
   const [op,v,k]=key.split(':'),rest=key.slice(op.length+1);
   if(op==='builder'||op.startsWith('draft-'))return editDraft(op,v);
   switch(op){
+    case 'work-order':return createOrder(v);
+    case 'work-load':return selectFile('work-load');
+    case 'work-return':return selectFile('work-return');
+    case 'work-file':return saveFile(orderFile(job.order,v,job.result));
+    case 'work-apply':{
+      if(!job?.canApply||job.source!==(job.pair?s.pair:s.sys))throw Error('工单已失效，请重新生成');
+      const o=await verifyOrder(job.order);
+      job.canApply=false;
+      if(job.pair)return setPair(o.project,'已按改线工单复查配置，实物待测');
+      return changeRig(o.project,o.harness+' 已按工单调整 '+o.moved+' 个端子，实物待测',true);
+    }
     case 'adapters':return chooseAdapter();
     case 'adapter-details':return dialog('转接前后逐针核对',adapterConnections(s.adapterReview),true);
     case 'adapter-apply':return applyAdapter(Number(v));

@@ -36,7 +36,7 @@ export function overview(s){
     ${btn('solve','求最少改线','wiring','primary grow',s.solving?'disabled':'')}</div><p class="footnote mt8">${E(h.from)} → ${E(h.to)}　·　${h.wires.filter(w=>w.locked).length} 个端子锁定</p>
     <div class="mt8">${btn('adapters','保留线束 · 选转接板','chip','soft full-width',s.edaBusy?'disabled':'')}</div></div></section>`;
   const trace=f?pathPanel(s,c,f):'';
-  const comparison=prior?`<section class="panel" id="recheck">${section('本次复查','变更保留在本地配置中，源工程未写回。',btn('undo-rig','回到调整前','back','sm'))}
+  const comparison=prior?`<section class="panel" id="recheck">${section('本次复查','变更保留在本地配置中，源工程未写回。','<div class="row">'+(s.plan?.minMoves&&c.status==='pass'&&!s.adapterReview?btn('work-order:after','生成改线工单','file','sm soft'):'')+btn('undo-rig','回到调整前','back','sm')+'</div>')}
     <div class="message ${c.status}">${E(s.changeNote||'线束配置已调整')}　·　冲突 ${inspectSystem(prior).counts.conflict} → ${k.conflict}　·　待确认 ${inspectSystem(prior).counts.pending} → ${k.pending}</div></section>`:'';
   const curr=`<section class="panel">${section('共享供电预算','按功能声明汇总，不含瞬态和线损。',btn('budget','修改负载','edit','sm'))}
     ${c.budgets.map(b=>`<div class="budget"><div class="row between"><b class="mono">${E(b.net)}</b><span class="${b.marginMa===null?'warn-text':b.marginMa<0?'bad':'good'}">${b.drawMa??'待确认'} / ${b.maxMa??'?'} mA</span></div>
@@ -95,5 +95,5 @@ export function repairView(plan){
     ${p.locked.length?'<div class="message mt">锁定线芯　'+E(p.locked.join('、'))+'</div>':''}
     ${p.plan?`<div class="flows mt">${p.plan.map(w=>{const m=p.moves.find(x=>x.core===w.id);return `<div class="flow ${m?'changed':''}"><small>${E(p.harness)} · 芯 ${E(w.id)}</small><b>${m?E(m.from+' → '+m.to):E(w.b)}</b><small>${m?'移动':w.locked?'已锁定':'保留'}</small></div>`;}).join('')}</div>`:''}
     <div class="message mt ${ok?'pass':p.plan?'pending':'conflict'}">${!p.plan?'当前约束下无完整通过的方案。核对锁定位置、供电预算、接口声明或其他线束。':!ok?'存在多个同成本候选。上方只展示其中一个，需人工选择。':!ready?'当前线序已满足所有声明，无需改线。':'唯一最少移动方案　'+E(p.plan.map(w=>w.b).join(', '))+'。仅更新本地线束配置，不改动 EDA 工程。'}</div>
-    <div class="dialog-actions">${btn('cable:'+p.harness,'编辑锁定条件','lock')}${!ready?btn('adapters','保留线束 · 选转接板','chip','soft'):''}${ready?btn('apply-repair','采用方案并复查','check','primary'):btn('close','返回检查','back','primary')}</div>`;
+    <div class="dialog-actions">${btn('cable:'+p.harness,'编辑锁定条件','lock')}${!ready?btn('adapters','保留线束 · 选转接板','chip','soft'):''}${ready?btn('work-order:plan','生成改线工单','file','soft'):''}${ready?btn('apply-repair','采用方案并复查','check','primary'):btn('close','返回检查','back','primary')}</div>`;
 }
