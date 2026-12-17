@@ -1,0 +1,119 @@
+{
+  "solver": "scipy.optimize.milp / HiGHS",
+  "scipy": "1.18.0",
+  "numpy": "2.4.6",
+  "runs": [
+    {
+      "release": [
+        "H1-B",
+        "H2-A",
+        "H2-B"
+      ],
+      "physicalTests": 912,
+      "nonConstant": 366,
+      "constraints": 7875,
+      "distance": 1,
+      "upper": 71,
+      "lower": 71,
+      "seconds": 0.531
+    },
+    {
+      "release": [
+        "H1-B",
+        "H2-A",
+        "H2-B"
+      ],
+      "physicalTests": 912,
+      "nonConstant": 366,
+      "constraints": 7875,
+      "distance": 2,
+      "upper": 113,
+      "lower": 113,
+      "seconds": 0.401
+    },
+    {
+      "release": [
+        "H1-B",
+        "H2-A",
+        "H2-B"
+      ],
+      "physicalTests": 912,
+      "nonConstant": 366,
+      "constraints": 7875,
+      "distance": 3,
+      "upper": 184,
+      "lower": 184,
+      "seconds": 0.462
+    },
+    {
+      "release": [
+        "H1-B",
+        "H2-A",
+        "H2-B"
+      ],
+      "physicalTests": 912,
+      "nonConstant": 366,
+      "constraints": 7875,
+      "distance": 5,
+      "upper": 297,
+      "lower": 297,
+      "seconds": 0.478
+    },
+    {
+      "release": [
+        "H2-A",
+        "H2-B",
+        "H3-A"
+      ],
+      "physicalTests": 801,
+      "nonConstant": 309,
+      "constraints": 7875,
+      "distance": 1,
+      "upper": 71,
+      "lower": 71,
+      "seconds": 0.263
+    },
+    {
+      "release": [
+        "H2-A",
+        "H2-B",
+        "H3-A"
+      ],
+      "physicalTests": 801,
+      "nonConstant": 309,
+      "constraints": 7875,
+      "distance": 2,
+      "upper": 116,
+      "lower": 116,
+      "seconds": 0.203
+    },
+    {
+      "release": [
+        "H2-A",
+        "H2-B",
+        "H3-A"
+      ],
+      "physicalTests": 801,
+      "nonConstant": 309,
+      "constraints": 7875,
+      "distance": 3,
+      "upper": 187,
+      "lower": 187,
+      "seconds": 0.241
+    },
+    {
+      "release": [
+        "H2-A",
+        "H2-B",
+        "H3-A"
+      ],
+      "physicalTests": 801,
+      "nonConstant": 309,
+      "constraints": 7875,
+      "distance": 5,
+      "upper": 303,
+      "lower": 303,
+      "seconds": 0.248
+    }
+  ]
+}

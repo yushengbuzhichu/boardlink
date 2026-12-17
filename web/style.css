@@ -24,6 +24,7 @@ select{padding-right:30px;appearance:none;background-image:url("data:image/svg+x
 select:hover,input:hover{border-color:#6a9e9b}
 input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;margin:0 7px 0 0}
 input[type=number]{font-variant-numeric:tabular-nums}
+textarea{display:block;resize:vertical;width:100%;padding:11px;font:14px/1.6 var(--mono);background:#f9fbfc;border:1px solid #cbdbe1;border-radius:8px;color:var(--ink);overflow-wrap:anywhere;outline-color:#199e89}
 code,.mono,.digits{font-family:var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 b,strong,h1,h2,h3{font-weight:650}
 svg{vertical-align:middle}

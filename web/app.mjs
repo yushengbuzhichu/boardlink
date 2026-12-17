@@ -11,6 +11,8 @@ import {makeSample} from '/src/samples.mjs';
 import {assembleRig} from '/src/rig.mjs';
 import {reproduceMutation} from '/src/campaign.mjs';
 import {RELEASE} from '/src/report.mjs';
+import {fixedView,blank,simulateFixed,exportFixed} from './fixed.mjs';
+import {readSheet} from '/src/schedule.mjs';
 
 const $=q=>document.querySelector(q),all=q=>Array.from(document.querySelectorAll(q));
 const app=$('#app'),modal=$('#modal'),notice=$('#notice'),file=$('#file');
@@ -96,7 +98,7 @@ function resetLab(){
 async function labRun(page=s.page){
   const token=++s.labToken;s.labError='';
   const diag=page==='probe';
-  if(diag){s.diag=null;s.readings=[];}else s.batch=null;
+  if(diag){s.diag=null;s.readings=[];s.fixed=null;}else s.batch=null;
   render();
   try{
     const value=await task(diag?'isolate':'batch',{system:s.lab,config:s.config});
@@ -136,12 +138,17 @@ async function takeReading(value){
   await setReadings([...s.readings,{id:r.id,a:r.a,b:r.b,phase:r.phase,connected,simulated:value==='sim'}]);
 }
 function selectFile(kind){
+  file.accept=kind==='fixed'?'.txt,.csv,text/csv':'.json,.net,.enet,.txt,application/json';
   fileAction=kind;file.value='';file.click();
 }
 async function importFile(f){
   if(!f)return;
   if(f.size>32*1024*1024)throw Error('网页单文件上限 32 MiB，请按子系统拆分');
   const bytes=await f.arrayBuffer(),raw=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+  if(fileAction==='fixed'){
+    s.fixed.observations=readSheet(raw,s.fixed.plan);
+    s.fixed.sim=f.name.includes('simulated-');return paintFixed();
+  }
   const data=parseJSON(raw);
   if(fileAction==='project'){
     const p=data.project??data;
@@ -307,9 +314,30 @@ function saveBudget(){
   }
   changeRig(sys,'已按新负载重新检查供电预算');
 }
+function paintFixed(keepPosition=false){
+  const top=modal.scrollTop,sheet=$('#sheet-stack')?.scrollTop;
+  dialog('固定测点表 · 检错与纠错',fixedView(s.fixed),true);
+  if(keepPosition){modal.scrollTop=top;$('#sheet-stack').scrollTop=sheet??0;}
+}
+async function prepareFixed(distance=3){
+  dialog('固定测点表',busy('缩减假设对，逐组求解多重覆盖…'),true);
+  const token=s.labToken;
+  const plan=await task('fixed',{system:s.lab,config:{...s.config,distance}});
+  if(token!==s.labToken||!modal.open)return;
+  s.fixed={plan,hypothesis:plan.hypotheses.includes(s.hypothesis)?s.hypothesis:plan.hypotheses[0],
+    observations:blank(plan),sim:false,flipAt:plan.total?String(Math.min(17,plan.total)):''};
+  paintFixed();
+}
 async function action(key){
   const [op,v,k]=key.split(':'),rest=key.slice(op.length+1);
   switch(op){
+    case 'fixed':return s.fixed?paintFixed():prepareFixed();
+    case 'fixed-sim':simulateFixed(s.fixed);return paintFixed();
+    case 'fixed-csv':return exportFixed(s.fixed,true);
+    case 'fixed-export':return exportFixed(s.fixed,false);
+    case 'fixed-import':return selectFile('fixed');
+    case 'fixed-clear':s.fixed.observations=blank(s.fixed.plan);s.fixed.sim=false;return paintFixed();
+    case 'fixed-paste':s.fixed.observations=readSheet($('#bits').value,s.fixed.plan);s.fixed.sim=false;return paintFixed();
     case 'goto':return go(v);
     case 'close':return close();
     case 'help':return dialog('板间通 · 使用帮助',help);
@@ -450,6 +478,11 @@ async function action(key){
 async function changed(node){
   const [op,index]=node.dataset.control.split(':'),v=node.value;
   switch(op){
+    case 'distance':return prepareFixed(Number(v));
+    case 'fixed-hyp':s.fixed.hypothesis=v;return;
+    case 'fixed-val':{
+      const f=s.fixed,bits=[...f.observations];bits[Number(index)]=v;f.observations=bits.join('');return paintFixed(true);
+    }
     case 'scene':
       if(v==='custom')return;
       rigFrom(s.data.rig,v);
@@ -482,7 +515,10 @@ document.addEventListener('change',e=>{
   if(e.target.matches('[data-control]'))changed(e.target).catch(problem);
   if(e.target===file)importFile(file.files[0]).catch(problem);
 });
-document.addEventListener('input',e=>{if(e.target.id==='sheet')s.sheets[s.source]=e.target.value.trim();});
+document.addEventListener('input',e=>{
+  if(e.target.id==='sheet')s.sheets[s.source]=e.target.value.trim();
+  if(e.target.id==='flipAt'&&s.fixed)s.fixed.flipAt=e.target.value;
+});
 modal.addEventListener('click',e=>{if(e.target===modal){
   const r=modal.getBoundingClientRect();
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();

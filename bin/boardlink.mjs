@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
-import { writeFile, mkdir } from 'node:fs/promises';
+import { writeFile, readFile, mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { RELEASE, buildReport, summary } from '../src/report.mjs';
 import { inspect, normalizeProject, suggest, makeWires } from '../src/engine.mjs';
@@ -9,6 +9,8 @@ import { doctor, readProject } from '../src/eda.mjs';
 import { loadSystem,writeSystem } from '../src/system-io.mjs';
 import { auditSystem,systemSummary } from '../src/system-report.mjs';
 import { library } from '../src/library.mjs';
+import {fixedPlan} from '../src/fixed.mjs';
+import {sheetCSV,readSheet,decodeSchedule} from '../src/schedule.mjs';
 
 const usage = [
   '板间通 '+RELEASE+'　·　嘉立创 EDA 多板互联与线束检查工具',
@@ -23,6 +25,8 @@ const usage = [
   '  system v2 --solve H2 [--fix]       整机寻路、约束求解及复核',
   '  system v1 --batch --diagnose       故障注入与隔离规划（默认遮挡 HUB）',
   '  system 系统.json --hidden A,B       自定义系统与遮挡板卡列表',
+  '  probe v1 --distance 3 --out 新目录  生成可纠正一次误记的固定测试表',
+  '  probe v1 --distance 3 --read 文件   复核填写后的 CSV 或 01? 读数',
   '  focus 工程.eprj3 --pin J30.1 --out 新目录   客户端原理图和 PCB 交叉定位',
   '检查选项  --order 2,1,3,4（- 为缺芯）  --fix（仅唯一候选）  --json',
   '退出码  0 通过   1 操作或输入错误   2 冲突   3 待确认'
@@ -34,6 +38,7 @@ async function main() {
     fix:{type:'boolean'},open:{type:'boolean'},port:{type:'string'},order:{type:'string'},
     pin:{type:'string'},solve:{type:'string'},batch:{type:'boolean'},diagnose:{type:'boolean'},
     hidden:{type:'string'},forbid:{type:'string'},project:{type:'string',multiple:true},
+    distance:{type:'string'},read:{type:'string'},intact:{type:'boolean'},
     schematic:{type:'string'},work:{type:'string'},out:{type:'string',short:'o'}
   }});
   if (v.version) {console.log(RELEASE);return;}
@@ -43,6 +48,7 @@ async function main() {
     list:['json'],doctor:['json'],pins:['schematic','work','json'],extract:['schematic','work','out'],
     demo:['json','work','native','fix','order','out'],check:['json','work','fix','order','out'],serve:['port','open','work','project'],
     system:['json','work','native','fix','solve','batch','diagnose','hidden','forbid','out'],
+    probe:['json','work','native','hidden','forbid','intact','distance','read','out'],
     focus:['pin','out','work','schematic']
   };
   if (!Object.hasOwn(commands,cmd)) throw new Error('未知命令，请运行 --help');
@@ -60,6 +66,34 @@ async function main() {
     await serve({port:Number(v.port??0),open:v.open,work:v.work,projects:v.project});return;
   }
   if (!arg) throw new Error('缺少示例编号或文件，请运行 --help');
+  if(cmd==='probe'){
+    const csv=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
+    const loaded=await loadSystem(arg,v);
+    const plan=fixedPlan(loaded.project,{hidden:v.hidden!==undefined?csv(v.hidden):loaded.baseline?['HUB']:[],
+      forbidden:csv(v.forbid??''),distance:Number(v.distance??1),intactOnly:v.intact});
+    const observations=v.read?readSheet(await readFile(v.read,'utf8'),plan):undefined;
+    const result=observations!==undefined?decodeSchedule(plan,observations):undefined;
+    const report={project:loaded.project,plan,observations,result,...(v.native?{proofs:loaded.proofs}:{})};
+    if(v.out){
+      const dir=resolve(v.out);
+      await mkdir(dirname(dir),{recursive:true});await mkdir(dir);
+      await writeFile(resolve(dir,'measurements.csv'),sheetCSV(plan),{flag:'wx'});
+      await writeFile(resolve(dir,'plan.json'),JSON.stringify(report,null,2)+'\n',{flag:'wx'});
+    }
+    if(v.json)print(report);else{
+      console.log('固定测点表　原装 '+plan.phaseCounts[0]+' 次，第二轮 '+plan.phaseCounts[1]+' 次，共 '+plan.total+' 次');
+      console.log('第二轮拔开 '+(plan.release.join('、')||'无')+'　目标距离 '+plan.distance+'　可区分 '+plan.classes+'/'+plan.hypotheses.length+' 类');
+      console.log('穷举核对 '+plan.audit.checked+' 对可区分状态，仍有 '+plan.audit.unresolved+' 对物理歧义。');
+      if(result){
+        console.log('符合读数的候选 '+result.candidates.length+' 种，缺测 '+result.missing+' 行，允许误记 '+result.errors+' 次。');
+        for(const v of (result.candidates.length?result.candidates:result.nearest).slice(0,8))
+          console.log((result.candidates.length?'候选 ':'超出预算，仅供复测 ')+v.id+'　复测行号 '+(v.recheck.join(',')||'无'));
+      }
+    }
+    if(result)process.exitCode=result.status==='contradiction'?2:result.status!=='identified'||!result.guaranteed?3:0;
+    else process.exitCode=plan.unresolvedPairs>0?3:0;
+    return;
+  }
   if(cmd==='system'){
     if(v.fix&&!v.solve)throw new Error('--fix 需要指定 --solve 线束编号');
     const loaded=await loadSystem(arg,v);

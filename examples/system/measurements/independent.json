@@ -1,0 +1,189 @@
+{
+  "method": "independent graph traversal + all-pair separations + one-bit injection",
+  "stats": [
+    {
+      "mask": 14,
+      "release": [
+        "H1-B",
+        "H2-A",
+        "H2-B"
+      ],
+      "distance": 1,
+      "checked": 7875,
+      "minimum": 1,
+      "readings": 71,
+      "phaseCounts": [
+        38,
+        33
+      ],
+      "distinct": 71,
+      "physicalPairs": 912,
+      "minimumComponents": 38,
+      "cuts": 179,
+      "essentialRows": 116
+    },
+    {
+      "mask": 14,
+      "release": [
+        "H1-B",
+        "H2-A",
+        "H2-B"
+      ],
+      "distance": 2,
+      "checked": 7875,
+      "minimum": 2,
+      "readings": 113,
+      "phaseCounts": [
+        52,
+        61
+      ],
+      "distinct": 95,
+      "physicalPairs": 912,
+      "minimumComponents": 38,
+      "cuts": 179,
+      "essentialRows": 116,
+      "inverted": {
+        "cases": 14238,
+        "recheck": 0
+      }
+    },
+    {
+      "mask": 14,
+      "release": [
+        "H1-B",
+        "H2-A",
+        "H2-B"
+      ],
+      "distance": 3,
+      "checked": 7875,
+      "minimum": 3,
+      "readings": 184,
+      "phaseCounts": [
+        90,
+        94
+      ],
+      "distinct": 95,
+      "physicalPairs": 912,
+      "minimumComponents": 38,
+      "cuts": 179,
+      "essentialRows": 116,
+      "inverted": {
+        "cases": 23184,
+        "recheck": 23184
+      }
+    },
+    {
+      "mask": 14,
+      "release": [
+        "H1-B",
+        "H2-A",
+        "H2-B"
+      ],
+      "distance": 5,
+      "checked": 7875,
+      "minimum": 5,
+      "readings": 297,
+      "phaseCounts": [
+        142,
+        155
+      ],
+      "distinct": 95,
+      "physicalPairs": 912,
+      "minimumComponents": 38,
+      "cuts": 179,
+      "essentialRows": 116
+    },
+    {
+      "mask": 28,
+      "release": [
+        "H2-A",
+        "H2-B",
+        "H3-A"
+      ],
+      "distance": 1,
+      "checked": 7875,
+      "minimum": 1,
+      "readings": 71,
+      "phaseCounts": [
+        38,
+        33
+      ],
+      "distinct": 71,
+      "physicalPairs": 801,
+      "minimumComponents": 44,
+      "cuts": 167,
+      "essentialRows": 107
+    },
+    {
+      "mask": 28,
+      "release": [
+        "H2-A",
+        "H2-B",
+        "H3-A"
+      ],
+      "distance": 2,
+      "checked": 7875,
+      "minimum": 2,
+      "readings": 116,
+      "phaseCounts": [
+        55,
+        61
+      ],
+      "distinct": 92,
+      "physicalPairs": 801,
+      "minimumComponents": 44,
+      "cuts": 167,
+      "essentialRows": 107,
+      "inverted": {
+        "cases": 14616,
+        "recheck": 0
+      }
+    },
+    {
+      "mask": 28,
+      "release": [
+        "H2-A",
+        "H2-B",
+        "H3-A"
+      ],
+      "distance": 3,
+      "checked": 7875,
+      "minimum": 3,
+      "readings": 187,
+      "phaseCounts": [
+        93,
+        94
+      ],
+      "distinct": 92,
+      "physicalPairs": 801,
+      "minimumComponents": 44,
+      "cuts": 167,
+      "essentialRows": 107,
+      "inverted": {
+        "cases": 23562,
+        "recheck": 23562
+      }
+    },
+    {
+      "mask": 28,
+      "release": [
+        "H2-A",
+        "H2-B",
+        "H3-A"
+      ],
+      "distance": 5,
+      "checked": 7875,
+      "minimum": 5,
+      "readings": 303,
+      "phaseCounts": [
+        148,
+        155
+      ],
+      "distinct": 92,
+      "physicalPairs": 801,
+      "minimumComponents": 44,
+      "cuts": 167,
+      "essentialRows": 107
+    }
+  ]
+}

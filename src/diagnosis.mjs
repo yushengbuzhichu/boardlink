@@ -211,5 +211,16 @@ export function diagnosticSession(input,options={}) {
       worst:counts.at(-1),median:counts[Math.floor(counts.length/2)],
       mean:Number((counts.reduce((s,n)=>s+n,0)/counts.length).toFixed(2)),details:runs.map(r=>({id:r.id,steps:r.steps,status:r.status,remaining:r.remaining}))};
   }
-  return {identify,simulate,replay,verify};
+  function matrix(){
+    const seen=new Set(),tests=[];
+    for(const t of ctx.tests) {
+      const bits=ctx.ids.map(i=>t.bits[i]).join('');
+      const split=bits[0]==='0'?bits:bits.replace(/[01]/g,c=>c==='0'?'1':'0');
+      if(seen.has(split))continue;
+      seen.add(split);
+      tests.push({id:t.id,phase:t.phase,a:t.a,b:t.b,bits});
+    }
+    return {hypotheses:ctx.ids.map(i=>ctx.m.hypotheses[i].id),tests};
+  }
+  return {identify,simulate,replay,verify,matrix};
 }

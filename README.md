@@ -24,6 +24,8 @@ node bin/boardlink.mjs serve --open
 
 ## 可复现实验
 
+在「故障诊断 → 容错测点表」中模拟一次误记，或直接导入[错在第 17 行的模拟记录](examples/system/measurements/simulated-one-error.csv)。原装时连通表无法区分的双回地故障，在保留原装读数并拔开指定三端后，可以定位到 H2 第 6 芯。参见[判断依据、最少测试表与独立复算](docs/measurement.md)。
+
 |运行命令|预期结果|
 |---|---|
 |`node bin/boardlink.mjs demo C01`|四芯直连通过|
@@ -34,6 +36,7 @@ node bin/boardlink.mjs serve --open
 |`node bin/boardlink.mjs system v2 --solve H2`|发现跨板短路及两项信号冲突。720 种排列中两种可行，最少移动四端|
 |`node bin/boardlink.mjs system locked --solve H2`|锁定首芯后，120 种候选均无解|
 |`node bin/boardlink.mjs system v1 --batch --diagnose`|72 个变体和 126 种单故障状态，遮挡转接板后穷举 64 种拆接配置|
+|`node bin/boardlink.mjs probe v1 --distance 3 --read examples/system/measurements/simulated-one-error.csv`|184 次固定测量，找到 H2 第 6 芯断开并建议复测第 17 行|
 |`node --test`|在没有专业版的环境下复测本地解析、求解、诊断与报表|
 
 退出码 0 表示通过，1 表示操作失败，2 表示发现冲突，3 表示待确认。可用 `--out 新目录` 导出配置、CSV 和可打印 HTML 报告。双板与整机均可加 `--native` 读取配套样板。工程是可编辑、已布线的接口验证板，未装配通电。通过仅说明已声明规则得到满足。

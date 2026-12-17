@@ -1,11 +1,13 @@
 import {solveHarness} from '/src/system.mjs';
 import {campaign} from '/src/campaign.mjs';
 import {planIsolation,diagnosticSession} from '/src/diagnosis.mjs';
+import {fixedPlan} from '/src/fixed.mjs';
 let session;
 self.onmessage=({data:{key,op,system,config,id,readings,hypothesis}})=>{
   try {
     let value;
     if(op==='solve')value=solveHarness(system,id);
+    else if(op==='fixed')value=fixedPlan(system,config);
     else if(op==='batch')value=campaign(system);
     else if(op==='isolate'){
       const plan=planIsolation(system,config);

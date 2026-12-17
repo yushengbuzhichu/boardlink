@@ -10,7 +10,7 @@ import {createHash} from 'node:crypto';
 import {rigLibrary} from '../src/library.mjs';
 import {assembleRig} from '../src/rig.mjs';
 
-export function isolationOracle(rig,hidden=['HUB']){
+export function isolationOracle(rig,hidden=['HUB'],onVectors){
   const ends=[],joins=[],allPads=[],leads=[],h=[{id:'OK'}];
   for(const board of rig.boards){
     const nets=new Map();
@@ -44,7 +44,7 @@ export function isolationOracle(rig,hidden=['HUB']){
       if(release.includes(wire.ends[i]))points.push(wire.plugs[i]);
       else mating.push([wire.plugs[i],wire.pads[i]]);
     }
-    return h.map(evt=>{
+    const results=h.map(evt=>{
       const adj=new Map();
       function link(a,b) {
         if(!adj.has(a))adj.set(a,[]);
@@ -59,8 +59,8 @@ export function isolationOracle(rig,hidden=['HUB']){
       for(const p of points) {
         if(marks.has(p))continue;
         const todo=[p];marks.set(p,p);
-        while(todo.length){
-          const v=todo.pop();
+        for(let step=0;step<todo.length;step++){
+          const v=todo[step];
           for(const u of adj.get(v)??[])if(!marks.has(u)){marks.set(u,p);todo.push(u);}
         }
       }
@@ -71,6 +71,8 @@ export function isolationOracle(rig,hidden=['HUB']){
       }
       return bytes.toString('base64');
     });
+    onVectors?.({release,points,scenarios:h.map(x=>x.id),vectors:results});
+    return results;
   }
   const first=vectors([]),rows=[];
   for(let mask=0;mask<2**ends.length;mask++){

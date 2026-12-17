@@ -32,7 +32,7 @@ export function diagnosis(s){
     <div class="row">${p.best.release.map(id=>`<span class="tag pass">${icon('link',15)} ${E(id)} · ${E(p.ends.find(x=>x.id===id).port)}</span>`).join('')||'<span class="tag pass">无需拆接</span>'}</div>
     <p class="mt8">${p.alternatives.length} 组同成本方案。${p.best.cost?'拔开 '+p.best.cost+' 端后，':'原装状态下，'}可分成 ${p.isolated.classes} 类，剩余 ${p.isolated.unresolvedPairs} 对无法区分。</p>
     <div class="message mt ${config.intactOnly||!solved?'pending':'pass'}">${config.intactOnly?'当前仅用原装读数。即便所有可测点对都测完，也只保留能够证实的候选范围。':solved?'这组方案能在给定模型中区分全部假设。自适应选点按均分候选的启发式计算，未证明测量次数最少。':'增加可达测点，或放开部分不可拔限制后重算。遇到等价类时不会猜测唯一故障。'}</div>
-    <div class="row mt">${btn('ambiguity','原装盲区 · '+p.intact.unresolvedPairs+' 对','eye','sm')+btn('replays','回放明细','play','sm')}</div></section>`;
+    <div class="row mt">${btn('fixed','容错测点表','shield','sm primary')+btn('ambiguity','原装盲区 · '+p.intact.unresolvedPairs+' 对','eye','sm')+btn('replays','回放明细','play','sm')}</div></section>`;
   return title+setup+stats+'<div class="layout two">'+proof+best+'</div>'+measurement(s)+warning;
 }
 export function constraints(s){
