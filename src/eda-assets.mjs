@@ -103,6 +103,11 @@ export async function editorViews(sheets,tab,request) {
         plated:p.getState_Metallization(),layer:p.getState_Layer()});
     }
     result.pcb.pads=pads;
+    if(request.boardPads){
+      const all=await eda.pcb_PrimitivePad.getAll();
+      result.pcb.boardPads=all.map(p=>({number:String(p.getState_PadNumber()),net:p.getState_Net(),x:p.getState_X(),y:p.getState_Y(),
+        shape:p.getState_Pad(),hole:p.getState_Hole(),plated:p.getState_Metallization(),layer:p.getState_Layer()}));
+    }
   }
   if(request.pcbNetlist){
     const raw=await eda.pcb_Net.getNetlist('JLCEDA');
