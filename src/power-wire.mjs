@@ -5,7 +5,13 @@ import {record} from './netlist.mjs';
 // or a measured value can replace this reference for each conductor.
 const resistance=[3.277,4.14,5.21,6.56,8.28,10.4,13.2,16.6,21,26.4,33.2,41.9,
   53.2,66.6,84.2,106,135,169,214,266,340,430,532];
+const section=[5.261,4.17,3.31,2.63,2.08,1.65,1.31,1.04,.823,.653,.519,.412,
+  .324,.259,.205,.162,.128,.102,.0804,.0647,.0507,.0401,.0324];
 export const copperTemperatureCoefficient=.00393;
+export function nominalArea(awg){
+  nominalDCR(awg);
+  return section[awg-10];
+}
 export function nominalDCR(awg){
   if(!Number.isInteger(awg)||awg<10||awg>32)throw Error('线规须为 AWG 10–32 的整数');
   return resistance[awg-10];

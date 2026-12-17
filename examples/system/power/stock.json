@@ -1,0 +1,66 @@
+{
+  "schema": "boardlink-stock/1",
+  "title": "九芯回地改版 · 线材和拟选压接件均为设计假设",
+  "reserveMv": 10,
+  "logicReserveMv": 10,
+  "stock": [
+    {
+      "id": "W20",
+      "awg": 20,
+      "odMm": 1.8,
+      "maxMa": 1250
+    },
+    {
+      "id": "W18",
+      "awg": 18,
+      "odMm": 2.1,
+      "maxMa": 1600
+    }
+  ],
+  "groups": [
+    {
+      "cable": "H1",
+      "cores": [
+        "1",
+        "2",
+        "9"
+      ],
+      "candidates": [
+        "W20",
+        "W18"
+      ],
+      "ends": [
+        {
+          "family": "xa",
+          "contact": "SXA-01T-P0.6"
+        },
+        {
+          "family": "xa",
+          "contact": "SXA-01T-P0.6"
+        }
+      ]
+    },
+    {
+      "cable": "H2",
+      "cores": [
+        "1",
+        "2",
+        "6"
+      ],
+      "candidates": [
+        "W20",
+        "W18"
+      ],
+      "ends": [
+        {
+          "family": "bni-a",
+          "contact": "SBNI-01T-P0.5"
+        },
+        {
+          "family": "bni-b",
+          "contact": "SBNI-01T-P0.5"
+        }
+      ]
+    }
+  ]
+}
