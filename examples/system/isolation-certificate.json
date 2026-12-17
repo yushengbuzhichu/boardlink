@@ -1,0 +1,1131 @@
+{
+  "algorithm": "independent BFS + all unordered probe-pair bit vectors",
+  "hidden": [
+    "HUB"
+  ],
+  "ends": [
+    "H1-A",
+    "H1-B",
+    "H2-A",
+    "H2-B",
+    "H3-A",
+    "H3-B"
+  ],
+  "scenarios": [
+    "OK",
+    "open/H1:1",
+    "open/H1:2",
+    "short/H1:1+H1:2",
+    "swap/H1:1+H1:2",
+    "open/H1:3",
+    "short/H1:1+H1:3",
+    "swap/H1:1+H1:3",
+    "short/H1:2+H1:3",
+    "swap/H1:2+H1:3",
+    "open/H1:4",
+    "short/H1:1+H1:4",
+    "swap/H1:1+H1:4",
+    "short/H1:2+H1:4",
+    "swap/H1:2+H1:4",
+    "short/H1:3+H1:4",
+    "swap/H1:3+H1:4",
+    "open/H1:5",
+    "short/H1:1+H1:5",
+    "swap/H1:1+H1:5",
+    "short/H1:2+H1:5",
+    "swap/H1:2+H1:5",
+    "short/H1:3+H1:5",
+    "swap/H1:3+H1:5",
+    "short/H1:4+H1:5",
+    "swap/H1:4+H1:5",
+    "open/H1:6",
+    "short/H1:1+H1:6",
+    "swap/H1:1+H1:6",
+    "short/H1:2+H1:6",
+    "swap/H1:2+H1:6",
+    "short/H1:3+H1:6",
+    "swap/H1:3+H1:6",
+    "short/H1:4+H1:6",
+    "swap/H1:4+H1:6",
+    "short/H1:5+H1:6",
+    "swap/H1:5+H1:6",
+    "open/H1:7",
+    "short/H1:1+H1:7",
+    "swap/H1:1+H1:7",
+    "short/H1:2+H1:7",
+    "swap/H1:2+H1:7",
+    "short/H1:3+H1:7",
+    "swap/H1:3+H1:7",
+    "short/H1:4+H1:7",
+    "swap/H1:4+H1:7",
+    "short/H1:5+H1:7",
+    "swap/H1:5+H1:7",
+    "short/H1:6+H1:7",
+    "swap/H1:6+H1:7",
+    "open/H1:8",
+    "short/H1:1+H1:8",
+    "swap/H1:1+H1:8",
+    "short/H1:2+H1:8",
+    "swap/H1:2+H1:8",
+    "short/H1:3+H1:8",
+    "swap/H1:3+H1:8",
+    "short/H1:4+H1:8",
+    "swap/H1:4+H1:8",
+    "short/H1:5+H1:8",
+    "swap/H1:5+H1:8",
+    "short/H1:6+H1:8",
+    "swap/H1:6+H1:8",
+    "short/H1:7+H1:8",
+    "swap/H1:7+H1:8",
+    "open/H2:1",
+    "open/H2:2",
+    "short/H2:1+H2:2",
+    "swap/H2:1+H2:2",
+    "open/H2:3",
+    "short/H2:1+H2:3",
+    "swap/H2:1+H2:3",
+    "short/H2:2+H2:3",
+    "swap/H2:2+H2:3",
+    "open/H2:4",
+    "short/H2:1+H2:4",
+    "swap/H2:1+H2:4",
+    "short/H2:2+H2:4",
+    "swap/H2:2+H2:4",
+    "short/H2:3+H2:4",
+    "swap/H2:3+H2:4",
+    "open/H2:5",
+    "short/H2:1+H2:5",
+    "swap/H2:1+H2:5",
+    "short/H2:2+H2:5",
+    "swap/H2:2+H2:5",
+    "short/H2:3+H2:5",
+    "swap/H2:3+H2:5",
+    "short/H2:4+H2:5",
+    "swap/H2:4+H2:5",
+    "open/H2:6",
+    "short/H2:1+H2:6",
+    "swap/H2:1+H2:6",
+    "short/H2:2+H2:6",
+    "swap/H2:2+H2:6",
+    "short/H2:3+H2:6",
+    "swap/H2:3+H2:6",
+    "short/H2:4+H2:6",
+    "swap/H2:4+H2:6",
+    "short/H2:5+H2:6",
+    "swap/H2:5+H2:6",
+    "open/H3:1",
+    "open/H3:2",
+    "short/H3:1+H3:2",
+    "swap/H3:1+H3:2",
+    "open/H3:3",
+    "short/H3:1+H3:3",
+    "swap/H3:1+H3:3",
+    "short/H3:2+H3:3",
+    "swap/H3:2+H3:3",
+    "open/H3:4",
+    "short/H3:1+H3:4",
+    "swap/H3:1+H3:4",
+    "short/H3:2+H3:4",
+    "swap/H3:2+H3:4",
+    "short/H3:3+H3:4",
+    "swap/H3:3+H3:4",
+    "open/H3:5",
+    "short/H3:1+H3:5",
+    "swap/H3:1+H3:5",
+    "short/H3:2+H3:5",
+    "swap/H3:2+H3:5",
+    "short/H3:3+H3:5",
+    "swap/H3:3+H3:5",
+    "short/H3:4+H3:5",
+    "swap/H3:4+H3:5"
+  ],
+  "rows": [
+    {
+      "mask": 0,
+      "release": [],
+      "cost": 0,
+      "classes": 78,
+      "unresolvedPairs": 82,
+      "witness": [
+        "OK",
+        "open/H2:2"
+      ],
+      "digest": "6ecf3f28e397fe110dd7f8db23d7a8c2b48fb2f408c978341d09570aa53f44bc"
+    },
+    {
+      "mask": 1,
+      "release": [
+        "H1-A"
+      ],
+      "cost": 1,
+      "classes": 78,
+      "unresolvedPairs": 82,
+      "witness": [
+        "OK",
+        "open/H2:2"
+      ],
+      "digest": "ef4675577b88ae563331cd67b30c28c61b768aed91eeb656ab8f368a1e993fcf"
+    },
+    {
+      "mask": 2,
+      "release": [
+        "H1-B"
+      ],
+      "cost": 1,
+      "classes": 109,
+      "unresolvedPairs": 38,
+      "witness": [
+        "OK",
+        "open/H2:2"
+      ],
+      "digest": "9b01e3e8a039b4e93ebe9109c519fc327d18f26f4e744b4052c403c3601f23b3"
+    },
+    {
+      "mask": 3,
+      "release": [
+        "H1-A",
+        "H1-B"
+      ],
+      "cost": 2,
+      "classes": 109,
+      "unresolvedPairs": 38,
+      "witness": [
+        "OK",
+        "open/H2:2"
+      ],
+      "digest": "539fe4812d18ae5fea315a45e037526433aa0437046c1be211bee28b56807de3"
+    },
+    {
+      "mask": 4,
+      "release": [
+        "H2-A"
+      ],
+      "cost": 1,
+      "classes": 104,
+      "unresolvedPairs": 23,
+      "witness": [
+        "short/H2:1+H2:2",
+        "short/H2:1+H2:6"
+      ],
+      "digest": "f8babafc72c6746a0d292c4a0e823fa4b27f6abde23822f4b2f80d3132b2305a"
+    },
+    {
+      "mask": 5,
+      "release": [
+        "H1-A",
+        "H2-A"
+      ],
+      "cost": 2,
+      "classes": 104,
+      "unresolvedPairs": 23,
+      "witness": [
+        "short/H2:1+H2:2",
+        "short/H2:1+H2:6"
+      ],
+      "digest": "bcd3ca1075f3f933270ab8d25f1c8c7766dd37896924e2a4acafdd8afdd7c4c2"
+    },
+    {
+      "mask": 6,
+      "release": [
+        "H1-B",
+        "H2-A"
+      ],
+      "cost": 2,
+      "classes": 120,
+      "unresolvedPairs": 7,
+      "witness": [
+        "short/H2:1+H2:2",
+        "short/H2:1+H2:6"
+      ],
+      "digest": "64318ce139fac6a9e93520d508da06b877b28e5d1e00b63255c39e2c2a449ba7"
+    },
+    {
+      "mask": 7,
+      "release": [
+        "H1-A",
+        "H1-B",
+        "H2-A"
+      ],
+      "cost": 3,
+      "classes": 120,
+      "unresolvedPairs": 7,
+      "witness": [
+        "short/H2:1+H2:2",
+        "short/H2:1+H2:6"
+      ],
+      "digest": "6c670d4011178fab2d7eeceffd795ba5cc2c9cac9f5f794cc99abd8c26981616"
+    },
+    {
+      "mask": 8,
+      "release": [
+        "H2-B"
+      ],
+      "cost": 1,
+      "classes": 88,
+      "unresolvedPairs": 45,
+      "witness": [
+        "short/H1:1+H1:2",
+        "short/H2:1+H2:2"
+      ],
+      "digest": "b83b13cb1c2393c74dda006b153f6c243ea06c3d8051db04a90f39bd9581ac22"
+    },
+    {
+      "mask": 9,
+      "release": [
+        "H1-A",
+        "H2-B"
+      ],
+      "cost": 2,
+      "classes": 88,
+      "unresolvedPairs": 45,
+      "witness": [
+        "short/H1:1+H1:2",
+        "short/H2:1+H2:2"
+      ],
+      "digest": "2b3d867a4d3f6b78a5aa611f076e2042c10b73f900acc9197caa2a34940e8817"
+    },
+    {
+      "mask": 10,
+      "release": [
+        "H1-B",
+        "H2-B"
+      ],
+      "cost": 2,
+      "classes": 119,
+      "unresolvedPairs": 9,
+      "witness": [
+        "short/H2:1+H2:2",
+        "short/H2:1+H2:6"
+      ],
+      "digest": "99d0efe80d5225384bab3c6d11c1460c0cfb8d5f806b3d5917ee79c6aa990396"
+    },
+    {
+      "mask": 11,
+      "release": [
+        "H1-A",
+        "H1-B",
+        "H2-B"
+      ],
+      "cost": 3,
+      "classes": 119,
+      "unresolvedPairs": 9,
+      "witness": [
+        "short/H2:1+H2:2",
+        "short/H2:1+H2:6"
+      ],
+      "digest": "d5411192cfd6d08580b360ec174adc6b74641f4e32b6fbf241b1f3c10e1896db"
+    },
+    {
+      "mask": 12,
+      "release": [
+        "H2-A",
+        "H2-B"
+      ],
+      "cost": 2,
+      "classes": 110,
+      "unresolvedPairs": 16,
+      "witness": [
+        "short/H1:1+H1:2",
+        "short/H3:1+H3:2"
+      ],
+      "digest": "14b345dce39f467e56f0a8c14243d947f0fb7da8ed433e3571889179bad66b20"
+    },
+    {
+      "mask": 13,
+      "release": [
+        "H1-A",
+        "H2-A",
+        "H2-B"
+      ],
+      "cost": 3,
+      "classes": 110,
+      "unresolvedPairs": 16,
+      "witness": [
+        "short/H1:1+H1:2",
+        "short/H3:1+H3:2"
+      ],
+      "digest": "e0e985120e5c6fb91d8705c3455212b78012c11f6d0b9e23e7a2ca7e61aa0e84"
+    },
+    {
+      "mask": 14,
+      "release": [
+        "H1-B",
+        "H2-A",
+        "H2-B"
+      ],
+      "cost": 3,
+      "classes": 126,
+      "unresolvedPairs": 0,
+      "witness": [],
+      "digest": "1adf0f34dcd5621a774cbada93d8511c80f25343e15f0db11dce8c69418e0460"
+    },
+    {
+      "mask": 15,
+      "release": [
+        "H1-A",
+        "H1-B",
+        "H2-A",
+        "H2-B"
+      ],
+      "cost": 4,
+      "classes": 126,
+      "unresolvedPairs": 0,
+      "witness": [],
+      "digest": "3eccaf041a8f729ae07b9dda5eeba579d2fb1d572f6797e087b81886fdbedda3"
+    },
+    {
+      "mask": 16,
+      "release": [
+        "H3-A"
+      ],
+      "cost": 1,
+      "classes": 94,
+      "unresolvedPairs": 62,
+      "witness": [
+        "OK",
+        "open/H2:2"
+      ],
+      "digest": "b5f98ffe4457036b5404edeb8c80eb0075f477198c638b4fec319fade7fa21bf"
+    },
+    {
+      "mask": 17,
+      "release": [
+        "H1-A",
+        "H3-A"
+      ],
+      "cost": 2,
+      "classes": 94,
+      "unresolvedPairs": 62,
+      "witness": [
+        "OK",
+        "open/H2:2"
+      ],
+      "digest": "5a6cd67f5e47c4dfdb2f27383f14d96f34e2fa770af0ea0ef916b168b5807d03"
+    },
+    {
+      "mask": 18,
+      "release": [
+        "H1-B",
+        "H3-A"
+      ],
+      "cost": 2,
+      "classes": 110,
+      "unresolvedPairs": 34,
+      "witness": [
+        "OK",
+        "open/H2:2"
+      ],
+      "digest": "66cc495c1ca6d445edafe5d89347c384ac89ca59a3e05b7b75587d8cb79f7d51"
+    },
+    {
+      "mask": 19,
+      "release": [
+        "H1-A",
+        "H1-B",
+        "H3-A"
+      ],
+      "cost": 3,
+      "classes": 110,
+      "unresolvedPairs": 34,
+      "witness": [
+        "OK",
+        "open/H2:2"
+      ],
+      "digest": "db5043d5de9281174401be4eece004f79164692d2214cfe11c95def10342021a"
+    },
+    {
+      "mask": 20,
+      "release": [
+        "H2-A",
+        "H3-A"
+      ],
+      "cost": 2,
+      "classes": 120,
+      "unresolvedPairs": 7,
+      "witness": [
+        "short/H2:1+H2:2",
+        "short/H2:1+H2:6"
+      ],
+      "digest": "38cf6fe13147be9ae5e27b96e21979e7da5df81a34ceae6e2d295389da4f9c9b"
+    },
+    {
+      "mask": 21,
+      "release": [
+        "H1-A",
+        "H2-A",
+        "H3-A"
+      ],
+      "cost": 3,
+      "classes": 120,
+      "unresolvedPairs": 7,
+      "witness": [
+        "short/H2:1+H2:2",
+        "short/H2:1+H2:6"
+      ],
+      "digest": "81d6589f60255177733c212c14bf4dd09a2bfc000754e3928287204c2a4e7b87"
+    },
+    {
+      "mask": 22,
+      "release": [
+        "H1-B",
+        "H2-A",
+        "H3-A"
+      ],
+      "cost": 3,
+      "classes": 120,
+      "unresolvedPairs": 7,
+      "witness": [
+        "short/H2:1+H2:2",
+        "short/H2:1+H2:6"
+      ],
+      "digest": "1aa453bbaafd0b57aeb9e8ae6dfe6cb075f7c25982376dfb63dbbea522f1017a"
+    },
+    {
+      "mask": 23,
+      "release": [
+        "H1-A",
+        "H1-B",
+        "H2-A",
+        "H3-A"
+      ],
+      "cost": 4,
+      "classes": 120,
+      "unresolvedPairs": 7,
+      "witness": [
+        "short/H2:1+H2:2",
+        "short/H2:1+H2:6"
+      ],
+      "digest": "223ff344094358857901432d5fe4e9b8e7e3a2495be1615b461c3e56d607dfa3"
+    },
+    {
+      "mask": 24,
+      "release": [
+        "H2-B",
+        "H3-A"
+      ],
+      "cost": 2,
+      "classes": 104,
+      "unresolvedPairs": 27,
+      "witness": [
+        "short/H1:1+H1:2",
+        "short/H2:1+H2:2"
+      ],
+      "digest": "2de1d940da1ac4521614d4e8078f9700adac91f9f836637b5daf65d437c53e33"
+    },
+    {
+      "mask": 25,
+      "release": [
+        "H1-A",
+        "H2-B",
+        "H3-A"
+      ],
+      "cost": 3,
+      "classes": 104,
+      "unresolvedPairs": 27,
+      "witness": [
+        "short/H1:1+H1:2",
+        "short/H2:1+H2:2"
+      ],
+      "digest": "fcb1527f1484a6089a238e1a68cf704ef9c388acd58cb5ff01576ee3fc711e4a"
+    },
+    {
+      "mask": 26,
+      "release": [
+        "H1-B",
+        "H2-B",
+        "H3-A"
+      ],
+      "cost": 3,
+      "classes": 119,
+      "unresolvedPairs": 8,
+      "witness": [
+        "open/H2:2",
+        "open/H2:6"
+      ],
+      "digest": "da49cebdc152e46c6285b70d82b6a3194e2f5007484c674544a456f280346c89"
+    },
+    {
+      "mask": 27,
+      "release": [
+        "H1-A",
+        "H1-B",
+        "H2-B",
+        "H3-A"
+      ],
+      "cost": 4,
+      "classes": 119,
+      "unresolvedPairs": 8,
+      "witness": [
+        "open/H2:2",
+        "open/H2:6"
+      ],
+      "digest": "0a26f7be54eb1e4ac5d056b5f7e3eba1bdade8e7af5ac592a1ba64a87447de4e"
+    },
+    {
+      "mask": 28,
+      "release": [
+        "H2-A",
+        "H2-B",
+        "H3-A"
+      ],
+      "cost": 3,
+      "classes": 126,
+      "unresolvedPairs": 0,
+      "witness": [],
+      "digest": "4f819487366817b6987061a82ee8f3c690b210342ee2672a8e884168209aea55"
+    },
+    {
+      "mask": 29,
+      "release": [
+        "H1-A",
+        "H2-A",
+        "H2-B",
+        "H3-A"
+      ],
+      "cost": 4,
+      "classes": 126,
+      "unresolvedPairs": 0,
+      "witness": [],
+      "digest": "e4a8dfb6a2022e4bbd481e4f1af1a50982626ae5bdb932687de304e041a329cb"
+    },
+    {
+      "mask": 30,
+      "release": [
+        "H1-B",
+        "H2-A",
+        "H2-B",
+        "H3-A"
+      ],
+      "cost": 4,
+      "classes": 126,
+      "unresolvedPairs": 0,
+      "witness": [],
+      "digest": "c0ef3400fe000cc5fe2746b6a1bd17b51404968f28927bd48b800e62fc1162c4"
+    },
+    {
+      "mask": 31,
+      "release": [
+        "H1-A",
+        "H1-B",
+        "H2-A",
+        "H2-B",
+        "H3-A"
+      ],
+      "cost": 5,
+      "classes": 126,
+      "unresolvedPairs": 0,
+      "witness": [],
+      "digest": "d0e264bce36286df353b0a671f02bb0693cc15ce46b5419db5263a93e6e641c5"
+    },
+    {
+      "mask": 32,
+      "release": [
+        "H3-B"
+      ],
+      "cost": 1,
+      "classes": 78,
+      "unresolvedPairs": 82,
+      "witness": [
+        "OK",
+        "open/H2:2"
+      ],
+      "digest": "d8d357fa55848baac0a9ea9c8291d70387f3d8491ad37a37279b0ae794bfc762"
+    },
+    {
+      "mask": 33,
+      "release": [
+        "H1-A",
+        "H3-B"
+      ],
+      "cost": 2,
+      "classes": 78,
+      "unresolvedPairs": 82,
+      "witness": [
+        "OK",
+        "open/H2:2"
+      ],
+      "digest": "57582d287f3fac3f1827abe982c1d4b43a2dc738c15b272513cb2bcccef7b068"
+    },
+    {
+      "mask": 34,
+      "release": [
+        "H1-B",
+        "H3-B"
+      ],
+      "cost": 2,
+      "classes": 109,
+      "unresolvedPairs": 38,
+      "witness": [
+        "OK",
+        "open/H2:2"
+      ],
+      "digest": "ba383a4cfb7f64ab9db3407cd6d0f0e95004f1fccf3ce7a74008094de6469c52"
+    },
+    {
+      "mask": 35,
+      "release": [
+        "H1-A",
+        "H1-B",
+        "H3-B"
+      ],
+      "cost": 3,
+      "classes": 109,
+      "unresolvedPairs": 38,
+      "witness": [
+        "OK",
+        "open/H2:2"
+      ],
+      "digest": "347fc03a1e71023dbfc565e8aa3c5eb0c813c104326cfa12a06b3a57a491a82c"
+    },
+    {
+      "mask": 36,
+      "release": [
+        "H2-A",
+        "H3-B"
+      ],
+      "cost": 2,
+      "classes": 104,
+      "unresolvedPairs": 23,
+      "witness": [
+        "short/H2:1+H2:2",
+        "short/H2:1+H2:6"
+      ],
+      "digest": "e26377d92d55a53cd42bf216354653fb5c6c07eb2abf3cec390ba59e4ef93a0d"
+    },
+    {
+      "mask": 37,
+      "release": [
+        "H1-A",
+        "H2-A",
+        "H3-B"
+      ],
+      "cost": 3,
+      "classes": 104,
+      "unresolvedPairs": 23,
+      "witness": [
+        "short/H2:1+H2:2",
+        "short/H2:1+H2:6"
+      ],
+      "digest": "03707b610e7ca5a051151ce7290f3c170cae8414c49706987e5ef8c8c19da21a"
+    },
+    {
+      "mask": 38,
+      "release": [
+        "H1-B",
+        "H2-A",
+        "H3-B"
+      ],
+      "cost": 3,
+      "classes": 120,
+      "unresolvedPairs": 7,
+      "witness": [
+        "short/H2:1+H2:2",
+        "short/H2:1+H2:6"
+      ],
+      "digest": "53523e4dd7965436b05fec09b64792dd61dd331e8c4328cd26e69340c592dc54"
+    },
+    {
+      "mask": 39,
+      "release": [
+        "H1-A",
+        "H1-B",
+        "H2-A",
+        "H3-B"
+      ],
+      "cost": 4,
+      "classes": 120,
+      "unresolvedPairs": 7,
+      "witness": [
+        "short/H2:1+H2:2",
+        "short/H2:1+H2:6"
+      ],
+      "digest": "95e44f26ee6c1b1ee59bc3f5f1ca98aeb4e37f689d3ee0c0f8e05e85af307d8b"
+    },
+    {
+      "mask": 40,
+      "release": [
+        "H2-B",
+        "H3-B"
+      ],
+      "cost": 2,
+      "classes": 88,
+      "unresolvedPairs": 45,
+      "witness": [
+        "short/H1:1+H1:2",
+        "short/H2:1+H2:2"
+      ],
+      "digest": "6472a8523cc9631dc1a77bc49b31495efc207e2bf6f8fb49837aaf00fcb040e3"
+    },
+    {
+      "mask": 41,
+      "release": [
+        "H1-A",
+        "H2-B",
+        "H3-B"
+      ],
+      "cost": 3,
+      "classes": 88,
+      "unresolvedPairs": 45,
+      "witness": [
+        "short/H1:1+H1:2",
+        "short/H2:1+H2:2"
+      ],
+      "digest": "26abe49b59d3bdb0d94b3726d215cd4672d37c837b5a17898972ad737cf42319"
+    },
+    {
+      "mask": 42,
+      "release": [
+        "H1-B",
+        "H2-B",
+        "H3-B"
+      ],
+      "cost": 3,
+      "classes": 119,
+      "unresolvedPairs": 9,
+      "witness": [
+        "short/H2:1+H2:2",
+        "short/H2:1+H2:6"
+      ],
+      "digest": "74808277cea97806df55f6bb5cb492db22e60ace6e7cab9b4a6a1adf85a5f96f"
+    },
+    {
+      "mask": 43,
+      "release": [
+        "H1-A",
+        "H1-B",
+        "H2-B",
+        "H3-B"
+      ],
+      "cost": 4,
+      "classes": 119,
+      "unresolvedPairs": 9,
+      "witness": [
+        "short/H2:1+H2:2",
+        "short/H2:1+H2:6"
+      ],
+      "digest": "45989a3fe60b91690df2f5898d3aabb5f8dc62b4d27f38386b792ddf7d06ce87"
+    },
+    {
+      "mask": 44,
+      "release": [
+        "H2-A",
+        "H2-B",
+        "H3-B"
+      ],
+      "cost": 3,
+      "classes": 110,
+      "unresolvedPairs": 16,
+      "witness": [
+        "short/H1:1+H1:2",
+        "short/H3:1+H3:2"
+      ],
+      "digest": "037ed4fef271bee139160a87c1121d838452b46f84faa2fbd4a23721badded77"
+    },
+    {
+      "mask": 45,
+      "release": [
+        "H1-A",
+        "H2-A",
+        "H2-B",
+        "H3-B"
+      ],
+      "cost": 4,
+      "classes": 110,
+      "unresolvedPairs": 16,
+      "witness": [
+        "short/H1:1+H1:2",
+        "short/H3:1+H3:2"
+      ],
+      "digest": "eefe41226fb4ff1ce8d9b0844409d458531feb58cf0ac398faf1e35d554ca136"
+    },
+    {
+      "mask": 46,
+      "release": [
+        "H1-B",
+        "H2-A",
+        "H2-B",
+        "H3-B"
+      ],
+      "cost": 4,
+      "classes": 126,
+      "unresolvedPairs": 0,
+      "witness": [],
+      "digest": "96362cf7a0d582d199615720404b25f4c2991c1d8440005f2ee2d7f1e5caa72e"
+    },
+    {
+      "mask": 47,
+      "release": [
+        "H1-A",
+        "H1-B",
+        "H2-A",
+        "H2-B",
+        "H3-B"
+      ],
+      "cost": 5,
+      "classes": 126,
+      "unresolvedPairs": 0,
+      "witness": [],
+      "digest": "b335a5502bf6f91d713daf89800392570eca5d87d9066c639810335dd87777a9"
+    },
+    {
+      "mask": 48,
+      "release": [
+        "H3-A",
+        "H3-B"
+      ],
+      "cost": 2,
+      "classes": 94,
+      "unresolvedPairs": 62,
+      "witness": [
+        "OK",
+        "open/H2:2"
+      ],
+      "digest": "a5f1046c86c6fdbeb1283178550a366e4f25b683305b93022020d6174922f53f"
+    },
+    {
+      "mask": 49,
+      "release": [
+        "H1-A",
+        "H3-A",
+        "H3-B"
+      ],
+      "cost": 3,
+      "classes": 94,
+      "unresolvedPairs": 62,
+      "witness": [
+        "OK",
+        "open/H2:2"
+      ],
+      "digest": "7d3ee29ac8fd588561a02577960dff9aa20d928d7a2bbbfbe1e8c3e481de25d3"
+    },
+    {
+      "mask": 50,
+      "release": [
+        "H1-B",
+        "H3-A",
+        "H3-B"
+      ],
+      "cost": 3,
+      "classes": 110,
+      "unresolvedPairs": 34,
+      "witness": [
+        "OK",
+        "open/H2:2"
+      ],
+      "digest": "1e6c51c4dfe2e04da2201447ae0240cdfc4268b77ce4770ac577288905a66688"
+    },
+    {
+      "mask": 51,
+      "release": [
+        "H1-A",
+        "H1-B",
+        "H3-A",
+        "H3-B"
+      ],
+      "cost": 4,
+      "classes": 110,
+      "unresolvedPairs": 34,
+      "witness": [
+        "OK",
+        "open/H2:2"
+      ],
+      "digest": "cd804f101c61368cd734746d30b6821bfd223c4419ea1396088b611f4d1e04e3"
+    },
+    {
+      "mask": 52,
+      "release": [
+        "H2-A",
+        "H3-A",
+        "H3-B"
+      ],
+      "cost": 3,
+      "classes": 120,
+      "unresolvedPairs": 7,
+      "witness": [
+        "short/H2:1+H2:2",
+        "short/H2:1+H2:6"
+      ],
+      "digest": "df09125bbcea833f246d00b4d1f4239dca37a1eef121ead7cf0b441b5a57a4e0"
+    },
+    {
+      "mask": 53,
+      "release": [
+        "H1-A",
+        "H2-A",
+        "H3-A",
+        "H3-B"
+      ],
+      "cost": 4,
+      "classes": 120,
+      "unresolvedPairs": 7,
+      "witness": [
+        "short/H2:1+H2:2",
+        "short/H2:1+H2:6"
+      ],
+      "digest": "940e404bf851f5d57b327dcf6fe008b8d6f5ef9bf33390505f38e25083d4bcda"
+    },
+    {
+      "mask": 54,
+      "release": [
+        "H1-B",
+        "H2-A",
+        "H3-A",
+        "H3-B"
+      ],
+      "cost": 4,
+      "classes": 120,
+      "unresolvedPairs": 7,
+      "witness": [
+        "short/H2:1+H2:2",
+        "short/H2:1+H2:6"
+      ],
+      "digest": "a2dd72a18745b7f93b0359276cccc6293d2b0b648285af6f0b0aaed8d5eb938c"
+    },
+    {
+      "mask": 55,
+      "release": [
+        "H1-A",
+        "H1-B",
+        "H2-A",
+        "H3-A",
+        "H3-B"
+      ],
+      "cost": 5,
+      "classes": 120,
+      "unresolvedPairs": 7,
+      "witness": [
+        "short/H2:1+H2:2",
+        "short/H2:1+H2:6"
+      ],
+      "digest": "b14694af729df9836bee18c2a313173ea553fb4c9a048fe94f1fc93c358dc08e"
+    },
+    {
+      "mask": 56,
+      "release": [
+        "H2-B",
+        "H3-A",
+        "H3-B"
+      ],
+      "cost": 3,
+      "classes": 104,
+      "unresolvedPairs": 27,
+      "witness": [
+        "short/H1:1+H1:2",
+        "short/H2:1+H2:2"
+      ],
+      "digest": "84b35fefa48578ef271d1c7eded1ec6b9f8000cb0a0267bac315e6a5c6eca05d"
+    },
+    {
+      "mask": 57,
+      "release": [
+        "H1-A",
+        "H2-B",
+        "H3-A",
+        "H3-B"
+      ],
+      "cost": 4,
+      "classes": 104,
+      "unresolvedPairs": 27,
+      "witness": [
+        "short/H1:1+H1:2",
+        "short/H2:1+H2:2"
+      ],
+      "digest": "fc9eeb9cdc17f68cb70092fc1a53becda8ec92bb3348e706dec00f9242099caf"
+    },
+    {
+      "mask": 58,
+      "release": [
+        "H1-B",
+        "H2-B",
+        "H3-A",
+        "H3-B"
+      ],
+      "cost": 4,
+      "classes": 119,
+      "unresolvedPairs": 8,
+      "witness": [
+        "open/H2:2",
+        "open/H2:6"
+      ],
+      "digest": "9303abc44d1dfd79273e13f3d92de45fc03fabb89c066f1aafdf2bbef122fe43"
+    },
+    {
+      "mask": 59,
+      "release": [
+        "H1-A",
+        "H1-B",
+        "H2-B",
+        "H3-A",
+        "H3-B"
+      ],
+      "cost": 5,
+      "classes": 119,
+      "unresolvedPairs": 8,
+      "witness": [
+        "open/H2:2",
+        "open/H2:6"
+      ],
+      "digest": "2141a64487527d3a7e90da33a007a3acc4b2c9fb1060117d10d7c9166b738e38"
+    },
+    {
+      "mask": 60,
+      "release": [
+        "H2-A",
+        "H2-B",
+        "H3-A",
+        "H3-B"
+      ],
+      "cost": 4,
+      "classes": 126,
+      "unresolvedPairs": 0,
+      "witness": [],
+      "digest": "47f84432fe8c9697c34e84920303616ed93cd2f9811e127e58a0025560f13c6b"
+    },
+    {
+      "mask": 61,
+      "release": [
+        "H1-A",
+        "H2-A",
+        "H2-B",
+        "H3-A",
+        "H3-B"
+      ],
+      "cost": 5,
+      "classes": 126,
+      "unresolvedPairs": 0,
+      "witness": [],
+      "digest": "917c4baf074030fa372569f980a7e570294e996b6b51d96f6f0b6b6b9c1b2951"
+    },
+    {
+      "mask": 62,
+      "release": [
+        "H1-B",
+        "H2-A",
+        "H2-B",
+        "H3-A",
+        "H3-B"
+      ],
+      "cost": 5,
+      "classes": 126,
+      "unresolvedPairs": 0,
+      "witness": [],
+      "digest": "dac11dc6898a6019ac56bd6850d39fb93050562af08f43f2a92fe30ae11f1dfd"
+    },
+    {
+      "mask": 63,
+      "release": [
+        "H1-A",
+        "H1-B",
+        "H2-A",
+        "H2-B",
+        "H3-A",
+        "H3-B"
+      ],
+      "cost": 6,
+      "classes": 126,
+      "unresolvedPairs": 0,
+      "witness": [],
+      "digest": "a5d1035ad6047bb0417dba53152adc82c0f5a1e6ca922d4a55e3848befad7f55"
+    }
+  ]
+}
