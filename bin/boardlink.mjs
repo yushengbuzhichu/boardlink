@@ -11,6 +11,8 @@ import { auditSystem,systemSummary } from '../src/system-report.mjs';
 import { library } from '../src/library.mjs';
 import {fixedPlan} from '../src/fixed.mjs';
 import {sheetCSV,readSheet,decodeSchedule} from '../src/schedule.mjs';
+import {reviewAdapters,insertAdapter,adapterSummary} from '../src/adapter.mjs';
+import {loadAdapters} from '../src/adapter-io.mjs';
 
 const usage = [
   '板间通 '+RELEASE+'　·　嘉立创 EDA 多板互联与线束检查工具',
@@ -27,6 +29,8 @@ const usage = [
   '  system 系统.json --hidden A,B       自定义系统与遮挡板卡列表',
   '  probe v1 --distance 3 --out 新目录  生成可纠正一次误记的固定测试表',
   '  probe v1 --distance 3 --read 文件   复核填写后的 CSV 或 01? 读数',
+  '  adapter locked --harness H2        比对无源转接板，保留旧线束端子',
+  '    [--use bridge-6] [--native] [--out 新目录]  只允许应用复查通过的样板',
   '  focus 工程.eprj3 --pin J30.1 --out 新目录   客户端原理图和 PCB 交叉定位',
   '检查选项  --order 2,1,3,4（- 为缺芯）  --fix（仅唯一候选）  --json',
   '退出码  0 通过   1 操作或输入错误   2 冲突   3 待确认'
@@ -39,6 +43,7 @@ async function main() {
     pin:{type:'string'},solve:{type:'string'},batch:{type:'boolean'},diagnose:{type:'boolean'},
     hidden:{type:'string'},forbid:{type:'string'},project:{type:'string',multiple:true},
     distance:{type:'string'},read:{type:'string'},intact:{type:'boolean'},
+    harness:{type:'string'},use:{type:'string'},
     schematic:{type:'string'},work:{type:'string'},out:{type:'string',short:'o'}
   }});
   if (v.version) {console.log(RELEASE);return;}
@@ -49,6 +54,7 @@ async function main() {
     demo:['json','work','native','fix','order','out'],check:['json','work','fix','order','out'],serve:['port','open','work','project'],
     system:['json','work','native','fix','solve','batch','diagnose','hidden','forbid','out'],
     probe:['json','work','native','hidden','forbid','intact','distance','read','out'],
+    adapter:['json','work','native','harness','use','out'],
     focus:['pin','out','work','schematic']
   };
   if (!Object.hasOwn(commands,cmd)) throw new Error('未知命令，请运行 --help');
@@ -66,6 +72,29 @@ async function main() {
     await serve({port:Number(v.port??0),open:v.open,work:v.work,projects:v.project});return;
   }
   if (!arg) throw new Error('缺少示例编号或文件，请运行 --help');
+  if(cmd==='adapter'){
+    if(!v.harness)throw Error('请用 --harness 指定需要适配的线束');
+    const loaded=await loadSystem(arg,v);
+    const adapters=await loadAdapters(v);
+    const result=reviewAdapters(loaded.project,v.harness,adapters);
+    const report={...result,assemblyProofs:loaded.proofs};
+    if(v.use){
+      if(!result.accepted.includes(v.use))throw Error('不能采用未通过完整整机复查的转接板');
+      const m=insertAdapter(loaded.project,v.harness,adapters.find(a=>a.id===v.use));
+      const audit=auditSystem(m.project);
+      report.applied={...m};
+      if(v.out)await writeSystem(v.out,{...audit,before:auditSystem(loaded.project).current,prior:loaded.project,adapter:report});
+    }else if(v.out){
+      const dir=resolve(v.out);await mkdir(dirname(dir),{recursive:true});await mkdir(dir);
+      await writeFile(resolve(dir,'adapters.json'),JSON.stringify(report,null,2)+'\n',{flag:'wx'});
+    }
+    if(v.json)print(report);
+    else{
+      console.log(adapterSummary(result));
+      if(v.use)console.log('应用 '+v.use+' 后整机复查通过，旧线束线芯和锁定状态未变化。');
+    }
+    process.exitCode=v.use?0:{pass:0,pending:3,conflict:2}[result.base.status];return;
+  }
   if(cmd==='probe'){
     const csv=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
     const loaded=await loadSystem(arg,v);

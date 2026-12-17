@@ -1,10 +1,14 @@
 import { readNetlist } from './netlist.mjs';
 import { normalizeSystem, SYSTEM_SCHEMA } from './system.mjs';
 
+export const rigNames=['v1','v2','locked','sealed','overload','unknown','crossed'];
+export function boardIds(variant){
+  return {CTRL:'control-8',HUB:'hub-3',DRV:['v2','locked','sealed'].includes(variant)?'motor-v2':'motor-v1',SEN:'sense-5'};
+}
 export function assembleRig(data,variant='v2') {
-  if(!['v1','v2','overload','locked','unknown','crossed'].includes(variant))throw new Error('整机工况不存在');
+  if(!rigNames.includes(variant))throw new Error('整机工况不存在');
   const {spec,netlists,sources}=data;
-  const ids=['control-8','hub-3',['v2','locked'].includes(variant)?'motor-v2':'motor-v1','sense-5'];
+  const ids=Object.values(boardIds(variant));
   const boards=ids.map(id=>{
     const info=spec.revision[id],parts=readNetlist(netlists[id]).components;
     return {id:info.id,name:info.name,source:sources?.[id],ports:Object.entries(info.ports).map(([ref,decl])=>{
@@ -30,7 +34,7 @@ export function assembleRig(data,variant='v2') {
   const harnesses=spec.cables.map(([id,from,to,n])=>({id,from,to,wires:Array.from({length:n},(_,i)=>{
     const a=String(i+1);
     const b=variant==='crossed'&&id==='H1'?({3:'6',6:'3'}[a]??a):a;
-    return {id:a,a,b,locked:variant==='locked'&&id==='H2'&&i===0};
+    return {id:a,a,b,locked:id==='H2'&&(variant==='sealed'||variant==='locked'&&i===0)};
   })}));
   return normalizeSystem({schema:SYSTEM_SCHEMA,title:spec.title,boards,harnesses});
 }

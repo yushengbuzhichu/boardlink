@@ -1,14 +1,14 @@
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {root,rigLibrary} from './library.mjs';
 import {join,resolve,dirname} from 'node:path';
-import {assembleRig} from './rig.mjs';
+import {assembleRig,rigNames,boardIds} from './rig.mjs';
 import {parseJSON,readNetlist} from './netlist.mjs';
 import {normalizeSystem} from './system.mjs';
 import {digest,readProject} from './eda.mjs';
 import {batchCSV,systemCSV,systemHTML} from './system-report.mjs';
 import {patchAssembly,bindingManifest,BINDING_SCHEMA} from './bindings.mjs';
 
-export const rigNames=['v1','v2','locked','overload','unknown','crossed'];
+export {rigNames};
 export const samplePath=id=>join(root,'examples/system/eda',id,'BL-'+id+'.eprj3');
 export async function loadSystem(key,{native=false,work,onBoard}={}){
   if(!rigNames.includes(key)) {
@@ -34,8 +34,7 @@ export async function loadSystem(key,{native=false,work,onBoard}={}){
   }
   const kit=rigLibrary(),proofs={};
   if(native){
-    for(const id of Object.keys(kit.netlists)){
-      if(id==='motor-v2'&&!['v2','locked'].includes(key))continue;
+    for(const id of new Set([...Object.values(boardIds(key)),...Object.values(boardIds('v1'))])){
       if(onBoard)onBoard(id);
       const r=await readProject(samplePath(id),{work});
       const n=readNetlist(r.text);

@@ -27,7 +27,8 @@ function current(value,name) {
   return value;
 }
 
-/** The graph never joins equal net names on different boards. Explicit cable edges are the only bridge. */
+/** Only explicit cable cores and declared fixed mating contacts cross boards. */
+export const cablesOf=system=>system.harnesses.filter(h=>h.kind!=='mating');
 export function normalizeSystem(data) {
   if(!record(data)||data.schema!==SYSTEM_SCHEMA)throw new Error('需要 boardlink-system/1 格式的系统清单');
   const units=new Set(), ports=new Map(), connectors=new Set(), cableIds=new Set();
@@ -58,6 +59,7 @@ export function normalizeSystem(data) {
   });
   const harnesses=list(data.harnesses,'线束',128).map(raw=>{
     const id=token(raw.id,'线束编号');
+    if(raw.kind!==undefined&&!['mating','cable'].includes(raw.kind))throw Error('未知连接类型 '+id);
     unique(cableIds,id,'线束');
     const from=clean(raw.from,'线束起点'),to=clean(raw.to,'线束终点');
     if(!ports.has(from)||!ports.has(to))throw new Error(id+' 引用了不存在的端口');
@@ -73,13 +75,19 @@ export function normalizeSystem(data) {
       if(w.locked!=null && typeof w.locked!=='boolean')throw new Error('锁定标志应为布尔值');
       return {id:no,a,b,locked:w.locked===true};
     });
+    if(raw.kind==='mating'){
+      if(wires.length!==ports.get(from).size||wires.length!==ports.get(to).size||
+          wires.some(w=>w.a!==w.b||!w.locked))throw Error(id+' 固定插合必须完整、同号且锁定');
+      return {id,kind:'mating',from,to,wires};
+    }
     return {id,from,to,wires};
   });
+  if(!cablesOf({harnesses}).length)throw Error('整机需要至少一条实际线束');
   return {schema:SYSTEM_SCHEMA,title:clean(data.title??'整机线束核对','项目名'),boards,harnesses};
 }
 
 function circuit(system) {
-  const vertices=new Map(), adj=new Map(), attached=new Set(), wires=[];
+  const vertices=new Map(), adj=new Map(), attached=new Set(), wires=[],contacts=[];
   const edge=(a,b,type,tag)=>{
     if (!adj.has(a))adj.set(a,[]);
     if (!adj.has(b))adj.set(b,[]);
@@ -94,8 +102,9 @@ function circuit(system) {
   for(const cable of system.harnesses)for(const w of cable.wires) {
     const a=cable.from+'.'+w.a,b=w.b===null?null:cable.to+'.'+w.b;
     const tag=cable.id+':'+w.id;
-    if (b!==null) {edge(a,b,'wire',tag);attached.add(a);attached.add(b);}
-    wires.push({id:tag,cable:cable.id,core:w.id,a,b,locked:w.locked});
+    const mate=cable.kind==='mating';
+    if (b!==null) {edge(a,b,mate?'mating':'wire',tag);attached.add(a);attached.add(b);}
+    (mate?contacts:wires).push({id:tag,cable:cable.id,core:w.id,a,b,locked:w.locked});
   }
   const components=[],seen=new Set();
   for(const start of vertices.keys()){
@@ -111,7 +120,7 @@ function circuit(system) {
     }
     components.push({pins,wires:[...links]});
   }
-  return {vertices,adj,components,wires,attached};
+  return {vertices,adj,components,wires,contacts,attached};
 }
 
 function route(graph,start,end) {
@@ -212,16 +221,17 @@ function analyze(system,brief=false) {
   const status=conflict?'conflict':pending?'pending':'pass';
   if(brief)return status;
   const byId=Object.fromEntries(g.vertices);
-  return {status,counts:{boards:system.boards.length,cables:system.harnesses.length,
+  return {status,counts:{boards:system.boards.length,cables:cablesOf(system).length,
+    ...(g.contacts.length?{contacts:g.contacts.length}:{}),
     wires:g.wires.length,connected:g.wires.filter(w=>w.b!==null).length,nets:g.components.length,
-    conflict,pending},findings,budgets,wires:g.wires,pins:byId,
+    conflict,pending},findings,budgets,wires:g.wires,contacts:g.contacts,pins:byId,
     networks:g.components.map(c=>({pins:c.pins.map(p=>p.id),wires:c.wires}))};
 }
 
 export function inspectSystem(data){return analyze(normalizeSystem(data));}
 export function compareSystem(before,after){
   const a=normalizeSystem(before),b=normalizeSystem(after);
-  const wiring=s=>s.harnesses.flatMap(h=>h.wires.map(w=>[h.id,w.id,h.from,w.a,h.to,w.b])).map(v=>JSON.stringify(v)).sort();
+  const wiring=s=>s.harnesses.flatMap(h=>h.wires.map(w=>[h.kind??'cable',h.id,w.id,h.from,w.a,h.to,w.b])).map(v=>JSON.stringify(v)).sort();
   if(JSON.stringify(wiring(a))!==JSON.stringify(wiring(b)))throw new Error('版本对比必须固定旧线束。修改线序后请使用复查记录。');
   const previous=analyze(a),current=analyze(b);
   const signature=f=>f.code+'|'+f.affected.slice().sort().join('|');
@@ -242,6 +252,7 @@ export function solveHarness(data,id) {
   const s=normalizeSystem(data);
   const cable=s.harnesses.find(h=>h.id===id);
   if(!cable)throw new Error('线束不存在');
+  if(cable.kind==='mating')throw Error('固定插合不能参与线束换序');
   const slots=cable.wires.filter(w=>!w.locked);
   if(slots.length>8)throw new Error('精确求解最多开放 8 芯，请先锁定其他端子');
   if(cable.wires.some(w=>w.b===null))throw new Error('缺芯线束不能用换序补全，请先补齐线芯');

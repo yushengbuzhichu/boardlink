@@ -60,6 +60,22 @@
 
 用自定义编号 CPU 和 MOTOR 从空白添加两块板，第一次浏览器复测期望通过，实际出现 [BUDGET_UNKNOWN](evidence/assembly-budget.png)。双板样例只核对了电压与方向，整机多了一项共享供电要求。保留原有待确认判定，改进页面上的未填项计数，补充两侧的电流声明后再重读两份工程，结果通过。将驱动板换为改版来源后，系统使两个变化针脚的旧声明失效。另用独立路径清单在四块板上复现原生读取、注入与诊断，见[验证数据](evidence/assembly-live.json)和[操作说明](assembly.md)。
 
+## 封胶线束不能退针时怎么办
+
+H2 第 1 芯锁定时，120 种剩余排列中没有一项通过。若整束灌封，换序只剩原装一种，仍有三项冲突。把约束移到另一个设计对象上，允许增加一块无源转接板，旧线缆的 B 端针号和锁定条件始终保持原值。
+
+[三块验证板](../examples/adapters/README.md)的第一版布局出现 12 个悬空线端和两个离网格的连接器原点，布局检查为 74/100。改为端子之间的完整折线、对齐网格，重新核对原理图和 PCB，才进入选型。三块板各自的两项详细检查都通过，装到同一台小车上却有三种不同结论。只换串口的板保留了电源短路，四针板无法覆盖六个端子，最后只接受电源和串口同时换序的板。
+
+选型时按旧线束 B 端的实际针号反求目标，不假定芯号和针号相同。插合对保留导通，和可移动线芯分开计数。复查结果为 5 板、3 束、19 芯、6 对固定插合。故障注入仍然只作用于 19 根线芯。见[八份工程实读核对](evidence/adapter-live.json)与[反例测试](../test/adapter.test.mjs)。
+
+```sh
+node bin/boardlink.mjs system sealed --solve H2
+node bin/boardlink.mjs adapter sealed --harness H2 --use bridge-6 --native --out reports/adapter-live-01
+node scripts/verify-adapter.mjs reports/adapter-live-01/report.json
+```
+
+第一条命令应以 2 退出。第二条命令调用专业版 CLI，在新目录写入完整报告。第三条重新计算离线结果，核对原装及插板后的完整网络、每块候选的逐针映射和所有原工程的摘要。原生检查不能代替实物验证。
+
 ## 复核开发轨迹
 
 ```sh

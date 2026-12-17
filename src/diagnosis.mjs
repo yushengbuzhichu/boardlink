@@ -1,4 +1,4 @@
-import {normalizeSystem,inspectSystem} from './system.mjs';
+import {normalizeSystem,inspectSystem,cablesOf} from './system.mjs';
 
 /**
  * Passive continuity simulator. Physical cable contacts are separate vertices from
@@ -19,11 +19,11 @@ function model(input,hidden) {
   if(!Array.isArray(hidden)||hidden.some(id=>!s.boards.some(b=>b.id===id)))throw new Error('遮挡板卡不在当前系统中');
   const hypotheses=[{id:'OK',kind:'ok',title:'基准接线'}],ends=[],contacts=[],conductors=[];
   const pads=Object.keys(r.pins);
-  if(s.harnesses.length>4||r.counts.wires>32||pads.length>80)throw new Error('精确隔离规划上限为 4 条线束、32 芯及 80 个板端针脚');
+  if(r.counts.cables>4||r.counts.wires>32||pads.length>80)throw new Error('精确隔离规划上限为 4 条线束、32 芯及 80 个板端针脚');
   if(pads.some(p=>!r.pins[p].net))throw new Error('缺少板内网络，无法建立诊断模型');
   const nets=groupBy(pads,p=>r.pins[p].unit+'/'+r.pins[p].net);
   const visible=pads.filter(p=>!hidden.includes(r.pins[p].unit));
-  for(const c of s.harnesses) {
+  for(const c of cablesOf(s)) {
     const ai=ends.length,bi=ai+1;
     ends.push({id:c.id+'-A',port:c.from},{id:c.id+'-B',port:c.to});
     const local=[];
@@ -45,6 +45,9 @@ function model(input,hidden) {
   const all=[...pads,...contacts.map(c=>c.id)],index=new Map(all.map((x,i)=>[x,i]));
   if(index.size!==all.length)throw new Error('端点标识冲突，请核对线束编号');
   const staticLinks=nets.flatMap(ns=>ns.slice(1).map(p=>[index.get(ns[0]),index.get(p)]));
+  // Fixed board-to-board contacts conduct in both phases. They are not
+  // additional cable faults, detachable cable ends or free probe points.
+  for(const {a,b} of r.contacts)staticLinks.push([index.get(a),index.get(b)]);
   const wireIndex=conductors.map(c=>[index.get(c.a),index.get(c.b)]);
   const mating=contacts.map(c=>[index.get(c.id),index.get(c.pad),1<<c.end]);
   function setup(mask) {

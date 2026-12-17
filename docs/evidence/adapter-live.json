@@ -1,0 +1,330 @@
+{
+  "run": "adapter sealed --harness H2 --use bridge-6 --native",
+  "createdAt": "2026-12-17T14:50:16.247Z",
+  "scope": "8 份工程实读与存档重算等价。仅验证设计，无实体插合或上电试验。",
+  "proofs": [
+    {
+      "id": "control-8",
+      "version": "4.1.128.eafc08c8",
+      "mode": "OFFLINE",
+      "sourceUnchanged": true,
+      "consistent": true,
+      "sessionClosed": true,
+      "sha256": "009593d8523c8c6fbbde190bd66cd992e8a6ccd33e443219269f5110e5e8ad3a"
+    },
+    {
+      "id": "hub-3",
+      "version": "4.1.128.eafc08c8",
+      "mode": "OFFLINE",
+      "sourceUnchanged": true,
+      "consistent": true,
+      "sessionClosed": true,
+      "sha256": "309ec00cb1a1a944c2c9b1451d592b41ac58ac6c2c04bf4f1d63a9cd4b6d83df"
+    },
+    {
+      "id": "motor-v2",
+      "version": "4.1.128.eafc08c8",
+      "mode": "OFFLINE",
+      "sourceUnchanged": true,
+      "consistent": true,
+      "sessionClosed": true,
+      "sha256": "432d69ee1da47b471ec07e16fd40b0145934305469f44890df2494e14bc0a374"
+    },
+    {
+      "id": "sense-5",
+      "version": "4.1.128.eafc08c8",
+      "mode": "OFFLINE",
+      "sourceUnchanged": true,
+      "consistent": true,
+      "sessionClosed": true,
+      "sha256": "2896b187e60bfcc011041604c53bbb3b3a8788a59851d1e3644590d37e38bdaa"
+    },
+    {
+      "id": "motor-v1",
+      "version": "4.1.128.eafc08c8",
+      "mode": "OFFLINE",
+      "sourceUnchanged": true,
+      "consistent": true,
+      "sessionClosed": true,
+      "sha256": "332958a3ff69ddb3bff37c319ad8c09a6c61f0b952703d4597e0f91ec9811ccb"
+    },
+    {
+      "id": "bridge-6",
+      "version": "4.1.128.eafc08c8",
+      "mode": "OFFLINE",
+      "sourceUnchanged": true,
+      "consistent": true,
+      "sessionClosed": true,
+      "sha256": "6d877babd0887d920e361c42a998fad8b4d20666c706564f4599c6f19f3e863c"
+    },
+    {
+      "id": "signal-6",
+      "version": "4.1.128.eafc08c8",
+      "mode": "OFFLINE",
+      "sourceUnchanged": true,
+      "consistent": true,
+      "sessionClosed": true,
+      "sha256": "3de30c37567c3ae165585014b750a773d63d311bfac3094176d79a61105079d7"
+    },
+    {
+      "id": "bridge-4",
+      "version": "4.1.128.eafc08c8",
+      "mode": "OFFLINE",
+      "sourceUnchanged": true,
+      "consistent": true,
+      "sessionClosed": true,
+      "sha256": "90405543db58fd7d8ad4e72ec1c25e9433903ece4f71053d6404d4dd1bf37b0c"
+    }
+  ],
+  "original": {
+    "counts": {
+      "boards": 4,
+      "cables": 3,
+      "wires": 19,
+      "connected": 19,
+      "nets": 7,
+      "conflict": 3,
+      "pending": 0
+    },
+    "conflicts": [
+      "POWER_SHORT",
+      "TX_TX",
+      "RX_RX"
+    ]
+  },
+  "target": {
+    "pairs": [
+      {
+        "from": "1",
+        "to": "2"
+      },
+      {
+        "from": "2",
+        "to": "1"
+      },
+      {
+        "from": "3",
+        "to": "4"
+      },
+      {
+        "from": "4",
+        "to": "3"
+      },
+      {
+        "from": "5",
+        "to": "5"
+      },
+      {
+        "from": "6",
+        "to": "6"
+      }
+    ],
+    "checked": 720,
+    "feasible": 2,
+    "minChanges": 4,
+    "bestCount": 1
+  },
+  "candidates": [
+    {
+      "id": "bridge-6",
+      "status": "pass",
+      "checks": {
+        "schematic": {
+          "count": 0,
+          "passed": true
+        },
+        "pcb": {
+          "count": 0,
+          "passed": true
+        }
+      },
+      "order": [
+        {
+          "from": "1",
+          "to": "2",
+          "net": "PWR"
+        },
+        {
+          "from": "2",
+          "to": "1",
+          "net": "RET_A"
+        },
+        {
+          "from": "3",
+          "to": "4",
+          "net": "CMD"
+        },
+        {
+          "from": "4",
+          "to": "3",
+          "net": "RSP"
+        },
+        {
+          "from": "5",
+          "to": "5",
+          "net": "ENABLE"
+        },
+        {
+          "from": "6",
+          "to": "6",
+          "net": "RET_B"
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "id": "signal-6",
+      "status": "conflict",
+      "checks": {
+        "schematic": {
+          "count": 0,
+          "passed": true
+        },
+        "pcb": {
+          "count": 0,
+          "passed": true
+        }
+      },
+      "order": [
+        {
+          "from": "1",
+          "to": "1",
+          "net": "PWR"
+        },
+        {
+          "from": "2",
+          "to": "2",
+          "net": "RET_A"
+        },
+        {
+          "from": "3",
+          "to": "4",
+          "net": "CMD"
+        },
+        {
+          "from": "4",
+          "to": "3",
+          "net": "RSP"
+        },
+        {
+          "from": "5",
+          "to": "5",
+          "net": "ENABLE"
+        },
+        {
+          "from": "6",
+          "to": "6",
+          "net": "RET_B"
+        }
+      ],
+      "conflicts": [
+        "POWER_SHORT"
+      ]
+    },
+    {
+      "id": "bridge-4",
+      "status": "rejected",
+      "checks": {
+        "schematic": {
+          "count": 0,
+          "passed": true
+        },
+        "pcb": {
+          "count": 0,
+          "passed": true
+        }
+      },
+      "reason": "转接板与旧线束或目标端口的针号集合不同"
+    }
+  ],
+  "after": {
+    "boards": 5,
+    "cables": 3,
+    "contacts": 6,
+    "wires": 19,
+    "connected": 19,
+    "nets": 8,
+    "conflict": 0,
+    "pending": 0
+  },
+  "oldWires": [
+    {
+      "id": "1",
+      "a": "1",
+      "b": "1",
+      "locked": true
+    },
+    {
+      "id": "2",
+      "a": "2",
+      "b": "2",
+      "locked": true
+    },
+    {
+      "id": "3",
+      "a": "3",
+      "b": "3",
+      "locked": true
+    },
+    {
+      "id": "4",
+      "a": "4",
+      "b": "4",
+      "locked": true
+    },
+    {
+      "id": "5",
+      "a": "5",
+      "b": "5",
+      "locked": true
+    },
+    {
+      "id": "6",
+      "a": "6",
+      "b": "6",
+      "locked": true
+    }
+  ],
+  "preserved": true,
+  "path": [
+    {
+      "pin": "CTRL/J10.1",
+      "via": null
+    },
+    {
+      "pin": "HUB/J20.1",
+      "via": {
+        "type": "wire",
+        "tag": "H1:1"
+      }
+    },
+    {
+      "pin": "HUB/J21.1",
+      "via": {
+        "type": "net",
+        "tag": "MAIN"
+      }
+    },
+    {
+      "pin": "ADP/J51.1",
+      "via": {
+        "type": "wire",
+        "tag": "H2:1"
+      }
+    },
+    {
+      "pin": "ADP/J52.2",
+      "via": {
+        "type": "net",
+        "tag": "PWR"
+      }
+    },
+    {
+      "pin": "DRV/J30.2",
+      "via": {
+        "type": "mating",
+        "tag": "MATE:2"
+      }
+    }
+  ]
+}
