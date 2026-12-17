@@ -31,7 +31,14 @@ export function normalizeBoard(data) {
         !voltage.every(Number.isFinite) || voltage[0]>voltage[1])) {
       throw new Error(key+' 电压必须是 [下限, 上限]，下限不得高于上限');
     }
-    return {number,net:clean(pin.net ?? '','网络名',512,true),role,voltage,required};
+    let logic;
+    if (pin.logic!=null) {
+      if (!signal.has(role) || !record(pin.logic)) throw new Error(key+' 仅信号针允许设置逻辑阈值');
+      const {lowMax,highMin}=pin.logic;
+      if (![lowMax,highMin].every(Number.isFinite) || lowMax>=highMin) throw new Error(key+' 逻辑阈值应满足低电平上限小于高电平下限');
+      logic={lowMax,highMin};
+    }
+    return {number,net:clean(pin.net ?? '','网络名',512,true),role,voltage,required,...(logic?{logic}:{})};
   });
   const board = {name,ref,pins};
   if (data.source != null) {
@@ -122,6 +129,15 @@ export function judge(a,b) {
     issues.push(ask('PROTOCOL_UNKNOWN','通用信号和 UART 的功能对应关系需要确认'));
   }
   const [src,dst] = output.has(x) ? [a,b] : [b,a];
+  if (src.logic || dst.logic) {
+    if (!src.logic || !dst.logic) issues.push(ask('LOGIC_UNKNOWN','缺少一侧的高低电平阈值'));
+    else {
+      const high=Number((src.logic.highMin-dst.logic.highMin).toFixed(6));
+      const low=Number((dst.logic.lowMax-src.logic.lowMax).toFixed(6));
+      const msg='高电平裕量 '+high+' V，低电平裕量 '+low+' V';
+      issues.push(high<0||low<0?fail('LOGIC_MARGIN',msg+'，存在负裕量'):ok('LOGIC_MARGIN',msg));
+    }
+  }
   if (!src.voltage) issues.push(ask('OUTPUT_VOLTAGE_UNKNOWN',label(src)+' 缺少输出电压范围'));
   if (!dst.voltage) issues.push(ask('INPUT_VOLTAGE_UNKNOWN',label(dst)+' 缺少输入允许范围'));
   if (src.voltage && dst.voltage) {
@@ -174,7 +190,7 @@ export function compare(previous,current) {
   const oldRows = new Map(previous.rows.map(r=>[r.key,r]));
   const changes=[];
   // A revision label alone does not change the pin's electrical assignment.
-  const fields=p=>p && [p.ref,p.number,p.net,p.role,p.voltage,p.required];
+  const fields=p=>p && [p.ref,p.number,p.net,p.role,p.voltage,p.required,p.logic];
   const signature=r=>JSON.stringify([fields(r?.a),fields(r?.b),r?.status,r?.items]);
   for (const row of current.rows) {
     const old=oldRows.get(row.key);

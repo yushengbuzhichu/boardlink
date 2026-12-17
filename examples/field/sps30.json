@@ -1,0 +1,22 @@
+{
+  "schema":"boardlink/1",
+  "title":"空气监测站 · SPS30 串口采集",
+  "left":{"name":"Raspberry Pi 4B","ref":"J8","source":{"type":"manual"},"pins":[
+    {"number":"2","net":"5V","role":"supply","voltage":[5,5],"required":true},
+    {"number":"8","net":"GPIO14_TXD","role":"tx","voltage":[2.6,3.3],"logic":{"lowMax":0.4,"highMin":2.6},"required":true},
+    {"number":"10","net":"GPIO15_RXD","role":"rx","voltage":null,"logic":{"lowMax":0.8,"highMin":2},"required":true},
+    {"number":"14","net":"GND_AUX","role":"gnd","required":false},
+    {"number":"6","net":"GND","role":"gnd","required":true}
+  ]},
+  "right":{"name":"Sensirion SPS30","ref":"P1","source":{"type":"manual"},"pins":[
+    {"number":"1","net":"VDD","role":"load","voltage":[4.5,5.5],"required":true},
+    {"number":"2","net":"RX","role":"rx","voltage":[2.31,5.5],"logic":{"lowMax":0.99,"highMin":2.31},"required":true},
+    {"number":"3","net":"TX","role":"tx","voltage":[2.9,3.37],"logic":{"lowMax":0.4,"highMin":2.9},"required":true},
+    {"number":"4","net":"SEL","role":"nc","required":false},
+    {"number":"5","net":"GND","role":"gnd","required":true}
+  ]},
+  "wires":[
+    {"id":"1","a":"2","b":"1"},{"id":"2","a":"8","b":"2"},
+    {"id":"3","a":"10","b":"3"},{"id":"4","a":"14","b":"4"},{"id":"5","a":"6","b":"5"}
+  ]
+}
