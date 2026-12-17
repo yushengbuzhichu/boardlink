@@ -9,6 +9,7 @@ export const powerVerdict=Object.freeze({
 });
 export const powerProblem=Object.freeze({
   UNDERVOLTAGE:'负载欠压',OVERVOLTAGE:'负载过压',CORE_OVERLOAD:'单芯超限',
+  CONTACT_OVERLOAD:'触点超过设计上限',CONTACT_SHARING_REVIEW:'并联总流超过单触点表值，须复核均流',
   OPEN_BOTH:'正线和回地均断开',OPEN_FEED:'正线断开',OPEN_RETURN:'回地断开',
   NO_COMMON_REFERENCE:'两端无共地参考',LOGIC_HIGH:'高电平裕量不足',LOGIC_LOW:'低电平裕量不足',
   voltageReserve:'电压储备不足',logicReserve:'逻辑电平储备不足',open:'回路断开'
@@ -56,12 +57,18 @@ export function powerSummary(r){
   for(const t of powerCases(r)){
     const name=trialRole(t)+'　'+trialName(t);
     lines.push(name+'　'+caseLabel(t)+(t.state==='solved'?'　最小负载裕量 '+mv(t.marginMv)+' mV · '+t.weakest:''));
+    if(t.contactReview?.weakest){
+      const w=t.contactReview.weakest;
+      lines.push('  触点最小裕量 '+mv(w.marginMa)+' mA　'+w.pin+' · '+w.core+' · '+w.model+' · AWG '+w.awg+
+        '　峰值 '+mv(w.peakMa)+' mA，表值 '+w.ratedMa+' mA，设计上限 '+mv(w.limitMa)+' mA');
+    }
     if(t.state==='solved'&&(t===r.nominal||t===r.selected)){
       for(const d of t.loads)lines.push('  '+d.id+'　'+mv(d.minV,5)+'–'+mv(d.maxV,5)+' V，满载正线 '+mv(d.positiveMv)+
         ' mV，回地 '+mv(d.returnMv)+' mV，裕量 '+mv(d.marginMv)+' mV');
       for(const p of t.signals)lines.push('  '+p.id+(p.connected?'　高 / 低裕量 '+mv(p.highMarginMv)+' / '+mv(p.lowMarginMv)+' mV':'　无共地参考'));
     }
   }
+  if(r.contactScope)lines.push(r.contactScope);
   if(r.nominal.unrated?.length)lines.push('未设电流上限　'+r.nominal.unrated.join('、'));
   if(r.scan)lines.push('额外排查仅供定位，不计入指定目标。');
   if(r.plan){
@@ -104,6 +111,22 @@ export function currentCSV(r){
       e.a,e.b,e.lengthMm,e.awg,e.kind==='mating'?'固定阻值':e.specified?'指定值':'标准退火铜',e.dcr20,e.temperatureC,
       e.endsMohm?.[0],e.endsMohm?.[1],num(e.mohm),num(e.ma),num(e.current.min),num(e.current.max),num(e.peakMa),e.maxMa,
       num(e.marginMa),num(e.lossMw),powerVerdict[e.status]]);
+  }
+  return csv(rows);
+}
+export function contactCSV(r){
+  const rows=[['装配','验收工况','断开线芯','计入目标','线芯','实际针脚','板座','总孔数','压接件','AWG','绝缘外径_mm',
+    '峰值_mA','全回路表值_mA','使用比例_%','设计上限_mA','余量_mA','触点核对','并联线芯','并联组峰值_mA','最小单触点表值_mA','并联复核','原厂资料']];
+  for(const x of r.before?[r.before,r]:[r])for(const t of powerCases(x)){
+    const audit=t.contactReview;
+    if(!audit)continue;
+    const groups=new Map(audit.parallel.flatMap(g=>g.cores.map(id=>[id,g])));
+    for(const v of audit.contacts){
+      const g=groups.get(v.core);
+      rows.push([x===r?'当前':'改前',trialRole(t),trialName(t),isRequired(t)?'是':'否',v.core,v.pin,v.model,v.count,v.contact,
+        v.awg,v.odMm,num(v.peakMa),v.ratedMa,v.usePct,num(v.limitMa),num(v.marginMa),powerVerdict[v.status],g?.cores.join(' / '),
+        num(g?.peakMa),g?.ratedMa,g?(g.review?'须专项复核':'未超单触点表值'):'',v.source]);
+    }
   }
   return csv(rows);
 }

@@ -1,0 +1,65 @@
+{
+  "schema": "boardlink-power/1",
+  "title": "50 m 采集干线 · 换键后复核，70% 为示例设计值",
+  "returns": {
+    "CTRL/J2.1": "CTRL/J2.5",
+    "LINE/J1.1": "LINE/J1.5",
+    "END/J1.1": "END/J1.5"
+  },
+  "cables": {
+    "W1": {
+      "lengthMm": 18000,
+      "awg": 22,
+      "temperatureC": 50,
+      "endsMohm": [
+        4,
+        5
+      ],
+      "maxMa": 400,
+      "odMm": 1.6
+    },
+    "W2": {
+      "lengthMm": 32000,
+      "awg": 22,
+      "temperatureC": 50,
+      "endsMohm": [
+        4,
+        5
+      ],
+      "maxMa": 400,
+      "odMm": 1.6
+    }
+  },
+  "watch": [
+    "W1:1",
+    "W1:2",
+    "W1:5",
+    "W1:6",
+    "W2:1",
+    "W2:2",
+    "W2:5",
+    "W2:6"
+  ],
+  "terminals": {
+    "CTRL/J2": {
+      "family": "bni-b",
+      "contact": "SBNI-01T-P0.5",
+      "usePct": 70
+    },
+    "LINE/J1": {
+      "family": "bni-a",
+      "contact": "SBNI-01T-P0.5",
+      "usePct": 70
+    },
+    "LINE/J2": {
+      "family": "bni-c",
+      "contact": "SBNI-01T-P0.5",
+      "usePct": 70
+    },
+    "END/J1": {
+      "family": "bni-a",
+      "contact": "SBNI-01T-P0.5",
+      "usePct": 70
+    }
+  }
+}

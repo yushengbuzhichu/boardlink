@@ -69,6 +69,22 @@ function planSection(r){
     ${p.rejected.length?'<details><summary>排除 '+p.rejected.length+' 项备料组合</summary>'+table(['线芯','备料','原因'],p.rejected.map(t=>cells([t.id,t.candidate,t.reason])).join(''))+'</details>':''}
     <p class="note">${E(p.scope)}</p>`;
 }
+function terminalReport(r){
+  if(!r.contactScope)return '';
+  const rows=powerCases(r).map((t,i)=>{
+    const a=t.contactReview,c=a?.weakest;
+    const old=r.before?powerCases(r.before)[i].contactReview?.weakest:null;
+    return '<tr>'+cell(trialName(t))+cell(c?.pin??'回路断开')+cell(c?.model??'—')+cell(c?.awg??'—')+
+      cell(fmt(c?.peakMa))+cell(c?.ratedMa??'—')+cell(c?c.usePct+'%':'—')+cell(fmt(c?.limitMa))+
+      (r.before?cell(fmt(old?.marginMa),tone(old?.marginMa)):'')+cell(fmt(c?.marginMa),tone(c?.marginMa))+
+      cell(a?.parallel.some(g=>g.review)?'须专项复核':a?.parallel.length?'未超表值':'—')+'</tr>';
+  }).join('');
+  const sources=[...new Map((r.nominal.contactReview?.contacts??[]).map(t=>[t.source,t.group])).entries()]
+    .map(([url,g])=>'<a href="'+E(url)+'">JST '+E(g)+' 规格表第 1 页</a>').join('　');
+  return '<h2>各工况裕量最小的触点</h2><p>'+E(r.contactScope)+'</p>'+
+    table(['断开线芯','针脚','板座','AWG','峰值 mA','表值 mA','使用比例','上限 mA',...(r.before?['改前 mA']:[]),'余量 mA','并联合计'],rows)+
+    '<p class="note">'+sources+'。使用比例由用户指定。负数表示超过设计上限，实际温升、压接质量及瞬态另验。</p>';
+}
 export function powerHTML(r){
   const caption=r.state==='blocked'?'已拦截':r.applied?'改线后复算':'当前装配';
   let main='';
@@ -82,7 +98,7 @@ export function powerHTML(r){
     ${qty('达标工况',passed+' / '+monitored.length,'正常与指定断开分别检查',r.status)}
     ${qty('正常工况 · 满载线损',quantity(n.lossMw,'mW'),n.unrated?.length?n.unrated.length+' 条支路未设上限':'包含端接损耗')}</div>
     <p>${r.goal?'逻辑电平储备要求 '+r.goal.logicReserveMv+' mV。':''}${r.scan?'“额外排查”仅用于发现风险，不计入目标。':''}表中单芯目标各自独立断开，“指定断开”按列出的组合同时断开。</p>
-    ${trialTable(r)}${planSection(r)}${scenario(r,n,'正常工况 · 未断芯')}
+    ${trialTable(r)}${terminalReport(r)}${planSection(r)}${scenario(r,n,'正常工况 · 未断芯')}
     ${r.selected?scenario(r,r.selected,'指定断开 · '+trialName(r.selected)):''}
     <h2>温度与电阻依据</h2>${table(['支路','A 端 → B 端','线阻依据','20 °C mΩ/m','导体 °C','A 端 mΩ','B 端 mΩ'],(n.branches??[]).map(e=>cells([e.id,e.a+' → '+e.b,e.kind==='mating'?'固定插合':e.specified?'用户指定':'标准退火铜',e.dcr20??'—',e.temperatureC??'—',e.endsMohm?.[0]??'—',e.endsMohm?.[1]??'—'])).join(''))}
     <p class="note">标准退火铜基准来自 <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/hb/nbshandbook100.pdf#page=29">NBS Handbook 100 表 10</a>，温度系数 0.00393 / °C。仅修正铜导体，端接电阻取所填值。实物请优先使用线厂数据或实测值。</p>`;

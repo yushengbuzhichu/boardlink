@@ -3,6 +3,7 @@ import {fields,conductor,nominalArea,requireValue as need} from './power-wire.mj
 import {clean} from './netlist.mjs';
 import {normalizeSystem} from './system.mjs';
 import {terminal,matchesWire} from './connectors.mjs';
+import {rateEnds} from './contact-current.mjs';
 
 export const stockSchema='boardlink-stock/1';
 export const stockScope='只比较指定部位的加粗候选，线长、端接电阻、温度和原支路限流约束保持不变。按改动根数最少、额外标称铜体积最小排序。压接件按所填的候选型号筛选，未从网表推断实物型号。下单前核对压接工艺、连接器降额、空间、线束弯曲与实测线阻。';
@@ -52,6 +53,8 @@ function choices(project,model,s){
       const id=h.id+':'+core,ix=model.edges.findIndex(b=>b.id===id),edge=model.edges[ix];
       need(typeof core==='string'&&edge?.kind==='wire'&&!seen.has(id),id+' 不是有效的供电或回流芯，或已重复分组');
       seen.add(id);
+      if(edge.terminals)need(ends.every((t,i)=>t.model===edge.terminals[i].model&&t.contact===edge.terminals[i].contact),
+        id+' 备料压接件或板座与载流核对的端子声明不一致');
       const options=[];
       for(const candidate of candidates){
         const {params,odMm}=materials.get(candidate),{awg}=params;
@@ -63,8 +66,12 @@ function choices(project,model,s){
         const mismatch=ends.filter(e=>!matchesWire(e.range,awg,odMm));
         if(mismatch.length){denied(mismatch.map(e=>e.port+' '+e.contact).join('、')+' 不匹配线规或绝缘外径');continue;}
         const maxMa=Math.min(edge.maxMa??Infinity,params.maxMa);
-        const override={...params,maxMa};
+        const override={...params,maxMa,...(edge.terminals||edge.odMm!==undefined?{odMm}:{})};
         const material=conductor({...override,lengthMm:edge.lengthMm,temperatureC:edge.temperatureC,endsMohm:edge.endsMohm},id);
+        if(edge.terminals){
+          try{material.terminals=rateEnds(edge.terminals,material);}
+          catch(err){denied(err.message);continue;}
+        }
         if(material.mohm>=edge.mohm){denied('候选导体没有降低支路电阻');continue;}
         const addedMm3=(nominalArea(awg)-nominalArea(edge.awg))*edge.lengthMm;
         const change={id,from:edge.a,to:edge.b,candidate,oldAwg:edge.awg,awg,odMm,oldMohm:edge.mohm,

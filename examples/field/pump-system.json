@@ -1,0 +1,169 @@
+{
+  "schema": "boardlink-system/1",
+  "title": "循环泵模块 · 六芯供电与状态线",
+  "boards": [
+    {
+      "id": "CTRL",
+      "name": "24 V 配电控制板",
+      "ports": [
+        {
+          "ref": "J1",
+          "pins": [
+            {
+              "number": "1",
+              "net": "V24",
+              "role": "supply",
+              "required": true,
+              "voltage": [
+                23.5,
+                24.5
+              ],
+              "maxMa": 3000
+            },
+            {
+              "number": "2",
+              "net": "V24",
+              "role": "passive",
+              "required": true
+            },
+            {
+              "number": "3",
+              "net": "SET",
+              "service": "CMD",
+              "role": "out",
+              "voltage": [
+                0,
+                3.3
+              ],
+              "required": true
+            },
+            {
+              "number": "4",
+              "net": "TACH",
+              "service": "STATUS",
+              "role": "in",
+              "voltage": [
+                0,
+                3.3
+              ],
+              "required": true
+            },
+            {
+              "number": "5",
+              "net": "PGND",
+              "role": "gnd",
+              "required": true
+            },
+            {
+              "number": "6",
+              "net": "PGND",
+              "role": "gnd",
+              "required": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PUMP",
+      "name": "循环泵驱动模块",
+      "ports": [
+        {
+          "ref": "J2",
+          "pins": [
+            {
+              "number": "1",
+              "net": "V24",
+              "role": "load",
+              "required": true,
+              "voltage": [
+                22,
+                27
+              ],
+              "drawMa": 1800
+            },
+            {
+              "number": "2",
+              "net": "V24",
+              "role": "passive",
+              "required": true
+            },
+            {
+              "number": "3",
+              "net": "SET",
+              "service": "CMD",
+              "role": "in",
+              "voltage": [
+                0,
+                3.3
+              ],
+              "required": true
+            },
+            {
+              "number": "4",
+              "net": "TACH",
+              "service": "STATUS",
+              "role": "out",
+              "voltage": [
+                0,
+                3.3
+              ],
+              "required": true
+            },
+            {
+              "number": "5",
+              "net": "PGND",
+              "role": "gnd",
+              "required": true
+            },
+            {
+              "number": "6",
+              "net": "PGND",
+              "role": "gnd",
+              "required": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "harnesses": [
+    {
+      "id": "W",
+      "from": "CTRL/J1",
+      "to": "PUMP/J2",
+      "wires": [
+        {
+          "id": "1",
+          "a": "1",
+          "b": "1"
+        },
+        {
+          "id": "2",
+          "a": "2",
+          "b": "2"
+        },
+        {
+          "id": "3",
+          "a": "3",
+          "b": "3"
+        },
+        {
+          "id": "4",
+          "a": "4",
+          "b": "4"
+        },
+        {
+          "id": "5",
+          "a": "5",
+          "b": "5"
+        },
+        {
+          "id": "6",
+          "a": "6",
+          "b": "6"
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {join,resolve,dirname} from 'node:path';
 import {parseJSON,record} from './netlist.mjs';
 import {loadSystem} from './system-io.mjs';
-import {assessPower,powerSummary,powerCSV,currentCSV,wirePlanCSV} from './power-review.mjs';
+import {assessPower,powerSummary,powerCSV,currentCSV,contactCSV,wirePlanCSV} from './power-review.mjs';
 import {powerHTML} from './power-html.mjs';
 
 const json=v=>JSON.stringify(v,null,2)+'\n';
@@ -36,6 +36,7 @@ export async function runPower(key,opts){
     const files={'system.json':json(project),'report.json':json(r),'index.html':powerHTML(r),
       'profile.json':json(r.profile??profile),'loads.csv':powerCSV(r)};
     if(r.state==='evaluated')files['currents.csv']=currentCSV(r);
+    if(r.contactScope)files['terminal-current.csv']=contactCSV(r);
     if(r.applied)files['before-profile.json']=json(r.before.profile);
     if(stock)files['stock.json']=json(stock);
     if(r.plan?.exact&&r.plan.feasible&&r.plan.changes.length){

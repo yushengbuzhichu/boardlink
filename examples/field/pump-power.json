@@ -1,0 +1,39 @@
+{
+  "schema": "boardlink-power/1",
+  "title": "循环泵演示 · 触点按额定值 70% 设计，未做实物测量",
+  "returns": {
+    "CTRL/J1.1": "CTRL/J1.5",
+    "PUMP/J2.1": "PUMP/J2.5"
+  },
+  "cables": {
+    "W": {
+      "lengthMm": 850,
+      "awg": 24,
+      "odMm": 1.4,
+      "temperatureC": 50,
+      "endsMohm": [
+        6,
+        6
+      ],
+      "maxMa": 2200
+    }
+  },
+  "terminals": {
+    "CTRL/J1": {
+      "family": "bni-a",
+      "contact": "SBNI-01T-P0.5",
+      "usePct": 70
+    },
+    "PUMP/J2": {
+      "family": "bni-b",
+      "contact": "SBNI-01T-P0.5",
+      "usePct": 70
+    }
+  },
+  "watch": [
+    "W:1",
+    "W:2",
+    "W:5",
+    "W:6"
+  ]
+}

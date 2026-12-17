@@ -1,6 +1,7 @@
 import {connectionGraph,inspectSystem,normalizeSystem} from './system.mjs';
 import {record,clean} from './netlist.mjs';
 import {solveDC} from './dc.mjs';
+import {assignTerminals,reviewContacts,contactScope} from './contact-current.mjs';
 import {conductor,contact,fields,wireFields,requireValue as need} from './power-wire.mjs';
 
 export const powerSchema='boardlink-power/1';
@@ -42,7 +43,7 @@ function uniqueWires(request,edges,title){
 // Bind a supply to its own reference, and each load to its local return.
 // Names of nets across boards are never treated as electrical connections.
 function electricalModel(project,g,config){
-  fields(config,['schema','title','returns','cables','cores','mating','signals','watch'], '供电配置');
+  fields(config,['schema','title','returns','cables','cores','mating','signals','watch','terminals'], '供电配置');
   need(config.schema===powerSchema,'需要 boardlink-power/1 格式的供电配置');
   const spec={schema:powerSchema,title:clean(config.title??'线束供电工况','工况名称',120),
     returns:{...table(config,'returns')},cables:structuredClone(table(config,'cables')),
@@ -110,6 +111,10 @@ function electricalModel(project,g,config){
     }else material=contact(own(spec.mating,w.cable),w.id);
     return {...w,kind,net,from:pinNode(a),to:pinNode(b),...material};
   });
+  if(Object.hasOwn(config,'terminals')){
+    spec.terminals=structuredClone(table(config,'terminals'));
+    assignTerminals(project,edges,spec.terminals);
+  }
   spec.watch=uniqueWires(config.watch===undefined?[]:config.watch,edges,'单芯容错目标');
   return {spec,edges,loads,probes};
 }
@@ -165,8 +170,11 @@ export function powerCase(model,disconnect=[]){
       if(bad(p.lowMarginMv))issues.push({id:p.id,code:'LOGIC_LOW',marginMv:p.lowMarginMv});
     }
   }
+  const contactReview=model.spec?.terminals?reviewContacts(branches):null;
+  if(contactReview)issues.push(...contactReview.issues);
   const weakest=loads.reduce((a,b)=>a.marginMv<=b.marginMv?a:b);
   return {state:'solved',open,status:asStatus(issues),loads,signals,branches,issues,lossMw:r.lossMw,
+    ...(contactReview?{contactReview}:{}),
     unrated:branches.filter(b=>b.status==='unrated').map(b=>b.id),
     weakest:weakest.id,marginMv:weakest.marginMv,audit:r.audit};
 }
@@ -181,5 +189,6 @@ export function powerReport(data,config,{open=[],scan=false}={}){
   const selected=open.length?powerCase(model,open):null;
   const failed=trials.filter(r=>r.required&&r.status==='conflict').map(r=>r.id);
   const status=nominal.status==='conflict'||failed.length||selected?.status==='conflict'?'conflict':'pass';
-  return {...model.header,state:'evaluated',status,profile:model.spec,nominal,selected,trials,failed,scan};
+  return {...model.header,state:'evaluated',status,profile:model.spec,nominal,selected,trials,failed,scan,
+    ...(model.spec.terminals?{contactScope}:{})};
 }

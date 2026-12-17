@@ -25,7 +25,7 @@ function between(n,a,b,what){
   requireValue(Number.isFinite(n)&&n>=a&&n<=b,what+' 须为 '+a+' 至 '+b+' 的数值');
   return n;
 }
-export const wireFields=['lengthMm','awg','dcr20','temperatureC','endsMohm','maxMa'];
+export const wireFields=['lengthMm','awg','odMm','dcr20','temperatureC','endsMohm','maxMa'];
 const limit=(x,id)=>Object.hasOwn(x,'maxMa')?between(x.maxMa,.001,1e7,id+' 单芯电流上限 mA'):null;
 export function conductor(x,id='线芯'){
   fields(x,wireFields,id);
@@ -39,7 +39,8 @@ export function conductor(x,id='线芯'){
   requireValue(Array.isArray(x.endsMohm)&&x.endsMohm.length===2,id+' 须填写两端各自的接触电阻 mΩ');
   const endsMohm=x.endsMohm.map(v=>between(v,0,1e4,id+' 端接电阻 mΩ'));
   const copperMohm=lengthMm/1000*dcr20*(1+copperTemperatureCoefficient*(temperatureC-20));
-  return {lengthMm,awg,dcr20,specified,temperatureC,endsMohm,copperMohm,
+  const od=Object.hasOwn(x,'odMm')?{odMm:between(x.odMm,.001,10,id+' 绝缘外径 mm')}:{};
+  return {lengthMm,awg,...od,dcr20,specified,temperatureC,endsMohm,copperMohm,
     mohm:copperMohm+endsMohm[0]+endsMohm[1],maxMa:limit(x,id)};
 }
 export function contact(x,id){

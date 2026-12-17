@@ -13,7 +13,7 @@ import {loadBus,netSignature} from './rs485-load.mjs';
 import {busNetlist} from './rs485-source.mjs';
 import {adapterLibrary,adapterPath,adapterNames,cleanAdapterNetlist,electricalPcbNetlist} from './adapter-io.mjs';
 
-const modules=['netlist','engine','report','samples','rig','system','system-report','campaign','diagnosis','fixed','schedule','bindings','adapter','tree','repair','transfer','synthesis','layout','copper','channel','fabrication','connectors','resilience','resilience-report','dc','power-wire','power','power-plan','power-review','power-html',
+const modules=['netlist','engine','report','samples','rig','system','system-report','campaign','diagnosis','fixed','schedule','bindings','adapter','tree','repair','transfer','synthesis','layout','copper','channel','fabrication','connectors','resilience','resilience-report','dc','power-wire','contact-current','power','power-plan','power-review','power-html',
   'keying-plan','keying-sites','keying-field','keying-replay','keying','keying-report',
   'rs485-source','rs485','rs485-meter','rs485-joint','rs485-repair','rs485-kit','rs485-review','rs485-html','rs485-ticket','rs485-export'];
 const webFiles=new Map([['/','web/index.html'],['/index.html','web/index.html'],

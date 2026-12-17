@@ -1,6 +1,6 @@
 import {busText,beforeView,placeText,issuesOf,canIssue} from './rs485-review.mjs';
 import {legLabels} from './rs485-source.mjs';
-import {powerCSV,currentCSV} from './power-review.mjs';
+import {powerCSV,currentCSV,contactCSV} from './power-review.mjs';
 import {powerHTML} from './power-html.mjs';
 import {busHTML} from './rs485-html.mjs';
 import {meterTicket,meterTemplate} from './rs485-ticket.mjs';
@@ -72,6 +72,7 @@ export async function busFiles(kit,r){
   if(r.observations)files['readings.json']=json(r.observations);
   if(p?.state==='evaluated'){
     files['power.html']=powerHTML(p);files['loads.csv']=powerCSV(p);files['currents.csv']=currentCSV(p);
+    if(p.contactScope)files['terminal-current.csv']=contactCSV(p);
   }
   return files;
 }

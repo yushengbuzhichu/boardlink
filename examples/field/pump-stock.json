@@ -1,0 +1,45 @@
+{
+  "schema": "boardlink-stock/1",
+  "title": "循环泵线束 · 线材及端接均按示例声明",
+  "reserveMv": 100,
+  "logicReserveMv": 0,
+  "stock": [
+    {
+      "id": "W22",
+      "awg": 22,
+      "odMm": 1.6,
+      "maxMa": 2500
+    },
+    {
+      "id": "W20",
+      "awg": 20,
+      "odMm": 1.8,
+      "maxMa": 3200
+    }
+  ],
+  "groups": [
+    {
+      "cable": "W",
+      "cores": [
+        "1",
+        "2",
+        "5",
+        "6"
+      ],
+      "candidates": [
+        "W22",
+        "W20"
+      ],
+      "ends": [
+        {
+          "family": "bni-a",
+          "contact": "SBNI-01T-P0.5"
+        },
+        {
+          "family": "bni-b",
+          "contact": "SBNI-01T-P0.5"
+        }
+      ]
+    }
+  ]
+}

@@ -4,6 +4,36 @@
 
 这里的原理图网表由嘉立创 EDA 专业版 CLI 读取。[接口清单](../examples/system/)给出各板的电气声明，[线束参数](../examples/system/power/rover.json)、[备料与储备要求](../examples/system/power/stock.json)是示例假设。没有实物线阻、温升或通电测量。读取工程无法自动获知现场线长或压接质量。
 
+## 断线后电压合格，触点还够用吗
+
+[循环泵装配](../examples/field/pump-system.json)是一个可手算的 24 V、1.8 A 声明示例。六针座的 1、2 并联供电，5、6 并联回流，中间两针传信号。每根铜线长 850 mm，导体按 50 °C，两端各计 6 mΩ。下面的 70% 是示例给出的设计选择。实际选值要结合工况、温升、压接质量及供应商指导。
+
+|运行条件|承载最大电流的触点|单触点表值|设计上限|触点余量|负载最低电压裕量|
+|---|---:|---:|---:|---:|---:|
+|原装 AWG 24，正常|900 mA|2 A|1.4 A|+500 mA|+1334.39 mV|
+|原装断开 W:1|1800 mA|2 A|1.4 A|−400 mA|+1251.58 mV|
+|四芯换成 AWG 22 后断开 W:1|1800 mA|3 A|2.1 A|+300 mA|+1331.11 mV|
+
+在仓库根目录执行。第一条应返回 2，第二条和第三条应返回 0。把供电配置的 `terminals` 整项省去时只复核原有项目，漏掉其中一端则会拒绝输入。
+
+```sh
+node bin/boardlink.mjs power examples/field/pump-system.json --profile examples/field/pump-power.json
+node bin/boardlink.mjs power examples/field/pump-system.json --profile examples/field/pump-power.json --stock examples/field/pump-stock.json --fix --out reports/pump
+node bin/boardlink.mjs power reports/pump/system.json --profile reports/pump/profile.json
+node scripts/verify-contact-current.mjs
+```
+
+线束备料只有保持、W22、W20 三种选择。四根导体有 81 种组合，其中 16 种同时满足正常及四个单断目标，最少需更换四根，同根数优先取额外标称铜体积更小的方案。独立脚本用两支路并联分流公式核对 405 个工况、2,592 个触点读数。`terminal-current.csv` 逐针列出改前、当前及并联复核信息。断路工况不会产生虚构读数，可在 `loads.csv` 和报告查看原因。
+
+额定值取自 JST [BNI 规格书第 1 页](https://www.jst-mfg.com/product/pdf/eng/eBNI.pdf)和 [PSI 规格书第 1 页](https://www.jst-mfg.com/product/pdf/eng/ePSI.pdf)，仅用于已收录的单排板座。按总孔数和每芯实际 AWG 查全回路通流表，不折算成在用针数，不插值。单芯电流上限和触点设计上限分别检查。对同束且两端节点相同的并联线，若合计峰值超过组内最小单触点表值，本工具采取保守策略，暂停采用并要求专门复核均流。没有将表值乘以并联数。跨束并联、动态电机浪涌、温升和实际工艺需要另验。
+
+[三站原装清单](../examples/stations/current-power.json)和[换键后清单](../examples/stations/keyed/current-power.json)给出两套工程的复现方式。`rs485` 还会核对板端利旧或改版后的网表料号。装配独立执行 `power` 时按输入声明计算。插头、绝缘外径与使用比例仍须用户提供。
+
+```sh
+node bin/boardlink.mjs rs485 field --native --profile examples/stations/current-power.json --out reports/field-current
+node bin/boardlink.mjs rs485 examples/stations/keyed/field.json --native --profile examples/stations/keyed/current-power.json --out reports/keyed-current
+```
+
 ## 在工作台重现
 
 1. 运行 `node bin/boardlink.mjs serve --open`，打开「供电复核」。先选「八芯单回地 · 演示」，查看 DRV/J30.1 的正线和回地。点击针脚可查看原理图与 PCB 定位信息。
@@ -54,6 +84,7 @@ node bin/boardlink.mjs power redundant --native --profile examples/system/power/
 |`returns`|每个源、负载及待复核信号端的本板地针，以 `板/位号.针号` 索引。各板按实际网络分别建模，跨板同名不会自动短接。|
 |`cables`|按线束填写单程 `lengthMm`、导体 `temperatureC`、两端各自 `endsMohm`，以及 `awg` 或 20 °C 线阻 `dcr20`，单位 mΩ/m。后者优先。|
 |`cores`|按 `线束:芯号` 覆盖局部参数。可用 `maxMa` 限制单芯峰值，省略时列为未核对。|
+|`terminals`|可选。按每个参与供电或回流的线端填写 `family`、压接件 `contact` 和 `usePct`（大于 0、至多 100）。线束或逐芯需填 `awg` 和绝缘外径 `odMm`。详见[示例](../examples/field/pump-power.json)。|
 |`mating`|按固定插合编号给出每条插合支路的 `mohm` 与可选 `maxMa`。不要把同一个接点重复计阻。|
 |`signals`|显式列出收发针脚与驱动、接收的低电平上限和高电平下限，单位 V。若装配中已有阈值，二者必须一致。|
 |`watch`|要求独立模拟断开的线芯编号。列表为空时只要求正常运行，命令行仍可额外指定断开。|

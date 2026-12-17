@@ -43,6 +43,11 @@ function evaluate(bus,kit,obs){
   const survey=measure(bus,kit.meter,obs),readingStatus=observationsVerdict(survey,obs);
   const power=kit.power?powerReport(bus.project,kit.power):null;
   if(power?.state==='evaluated'){
+    if(power.profile.terminals){
+      const names=new Map(bus.stations.flatMap(s=>s.ports.map(p=>[p.port,p.model])));
+      for(const t of power.nominal.contactReview?.contacts??[])
+        check(names.get(t.port)===t.model,t.port+' 载流声明板座与原理图料号不符');
+    }
     const distances=new Map(bus.segments.map(s=>[s.id,1000*s.lengthM]));
     for(const w of power.nominal.branches)if(w.kind==='wire')check(Math.abs(distances.get(w.cable)-w.lengthMm)<1e-6,
       w.id+' 的供电长度与干线单程长度不一致');
