@@ -1,3 +1,4 @@
+import {comparisonRig,rigSources} from '/src/rig.mjs';
 import {E,btn,icon,section,busy,variants} from './ui.mjs';
 import {overview,listIssues,impact,cableEditor,loadEditor,repairView} from './overview.mjs';
 import {pairView,boardEditor,readBoard,importBoardView,boardInfo,swapTarget} from './pair.mjs';
@@ -77,7 +78,7 @@ function render(){
     <footer class="wrap"><span>${icon('shield',15)} 本机处理　·　通过仅表示符合已声明规则，请另行核对实物与额定值。</span><span>BOARDLINK　v${E(RELEASE)}　/　JLCEDA PRO</span></footer>`;
 }
 function rigFrom(data,key){
-  const sys=assembleRig(data,key),baseline=assembleRig(data,'v1');
+  const sys=assembleRig(data,key),baseline=comparisonRig(data,key);
   s.bindings={};s.draft=null;s.adapterReview=null;s.restore=null;
   Object.assign(s,{sys,baseline,variant:key,rigVariant:key,scene:variants[key],cable:'H2',focus:0,prior:null,plan:null,importRig:false,liveRig:null,changeNote:''});
 }
@@ -240,7 +241,7 @@ async function readNative(id,extra={}){
 async function refreshRig(){
   if(s.importRig)return refreshBindings();
   const key=s.importRig?'v2':s.rigVariant;
-  const kit=structuredClone(s.data.rig),ids=Array.from(new Set([...Object.values(boardIds(key)),'motor-v1'])),proofs={};
+  const kit=structuredClone(s.data.rig),ids=rigSources(key),proofs={};
   const held=s.sys;
   await edaAction('从专业版读取整机',async()=>{
     for(const [i,id] of ids.entries()){
@@ -250,7 +251,7 @@ async function refreshRig(){
       proofs[id]={...r.proof,...r.source};
     }
     if(s.sys!==held)throw Error('读取期间装配已切换，请重新读取当前工况');
-    const fresh=assembleRig(kit,key),base=assembleRig(kit,'v1');
+    const fresh=assembleRig(kit,key),base=comparisonRig(kit,key);
     if(!s.importRig){
       fresh.harnesses=structuredClone(held.harnesses);
       for(const b of fresh.boards)for(const port of b.ports)for(const p of port.pins){

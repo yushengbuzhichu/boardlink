@@ -7,9 +7,15 @@ import {assembleRig} from '../src/rig.mjs';
 import {snapshot} from '../src/eda.mjs';
 import {inspectSystem,traceSystem,solveHarness,applyPlan,compareSystem,normalizeSystem} from '../src/system.mjs';
 const kit=rigLibrary(), rig=v=>assembleRig(kit,v);
-test('五套原生工程哈希与实测记录一致，板内 DRC 均通过',async()=>{
+test('七套原生工程哈希与实测记录一致，板内 DRC 均通过',async()=>{
   for(const id of Object.keys(kit.netlists)){
     const read=suffix=>JSON.parse(readFileSync(join(root,'examples/system/evidence',id+'-'+suffix),'utf8'));
+    if(['control-9','hub-9'].includes(id)){
+      const m=read('checks.json');
+      assert.deepEqual(m.proof.before,await snapshot(join(root,'examples/system/eda',id,'BL-'+id+'.eprj3')));
+      for(const v of [m.schematic,m.pcb])assert.deepEqual(v,{passed:true,count:0});
+      assert.ok(Object.values(m.format).every(v=>!v.error&&!v.warning));continue;
+    }
     assert.deepEqual(read('schCheck.json'),[]);
     assert.equal(read('pcbCheck.json').state,'passed');
     assert.equal(read('pcbCheck.json').totalCount,0);
@@ -70,4 +76,20 @@ test('不存在跨板同名网自动合并，空芯、锁定与重复占用受�
   assert.throws(()=>solveHarness(p,'H1'),/缺芯/);
   p.harnesses[0].wires[1].b='1';
   assert.throws(()=>normalizeSystem(p),/重复/);
+});
+
+test('九芯工况新增的是第二根真实电气回线，原工况不变，不沿用固定旧线束比较',async()=>{
+  const {loadSystem}=await import('../src/system-io.mjs');
+  const {project:p,baseline}=await loadSystem('redundant');
+  assert.equal(baseline,null);
+  const r=inspectSystem(p);assert.equal(r.status,'pass');assert.equal(r.counts.wires,20);
+  assert.equal(inspectSystem(rig('v1')).counts.wires,19);
+  const h=p.harnesses.find(c=>c.id==='H1');
+  assert.deepEqual(h.wires.at(-1),{id:'9',a:'9',b:'9',locked:false});
+  assert.equal(p.boards.find(b=>b.id==='CTRL').ports[0].pins.at(-1).role,'gnd');
+  h.wires[1].b=null;
+  const wired=traceSystem(p,'CTRL/J10.2','DRV/J30.2').map(t=>t.via?.tag);
+  assert.ok(wired.includes('H1:9'));assert.ok(!wired.includes('H1:2'));
+  h.wires[8].b=null;
+  assert.deepEqual(traceSystem(p,'CTRL/J10.2','DRV/J30.2'),[]);
 });

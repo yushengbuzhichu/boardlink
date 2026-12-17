@@ -1,7 +1,7 @@
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {root,rigLibrary} from './library.mjs';
 import {join,resolve,dirname} from 'node:path';
-import {assembleRig,rigNames,boardIds} from './rig.mjs';
+import {assembleRig,rigNames,comparisonRig,rigSources} from './rig.mjs';
 import {parseJSON,readNetlist} from './netlist.mjs';
 import {normalizeSystem} from './system.mjs';
 import {digest,readProject} from './eda.mjs';
@@ -34,7 +34,7 @@ export async function loadSystem(key,{native=false,work,onBoard}={}){
   }
   const kit=rigLibrary(),proofs={};
   if(native){
-    for(const id of new Set([...Object.values(boardIds(key)),...Object.values(boardIds('v1'))])){
+    for(const id of rigSources(key)){
       if(onBoard)onBoard(id);
       const r=await readProject(samplePath(id),{work});
       const n=readNetlist(r.text);
@@ -45,7 +45,7 @@ export async function loadSystem(key,{native=false,work,onBoard}={}){
       proofs[id]={...r.proof,offlineMatch:same};
     }
   }
-  const project=assembleRig(kit,key),baseline=assembleRig(kit,'v1');
+  const project=assembleRig(kit,key),baseline=comparisonRig(kit,key);
   return {project,baseline,proofs};
 }
 export async function writeSystem(dir,r){

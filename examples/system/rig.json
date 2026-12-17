@@ -14,8 +14,26 @@
         ["AUX_3V3","supply",[3.25,3.35],"IO",300]
       ]}
     },
+    "control-9": {
+      "id": "CTRL", "name": "主控板 · 双回地",
+      "ports": { "J10": [
+        ["BUS_5V","supply",[4.85,5.15],"MAIN",900],
+        ["GND","gnd"],
+        ["M_TX","tx",[3.3,3.3],"M_CMD"],
+        ["M_RX","rx",[3,3.6],"M_RSP"],
+        ["M_EN","out",[3.3,3.3],"ENABLE"],
+        ["S_TX","tx",[3.3,3.3],"S_CMD"],
+        ["S_RX","rx",[3,3.6],"S_RSP"],
+        ["AUX_3V3","supply",[3.25,3.35],"IO",300],
+        ["GND","gnd"]
+      ]}
+    },
     "hub-3": {
       "id": "HUB", "name": "转接板",
+      "ports": { "J20":"passive", "J21":"passive", "J22":"passive" }
+    },
+    "hub-9": {
+      "id": "HUB", "name": "转接板 · 双回地",
       "ports": { "J20":"passive", "J21":"passive", "J22":"passive" }
     },
     "motor-v1": {

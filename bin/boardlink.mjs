@@ -25,6 +25,7 @@ const usage = [
   '  extract 工程.eprj3 --out 网表.json  调用客户端导出原理图网表',
   '  doctor                            检查 EDA 连接',
   '  system v2 --solve H2 [--fix]       整机寻路、约束求解及复核',
+  '  system redundant [--native]         九芯双回地装配复核',
   '  system v1 --batch --diagnose       故障注入与隔离规划（默认遮挡 HUB）',
   '  system 系统.json --hidden A,B       自定义系统与遮挡板卡列表',
   '  probe v1 --distance 3 --out 新目录  生成可纠正一次误记的固定测试表',

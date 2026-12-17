@@ -72,7 +72,7 @@ function boards(s,d){
 }
 function templateSource(s,id){
   if(Object.hasOwn(s.data.rig.netlists,id)){
-    const rig=assembleRig(s.data.rig,id==='motor-v2'?'v2':'v1');
+    const rig=assembleRig(s.data.rig,id==='motor-v2'?'v2':['control-9','hub-9'].includes(id)?'redundant':'v1');
     return rig.boards.find(b=>b.id===s.data.rig.spec.revision[id].id);
   }
   if(Object.hasOwn(s.data.lib.netlists,id)){

@@ -19,7 +19,7 @@ test('Web 与命令行共享同一套模块，双板、整机与转接板的离�
   assert.deepEqual(data.local,[{id:'local-1',label:'本地工程 1'}]);
   assert.equal(JSON.stringify(data).includes(root),false);
   const ids=[...Object.keys(data.rig.netlists),...Object.keys(data.lib.netlists),...data.adapters.map(a=>a.id)];
-  assert.equal(ids.length,12);
+  assert.equal(ids.length,14);
   assert.equal(data.adapters.length,3);assert.ok(data.adapters.every(a=>!a.stale&&!a.live));
   for(const id of ids){
     const kit=data.rig.netlists[id]??data.lib.netlists[id]??data.adapters.find(a=>a.id===id).schematic;
