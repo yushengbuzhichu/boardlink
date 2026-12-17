@@ -1,0 +1,176 @@
+{
+  "scope": "geometric verification only",
+  "widthsMil": [
+    28,
+    12
+  ],
+  "exhaustive": 46232,
+  "stress": 8000,
+  "rows": [
+    {
+      "pins": 2,
+      "set": "all",
+      "cases": 2,
+      "noVias": 2,
+      "maxVias": 0,
+      "minGapMil": 40,
+      "oldVias": 0,
+      "newVias": 0,
+      "matchedBound": 2
+    },
+    {
+      "pins": 3,
+      "set": "all",
+      "cases": 6,
+      "noVias": 5,
+      "maxVias": 1,
+      "minGapMil": 19,
+      "oldVias": 4,
+      "newVias": 1,
+      "matchedBound": 6
+    },
+    {
+      "pins": 4,
+      "set": "all",
+      "cases": 24,
+      "noVias": 14,
+      "maxVias": 3,
+      "minGapMil": 19,
+      "oldVias": 60,
+      "newVias": 20,
+      "matchedBound": 24
+    },
+    {
+      "pins": 5,
+      "set": "all",
+      "cases": 120,
+      "noVias": 42,
+      "maxVias": 6,
+      "minGapMil": 16,
+      "oldVias": 616,
+      "newVias": 231,
+      "matchedBound": 116
+    },
+    {
+      "pins": 6,
+      "set": "all",
+      "cases": 720,
+      "noVias": 132,
+      "maxVias": 8,
+      "minGapMil": 16,
+      "oldVias": 5768,
+      "newVias": 2398,
+      "matchedBound": 611
+    },
+    {
+      "pins": 7,
+      "set": "all",
+      "cases": 5040,
+      "noVias": 429,
+      "maxVias": 10,
+      "minGapMil": 16,
+      "oldVias": 54268,
+      "newVias": 24561,
+      "matchedBound": 3384
+    },
+    {
+      "pins": 8,
+      "set": "all",
+      "cases": 40320,
+      "noVias": 1430,
+      "maxVias": 12,
+      "minGapMil": 16,
+      "oldVias": 535608,
+      "newVias": 260129,
+      "matchedBound": 19698
+    },
+    {
+      "pins": 9,
+      "set": "stress",
+      "cases": 1000,
+      "noVias": 17,
+      "maxVias": 13,
+      "minGapMil": 16,
+      "oldVias": 15540,
+      "newVias": 7995,
+      "matchedBound": 329
+    },
+    {
+      "pins": 10,
+      "set": "stress",
+      "cases": 1000,
+      "noVias": 7,
+      "maxVias": 14,
+      "minGapMil": 16,
+      "oldVias": 17766,
+      "newVias": 9622,
+      "matchedBound": 213
+    },
+    {
+      "pins": 11,
+      "set": "stress",
+      "cases": 1000,
+      "noVias": 3,
+      "maxVias": 17,
+      "minGapMil": 16,
+      "oldVias": 19768,
+      "newVias": 11139,
+      "matchedBound": 154
+    },
+    {
+      "pins": 12,
+      "set": "stress",
+      "cases": 1000,
+      "noVias": 1,
+      "maxVias": 18,
+      "minGapMil": 16,
+      "oldVias": 21968,
+      "newVias": 12883,
+      "matchedBound": 98
+    },
+    {
+      "pins": 13,
+      "set": "stress",
+      "cases": 1000,
+      "noVias": 1,
+      "maxVias": 19,
+      "minGapMil": 16,
+      "oldVias": 23794,
+      "newVias": 14367,
+      "matchedBound": 58
+    },
+    {
+      "pins": 14,
+      "set": "stress",
+      "cases": 1000,
+      "noVias": 1,
+      "maxVias": 21,
+      "minGapMil": 16,
+      "oldVias": 25852,
+      "newVias": 16051,
+      "matchedBound": 34
+    },
+    {
+      "pins": 15,
+      "set": "stress",
+      "cases": 1000,
+      "noVias": 1,
+      "maxVias": 23,
+      "minGapMil": 16,
+      "oldVias": 27936,
+      "newVias": 17756,
+      "matchedBound": 35
+    },
+    {
+      "pins": 16,
+      "set": "stress",
+      "cases": 1000,
+      "noVias": 1,
+      "maxVias": 25,
+      "minGapMil": 16,
+      "oldVias": 29938,
+      "newVias": 19302,
+      "matchedBound": 20
+    }
+  ]
+}
