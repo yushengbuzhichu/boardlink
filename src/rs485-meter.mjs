@@ -1,3 +1,4 @@
+import {checkReadings} from './rs485-joint.mjs';
 import {check,named,positive,list} from './rs485-source.mjs';
 
 export const meterScope='离线电阻模型。只计算完整、无其他并联路径的无源线对和 0–3 只同规格终端，允许同站重复。须隔离全部电源并确认已放电，排除收发器、偏置和保护器件影响。不能据此带电测阻、判别差分极性或证明通讯正常。';
@@ -129,11 +130,13 @@ export function terminationSurvey(report,settings,readings={}){
   named(readings,access,'测量记录');
   const observed=Object.entries(readings);
   for(const [k,v] of observed)check(v==='open'||Number.isFinite(v)&&v>=0&&v<=1e8,k+' 请填非负电阻值，或用 open 表示已确认的开路');
-  const possible=patterns.filter(p=>observed.every(([k,v])=>accepts(p.ranges[path.indexOf(k)],v)));
+  const marginal=patterns.filter(p=>observed.every(([k,v])=>accepts(p.ranges[path.indexOf(k)],v)));
+  const joint=checkReadings(lineOhms,loop,path,marginal,cfg,observed);
+  const possible=marginal.filter(p=>!joint.excluded.includes(p.key));
   const next=access.filter(id=>!Object.hasOwn(readings,id)).map(id=>({id,worstRemaining:worstCase(possible,path.indexOf(id))}))
     .sort((a,b)=>a.worstRemaining-b.worstRemaining||path.indexOf(a.id)-path.indexOf(b.id));
-  const state=!possible.length?'inconsistent':possible.length===1?'unique':observed.length?'ambiguous':'unmeasured';
+  const state=!possible.length?'inconsistent':possible.length===1?(joint.unresolved.length?'unresolved':'unique'):observed.length?'ambiguous':'unmeasured';
   return {format:'boardlink-termination-survey/1',scope:meterScope,path,loop,settings:cfg,patterns,target,design,fixed,verifyEnds,
-    observed:{...readings},state,candidates:possible.map(p=>p.key),
+    observed:{...readings},state,joint,candidates:possible.map(p=>p.key),
     remaining:possible.length>1&&next[0]?.worstRemaining<possible.length?next[0]:null};
 }
