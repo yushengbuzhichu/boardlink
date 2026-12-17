@@ -1,0 +1,63 @@
+{
+  "schema": "boardlink-stations/1",
+  "mode": "generated-and-read",
+  "rows": [
+    {
+      "kind": "master",
+      "components": 30,
+      "pads": 113,
+      "segments": 222,
+      "vias": 10,
+      "matching": true,
+      "drc": {
+        "schematic": {
+          "count": 0,
+          "passed": true
+        },
+        "pcb": {
+          "count": 0,
+          "passed": true
+        }
+      },
+      "sha256": "6cad7531cddc6e8461f5b7b7a6aa2e43a22002a272ee87c293fa1c692b332c6e"
+    },
+    {
+      "kind": "relay",
+      "components": 29,
+      "pads": 115,
+      "segments": 213,
+      "vias": 6,
+      "matching": true,
+      "drc": {
+        "schematic": {
+          "count": 0,
+          "passed": true
+        },
+        "pcb": {
+          "count": 0,
+          "passed": true
+        }
+      },
+      "sha256": "4d8e392fbabb2c7a7649aac2a52aa322188e7a371ba023a306d9aa46814a9aa8"
+    },
+    {
+      "kind": "end",
+      "components": 29,
+      "pads": 111,
+      "segments": 196,
+      "vias": 3,
+      "matching": true,
+      "drc": {
+        "schematic": {
+          "count": 0,
+          "passed": true
+        },
+        "pcb": {
+          "count": 0,
+          "passed": true
+        }
+      },
+      "sha256": "d9344a14e7234056f408a6c9202150b7d0828e91e7e77e86f559c0099db80424"
+    }
+  ]
+}

@@ -1,0 +1,4189 @@
+{
+  "kind": "end",
+  "width": 4200,
+  "height": 3150,
+  "step": 10,
+  "clearance": 12,
+  "parts": [
+    {
+      "ref": "J1",
+      "name": "B06B-BNISK-A-1",
+      "foot": "BL-BNI-A-6P-P3.30",
+      "x": 400,
+      "y": 2250,
+      "box": [
+        -205,
+        -451,
+        205,
+        451
+      ],
+      "pads": [
+        {
+          "x": 400,
+          "y": 1925.197265625,
+          "number": 1,
+          "net": "BUS12",
+          "name": "12V",
+          "drill": 30.51171875,
+          "diameter": 55.1181640625
+        },
+        {
+          "x": 400,
+          "y": 2055.1181640625,
+          "number": 2,
+          "net": "BUS12",
+          "name": "12V",
+          "drill": 30.51171875,
+          "diameter": 55.1181640625
+        },
+        {
+          "x": 400,
+          "y": 2185.0390625,
+          "number": 3,
+          "net": "D1_POS",
+          "name": "D1(+)",
+          "drill": 30.51171875,
+          "diameter": 55.1181640625
+        },
+        {
+          "x": 400,
+          "y": 2314.9609375,
+          "number": 4,
+          "net": "D0_NEG",
+          "name": "D0(-)",
+          "drill": 30.51171875,
+          "diameter": 55.1181640625
+        },
+        {
+          "x": 400,
+          "y": 2444.8818359375,
+          "number": 5,
+          "net": "GND",
+          "name": "COM",
+          "drill": 30.51171875,
+          "diameter": 55.1181640625
+        },
+        {
+          "x": 400,
+          "y": 2574.802734375,
+          "number": 6,
+          "net": "GND",
+          "name": "COM",
+          "drill": 30.51171875,
+          "diameter": 55.1181640625
+        }
+      ],
+      "mechanical": [
+        {
+          "x": 293.701171875,
+          "y": 1870.0791015625,
+          "drill": 68.8974609375,
+          "plated": false
+        }
+      ],
+      "angle": 0,
+      "family": "bni-a",
+      "mate": "BNIRP-06V-A-S"
+    },
+    {
+      "ref": "U1",
+      "name": "ATmega328P-PU",
+      "foot": "PDIP-28-W300",
+      "x": 2310,
+      "y": 1230,
+      "box": [
+        -200,
+        -700,
+        200,
+        700
+      ],
+      "pads": [
+        {
+          "x": 2160,
+          "y": 1880,
+          "number": 1,
+          "net": "RESET",
+          "name": "PC6 / RESET",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2160,
+          "y": 1780,
+          "number": 2,
+          "net": "RXD",
+          "name": "PD0 / RXD",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2160,
+          "y": 1680,
+          "number": 3,
+          "net": "TXD",
+          "name": "PD1 / TXD",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2160,
+          "y": 1580,
+          "number": 4,
+          "net": "DIR",
+          "name": "PD2 / DE",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2160,
+          "y": 1480,
+          "number": 5,
+          "net": "RUN",
+          "name": "PD3 / RUN",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2160,
+          "y": 1380,
+          "number": 6,
+          "net": "PD4",
+          "name": "PD4",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2160,
+          "y": 1280,
+          "number": 7,
+          "net": "V5",
+          "name": "VCC",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2160,
+          "y": 1180,
+          "number": 8,
+          "net": "GND",
+          "name": "GND",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2160,
+          "y": 1080,
+          "number": 9,
+          "net": "XTAL1",
+          "name": "PB6 / XTAL1",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2160,
+          "y": 980,
+          "number": 10,
+          "net": "XTAL2",
+          "name": "PB7 / XTAL2",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2160,
+          "y": 880,
+          "number": 11,
+          "net": "PD5",
+          "name": "PD5",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2160,
+          "y": 780,
+          "number": 12,
+          "net": "PD6",
+          "name": "PD6",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2160,
+          "y": 680,
+          "number": 13,
+          "net": "PD7",
+          "name": "PD7",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2160,
+          "y": 580,
+          "number": 14,
+          "net": "PB0",
+          "name": "PB0",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2460,
+          "y": 580,
+          "number": 15,
+          "net": "PB1",
+          "name": "PB1",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2460,
+          "y": 680,
+          "number": 16,
+          "net": "PB2",
+          "name": "PB2",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2460,
+          "y": 780,
+          "number": 17,
+          "net": "MOSI",
+          "name": "PB3 / MOSI",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2460,
+          "y": 880,
+          "number": 18,
+          "net": "MISO",
+          "name": "PB4 / MISO",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2460,
+          "y": 980,
+          "number": 19,
+          "net": "SCK",
+          "name": "PB5 / SCK",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2460,
+          "y": 1080,
+          "number": 20,
+          "net": "AVCC",
+          "name": "AVCC",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2460,
+          "y": 1180,
+          "number": 21,
+          "net": "AREF",
+          "name": "AREF",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2460,
+          "y": 1280,
+          "number": 22,
+          "net": "GND",
+          "name": "GND",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2460,
+          "y": 1380,
+          "number": 23,
+          "net": "TEMP",
+          "name": "PC0 / ADC0",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2460,
+          "y": 1480,
+          "number": 24,
+          "net": "AIN1",
+          "name": "PC1 / ADC1",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2460,
+          "y": 1580,
+          "number": 25,
+          "net": "AIN2",
+          "name": "PC2 / ADC2",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2460,
+          "y": 1680,
+          "number": 26,
+          "net": "AIN3",
+          "name": "PC3 / ADC3",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2460,
+          "y": 1780,
+          "number": 27,
+          "net": "SDA",
+          "name": "PC4 / SDA",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 2460,
+          "y": 1880,
+          "number": 28,
+          "net": "SCL",
+          "name": "PC5 / SCL",
+          "drill": 36,
+          "diameter": 60
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "U2",
+      "name": "SN65HVD3082EP",
+      "foot": "PDIP-8-W300-R90",
+      "x": 1320,
+      "y": 1750,
+      "box": [
+        -200,
+        -200,
+        200,
+        200
+      ],
+      "pads": [
+        {
+          "x": 1170,
+          "y": 1600,
+          "number": 1,
+          "net": "RXD",
+          "name": "R",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 1270,
+          "y": 1600,
+          "number": 2,
+          "net": "DIR",
+          "name": "/RE",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 1370,
+          "y": 1600,
+          "number": 3,
+          "net": "DIR",
+          "name": "DE",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 1470,
+          "y": 1600,
+          "number": 4,
+          "net": "TXD",
+          "name": "D",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 1470,
+          "y": 1900,
+          "number": 5,
+          "net": "GND",
+          "name": "GND",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 1370,
+          "y": 1900,
+          "number": 6,
+          "net": "D1_POS",
+          "name": "A (+)",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 1270,
+          "y": 1900,
+          "number": 7,
+          "net": "D0_NEG",
+          "name": "B (-)",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 1170,
+          "y": 1900,
+          "number": 8,
+          "net": "V5",
+          "name": "VCC",
+          "drill": 36,
+          "diameter": 60
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "U3",
+      "name": "R-78E5.0-0.5",
+      "foot": "SIP-3-P100-REG",
+      "x": 800,
+      "y": 480,
+      "box": [
+        -235,
+        -255,
+        235,
+        110
+      ],
+      "pads": [
+        {
+          "x": 700,
+          "y": 480,
+          "number": 1,
+          "net": "VIN",
+          "name": "IN",
+          "drill": 40,
+          "diameter": 66
+        },
+        {
+          "x": 800,
+          "y": 480,
+          "number": 2,
+          "net": "GND",
+          "name": "GND",
+          "drill": 40,
+          "diameter": 66
+        },
+        {
+          "x": 900,
+          "y": 480,
+          "number": 3,
+          "net": "V5",
+          "name": "OUT",
+          "drill": 40,
+          "diameter": 66
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "U4",
+      "name": "TMP36GT9Z",
+      "foot": "TO92-FORMED-P100",
+      "x": 3550,
+      "y": 1360,
+      "box": [
+        -150,
+        -100,
+        150,
+        100
+      ],
+      "pads": [
+        {
+          "x": 3450,
+          "y": 1360,
+          "number": 1,
+          "net": "V5",
+          "name": "+VS",
+          "drill": 32,
+          "diameter": 56
+        },
+        {
+          "x": 3550,
+          "y": 1360,
+          "number": 2,
+          "net": "TEMP",
+          "name": "OUT",
+          "drill": 32,
+          "diameter": 56
+        },
+        {
+          "x": 3650,
+          "y": 1360,
+          "number": 3,
+          "net": "GND",
+          "name": "GND",
+          "drill": 32,
+          "diameter": 56
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "F1",
+      "name": "PTC 0.50A",
+      "foot": "F-P200",
+      "x": 440,
+      "y": 1160,
+      "box": [
+        -175,
+        -80,
+        175,
+        80
+      ],
+      "pads": [
+        {
+          "x": 340,
+          "y": 1160,
+          "number": 1,
+          "net": "BUS12",
+          "name": "1",
+          "drill": 40,
+          "diameter": 68
+        },
+        {
+          "x": 540,
+          "y": 1160,
+          "number": 2,
+          "net": "FUSED",
+          "name": "2",
+          "drill": 40,
+          "diameter": 68
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "D1",
+      "name": "1N5819",
+      "foot": "DO41-P500",
+      "x": 600,
+      "y": 850,
+      "box": [
+        -305,
+        -65,
+        305,
+        65
+      ],
+      "pads": [
+        {
+          "x": 850,
+          "y": 850,
+          "number": 1,
+          "net": "VIN",
+          "name": "K",
+          "drill": 44,
+          "diameter": 66
+        },
+        {
+          "x": 350,
+          "y": 850,
+          "number": 2,
+          "net": "FUSED",
+          "name": "A",
+          "drill": 44,
+          "diameter": 66
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "C1",
+      "name": "4.7u 35V",
+      "foot": "C-P100-H",
+      "x": 370,
+      "y": 450,
+      "box": [
+        -98,
+        -48,
+        98,
+        48
+      ],
+      "pads": [
+        {
+          "x": 320,
+          "y": 450,
+          "number": 1,
+          "net": "VIN",
+          "name": "1",
+          "drill": 32,
+          "diameter": 56
+        },
+        {
+          "x": 420,
+          "y": 450,
+          "number": 2,
+          "net": "GND",
+          "name": "2",
+          "drill": 32,
+          "diameter": 56
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "C2",
+      "name": "10u 10V",
+      "foot": "C-P100-H",
+      "x": 1210,
+      "y": 450,
+      "box": [
+        -98,
+        -48,
+        98,
+        48
+      ],
+      "pads": [
+        {
+          "x": 1160,
+          "y": 450,
+          "number": 1,
+          "net": "V5",
+          "name": "1",
+          "drill": 32,
+          "diameter": 56
+        },
+        {
+          "x": 1260,
+          "y": 450,
+          "number": 2,
+          "net": "GND",
+          "name": "2",
+          "drill": 32,
+          "diameter": 56
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "C3",
+      "name": "100n",
+      "foot": "C-P100-V",
+      "x": 925,
+      "y": 1770,
+      "box": [
+        -48,
+        -98,
+        48,
+        98
+      ],
+      "pads": [
+        {
+          "x": 925,
+          "y": 1820,
+          "number": 1,
+          "net": "V5",
+          "name": "1",
+          "drill": 32,
+          "diameter": 56
+        },
+        {
+          "x": 925,
+          "y": 1720,
+          "number": 2,
+          "net": "GND",
+          "name": "2",
+          "drill": 32,
+          "diameter": 56
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "C4",
+      "name": "100n",
+      "foot": "C-P100-V",
+      "x": 2010,
+      "y": 1230,
+      "box": [
+        -48,
+        -98,
+        48,
+        98
+      ],
+      "pads": [
+        {
+          "x": 2010,
+          "y": 1280,
+          "number": 1,
+          "net": "V5",
+          "name": "1",
+          "drill": 32,
+          "diameter": 56
+        },
+        {
+          "x": 2010,
+          "y": 1180,
+          "number": 2,
+          "net": "GND",
+          "name": "2",
+          "drill": 32,
+          "diameter": 56
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "C5",
+      "name": "100n",
+      "foot": "C-P100-V",
+      "x": 2660,
+      "y": 1070,
+      "box": [
+        -48,
+        -98,
+        48,
+        98
+      ],
+      "pads": [
+        {
+          "x": 2660,
+          "y": 1120,
+          "number": 1,
+          "net": "AVCC",
+          "name": "1",
+          "drill": 32,
+          "diameter": 56
+        },
+        {
+          "x": 2660,
+          "y": 1020,
+          "number": 2,
+          "net": "GND",
+          "name": "2",
+          "drill": 32,
+          "diameter": 56
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "C6",
+      "name": "18p",
+      "foot": "C-P100-V",
+      "x": 1580,
+      "y": 1130,
+      "box": [
+        -48,
+        -98,
+        48,
+        98
+      ],
+      "pads": [
+        {
+          "x": 1580,
+          "y": 1180,
+          "number": 1,
+          "net": "XTAL1",
+          "name": "1",
+          "drill": 32,
+          "diameter": 56
+        },
+        {
+          "x": 1580,
+          "y": 1080,
+          "number": 2,
+          "net": "GND",
+          "name": "2",
+          "drill": 32,
+          "diameter": 56
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "C7",
+      "name": "18p",
+      "foot": "C-P100-V",
+      "x": 1580,
+      "y": 880,
+      "box": [
+        -48,
+        -98,
+        48,
+        98
+      ],
+      "pads": [
+        {
+          "x": 1580,
+          "y": 930,
+          "number": 1,
+          "net": "XTAL2",
+          "name": "1",
+          "drill": 32,
+          "diameter": 56
+        },
+        {
+          "x": 1580,
+          "y": 830,
+          "number": 2,
+          "net": "GND",
+          "name": "2",
+          "drill": 32,
+          "diameter": 56
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "C8",
+      "name": "100n",
+      "foot": "C-P100-H",
+      "x": 3560,
+      "y": 1100,
+      "box": [
+        -98,
+        -48,
+        98,
+        48
+      ],
+      "pads": [
+        {
+          "x": 3510,
+          "y": 1100,
+          "number": 1,
+          "net": "V5",
+          "name": "1",
+          "drill": 32,
+          "diameter": 56
+        },
+        {
+          "x": 3610,
+          "y": 1100,
+          "number": 2,
+          "net": "GND",
+          "name": "2",
+          "drill": 32,
+          "diameter": 56
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "C9",
+      "name": "100n",
+      "foot": "C-P100-H",
+      "x": 2780,
+      "y": 1270,
+      "box": [
+        -98,
+        -48,
+        98,
+        48
+      ],
+      "pads": [
+        {
+          "x": 2730,
+          "y": 1270,
+          "number": 1,
+          "net": "AREF",
+          "name": "1",
+          "drill": 32,
+          "diameter": 56
+        },
+        {
+          "x": 2830,
+          "y": 1270,
+          "number": 2,
+          "net": "GND",
+          "name": "2",
+          "drill": 32,
+          "diameter": 56
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "Y1",
+      "name": "16 MHz",
+      "foot": "HC49-U-P200-V",
+      "x": 1820,
+      "y": 1030,
+      "box": [
+        -100,
+        -225,
+        100,
+        225
+      ],
+      "pads": [
+        {
+          "x": 1820,
+          "y": 1130,
+          "number": 1,
+          "net": "XTAL1",
+          "name": "1",
+          "drill": 34,
+          "diameter": 58
+        },
+        {
+          "x": 1820,
+          "y": 930,
+          "number": 2,
+          "net": "XTAL2",
+          "name": "2",
+          "drill": 34,
+          "diameter": 58
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "R1",
+      "name": "10k",
+      "foot": "AX-300V",
+      "x": 1900,
+      "y": 1880,
+      "box": [
+        -50,
+        -200,
+        50,
+        200
+      ],
+      "pads": [
+        {
+          "x": 1900,
+          "y": 1730,
+          "number": 1,
+          "net": "RESET",
+          "name": "1",
+          "drill": 32,
+          "diameter": 56
+        },
+        {
+          "x": 1900,
+          "y": 2030,
+          "number": 2,
+          "net": "V5",
+          "name": "2",
+          "drill": 32,
+          "diameter": 56
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "R2",
+      "name": "10k",
+      "foot": "AX-300H",
+      "x": 1080,
+      "y": 1350,
+      "box": [
+        -200,
+        -50,
+        200,
+        50
+      ],
+      "pads": [
+        {
+          "x": 930,
+          "y": 1350,
+          "number": 1,
+          "net": "DIR",
+          "name": "1",
+          "drill": 32,
+          "diameter": 56
+        },
+        {
+          "x": 1230,
+          "y": 1350,
+          "number": 2,
+          "net": "GND",
+          "name": "2",
+          "drill": 32,
+          "diameter": 56
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "R3",
+      "name": "120R 0.5W",
+      "foot": "AX-400V",
+      "x": 1760,
+      "y": 2250,
+      "box": [
+        -50,
+        -250,
+        50,
+        250
+      ],
+      "pads": [
+        {
+          "x": 1760,
+          "y": 2050,
+          "number": 1,
+          "net": "D1_POS",
+          "name": "1",
+          "drill": 32,
+          "diameter": 56
+        },
+        {
+          "x": 1760,
+          "y": 2450,
+          "number": 2,
+          "net": "D0_NEG",
+          "name": "2",
+          "drill": 32,
+          "diameter": 56
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "R4",
+      "name": "1k",
+      "foot": "AX-200H",
+      "x": 1620,
+      "y": 1440,
+      "box": [
+        -150,
+        -50,
+        150,
+        50
+      ],
+      "pads": [
+        {
+          "x": 1520,
+          "y": 1440,
+          "number": 1,
+          "net": "RUN",
+          "name": "1",
+          "drill": 32,
+          "diameter": 56
+        },
+        {
+          "x": 1720,
+          "y": 1440,
+          "number": 2,
+          "net": "LED",
+          "name": "2",
+          "drill": 32,
+          "diameter": 56
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "D2",
+      "name": "RUN GREEN",
+      "foot": "LED-3MM",
+      "x": 1890,
+      "y": 1450,
+      "box": [
+        -90,
+        -75,
+        90,
+        75
+      ],
+      "pads": [
+        {
+          "x": 1840,
+          "y": 1450,
+          "number": 1,
+          "net": "LED",
+          "name": "A",
+          "drill": 36,
+          "diameter": 60
+        },
+        {
+          "x": 1940,
+          "y": 1450,
+          "number": 2,
+          "net": "GND",
+          "name": "K",
+          "drill": 36,
+          "diameter": 60
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "R5",
+      "name": "4k7",
+      "foot": "AX-300H",
+      "x": 2930,
+      "y": 1900,
+      "box": [
+        -200,
+        -50,
+        200,
+        50
+      ],
+      "pads": [
+        {
+          "x": 2780,
+          "y": 1900,
+          "number": 1,
+          "net": "SCL",
+          "name": "1",
+          "drill": 32,
+          "diameter": 56
+        },
+        {
+          "x": 3080,
+          "y": 1900,
+          "number": 2,
+          "net": "V5",
+          "name": "2",
+          "drill": 32,
+          "diameter": 56
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "R6",
+      "name": "4k7",
+      "foot": "AX-300H",
+      "x": 2930,
+      "y": 1750,
+      "box": [
+        -200,
+        -50,
+        200,
+        50
+      ],
+      "pads": [
+        {
+          "x": 2780,
+          "y": 1750,
+          "number": 1,
+          "net": "SDA",
+          "name": "1",
+          "drill": 32,
+          "diameter": 56
+        },
+        {
+          "x": 3080,
+          "y": 1750,
+          "number": 2,
+          "net": "V5",
+          "name": "2",
+          "drill": 32,
+          "diameter": 56
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "FB1",
+      "name": "600R @ 100M",
+      "foot": "AX-300H",
+      "x": 3010,
+      "y": 970,
+      "box": [
+        -200,
+        -50,
+        200,
+        50
+      ],
+      "pads": [
+        {
+          "x": 2860,
+          "y": 970,
+          "number": 1,
+          "net": "AVCC",
+          "name": "1",
+          "drill": 32,
+          "diameter": 56
+        },
+        {
+          "x": 3160,
+          "y": 970,
+          "number": 2,
+          "net": "V5",
+          "name": "2",
+          "drill": 32,
+          "diameter": 56
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "J3",
+      "name": "AVR ISP",
+      "foot": "HDR-2X3-P100",
+      "x": 2970,
+      "y": 570,
+      "box": [
+        -100,
+        -150,
+        100,
+        150
+      ],
+      "pads": [
+        {
+          "x": 2920,
+          "y": 670,
+          "number": 1,
+          "net": "MISO",
+          "name": "MISO",
+          "drill": 40,
+          "diameter": 65
+        },
+        {
+          "x": 3020,
+          "y": 670,
+          "number": 2,
+          "net": "V5",
+          "name": "VCC",
+          "drill": 40,
+          "diameter": 65
+        },
+        {
+          "x": 2920,
+          "y": 570,
+          "number": 3,
+          "net": "SCK",
+          "name": "SCK",
+          "drill": 40,
+          "diameter": 65
+        },
+        {
+          "x": 3020,
+          "y": 570,
+          "number": 4,
+          "net": "MOSI",
+          "name": "MOSI",
+          "drill": 40,
+          "diameter": 65
+        },
+        {
+          "x": 2920,
+          "y": 470,
+          "number": 5,
+          "net": "RESET",
+          "name": "RESET",
+          "drill": 40,
+          "diameter": 65
+        },
+        {
+          "x": 3020,
+          "y": 470,
+          "number": 6,
+          "net": "GND",
+          "name": "GND",
+          "drill": 40,
+          "diameter": 65
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    },
+    {
+      "ref": "J4",
+      "name": "B5B-XH-A",
+      "foot": "BL-XH-5P-P2.50",
+      "x": 3890,
+      "y": 780,
+      "box": [
+        -134,
+        -294,
+        134,
+        294
+      ],
+      "pads": [
+        {
+          "x": 3890,
+          "y": 583.1494140625,
+          "number": 1,
+          "net": "GND",
+          "name": "GND",
+          "drill": 37.4013671875,
+          "diameter": 62.9921875
+        },
+        {
+          "x": 3890,
+          "y": 681.5751953125,
+          "number": 2,
+          "net": "AIN1",
+          "name": "A1",
+          "drill": 37.4013671875,
+          "diameter": 62.9921875
+        },
+        {
+          "x": 3890,
+          "y": 780,
+          "number": 3,
+          "net": "AIN2",
+          "name": "A2",
+          "drill": 37.4013671875,
+          "diameter": 62.9921875
+        },
+        {
+          "x": 3890,
+          "y": 878.4248046875,
+          "number": 4,
+          "net": "AIN3",
+          "name": "A3",
+          "drill": 37.4013671875,
+          "diameter": 62.9921875
+        },
+        {
+          "x": 3890,
+          "y": 976.8505859375,
+          "number": 5,
+          "net": "V5",
+          "name": "5V",
+          "drill": 37.4013671875,
+          "diameter": 62.9921875
+        }
+      ],
+      "mechanical": [],
+      "angle": 0,
+      "family": "xh",
+      "mate": "XHP-5"
+    },
+    {
+      "ref": "J5",
+      "name": "B4B-XH-A",
+      "foot": "BL-XH-4P-P2.50",
+      "x": 3420,
+      "y": 1750,
+      "box": [
+        -134,
+        -245,
+        134,
+        245
+      ],
+      "pads": [
+        {
+          "x": 3420,
+          "y": 1602.3623046875,
+          "number": 1,
+          "net": "GND",
+          "name": "GND",
+          "drill": 37.4013671875,
+          "diameter": 62.9921875
+        },
+        {
+          "x": 3420,
+          "y": 1700.787109375,
+          "number": 2,
+          "net": "SDA",
+          "name": "SDA",
+          "drill": 37.4013671875,
+          "diameter": 62.9921875
+        },
+        {
+          "x": 3420,
+          "y": 1799.212890625,
+          "number": 3,
+          "net": "SCL",
+          "name": "SCL",
+          "drill": 37.4013671875,
+          "diameter": 62.9921875
+        },
+        {
+          "x": 3420,
+          "y": 1897.6376953125,
+          "number": 4,
+          "net": "V5",
+          "name": "5V",
+          "drill": 37.4013671875,
+          "diameter": 62.9921875
+        }
+      ],
+      "mechanical": [],
+      "angle": 0,
+      "family": "xh",
+      "mate": "XHP-4"
+    },
+    {
+      "ref": "J6",
+      "name": "GPIO",
+      "foot": "HDR-1X8-P100",
+      "x": 2030,
+      "y": 290,
+      "box": [
+        -400,
+        -50,
+        400,
+        50
+      ],
+      "pads": [
+        {
+          "x": 1680,
+          "y": 290,
+          "number": 1,
+          "net": "PD4",
+          "name": "PD4",
+          "drill": 40,
+          "diameter": 65
+        },
+        {
+          "x": 1780,
+          "y": 290,
+          "number": 2,
+          "net": "PD5",
+          "name": "PD5",
+          "drill": 40,
+          "diameter": 65
+        },
+        {
+          "x": 1880,
+          "y": 290,
+          "number": 3,
+          "net": "PD6",
+          "name": "PD6",
+          "drill": 40,
+          "diameter": 65
+        },
+        {
+          "x": 1980,
+          "y": 290,
+          "number": 4,
+          "net": "PD7",
+          "name": "PD7",
+          "drill": 40,
+          "diameter": 65
+        },
+        {
+          "x": 2080,
+          "y": 290,
+          "number": 5,
+          "net": "PB0",
+          "name": "PB0",
+          "drill": 40,
+          "diameter": 65
+        },
+        {
+          "x": 2180,
+          "y": 290,
+          "number": 6,
+          "net": "PB1",
+          "name": "PB1",
+          "drill": 40,
+          "diameter": 65
+        },
+        {
+          "x": 2280,
+          "y": 290,
+          "number": 7,
+          "net": "PB2",
+          "name": "PB2",
+          "drill": 40,
+          "diameter": 65
+        },
+        {
+          "x": 2380,
+          "y": 290,
+          "number": 8,
+          "net": "GND",
+          "name": "GND",
+          "drill": 40,
+          "diameter": 65
+        }
+      ],
+      "mechanical": [],
+      "angle": 0
+    }
+  ],
+  "widths": {
+    "D1_POS": 14,
+    "D0_NEG": 14,
+    "BUS12": 28,
+    "GND": 20,
+    "V5": 18,
+    "AVCC": 16,
+    "VIN": 24,
+    "FUSED": 24
+  },
+  "sequence": [
+    "XTAL1",
+    "XTAL2",
+    "VIN",
+    "FUSED",
+    "BUS12",
+    "AVCC",
+    "AREF",
+    "TEMP",
+    "SCK",
+    "MISO",
+    "MOSI",
+    "RESET",
+    "PD4",
+    "PD5",
+    "PD6",
+    "PD7",
+    "PB0",
+    "PB1",
+    "PB2",
+    "AIN1",
+    "AIN2",
+    "AIN3",
+    "SCL",
+    "SDA",
+    "DIR",
+    "TXD",
+    "RXD",
+    "GND",
+    "V5"
+  ],
+  "lockedTracks": [
+    {
+      "net": "D1_POS",
+      "layer": 1,
+      "width": 14,
+      "x1": 400,
+      "y1": 2185,
+      "x2": 530,
+      "y2": 2185
+    },
+    {
+      "net": "D1_POS",
+      "layer": 1,
+      "width": 14,
+      "x1": 530,
+      "y1": 2185,
+      "x2": 565,
+      "y2": 2220
+    },
+    {
+      "net": "D1_POS",
+      "layer": 1,
+      "width": 14,
+      "x1": 565,
+      "y1": 2220,
+      "x2": 1370,
+      "y2": 2220
+    },
+    {
+      "net": "D1_POS",
+      "layer": 1,
+      "width": 14,
+      "x1": 1370,
+      "y1": 2220,
+      "x2": 1690,
+      "y2": 2220
+    },
+    {
+      "net": "D1_POS",
+      "layer": 1,
+      "width": 14,
+      "x1": 1690,
+      "y1": 2220,
+      "x2": 1760,
+      "y2": 2150
+    },
+    {
+      "net": "D1_POS",
+      "layer": 1,
+      "width": 14,
+      "x1": 1760,
+      "y1": 2150,
+      "x2": 1760,
+      "y2": 2050
+    },
+    {
+      "net": "D1_POS",
+      "layer": 1,
+      "width": 14,
+      "x1": 1370,
+      "y1": 1900,
+      "x2": 1370,
+      "y2": 2220
+    },
+    {
+      "net": "D0_NEG",
+      "layer": 1,
+      "width": 14,
+      "x1": 400,
+      "y1": 2315,
+      "x2": 530,
+      "y2": 2315
+    },
+    {
+      "net": "D0_NEG",
+      "layer": 1,
+      "width": 14,
+      "x1": 530,
+      "y1": 2315,
+      "x2": 565,
+      "y2": 2280
+    },
+    {
+      "net": "D0_NEG",
+      "layer": 1,
+      "width": 14,
+      "x1": 565,
+      "y1": 2280,
+      "x2": 1270,
+      "y2": 2280
+    },
+    {
+      "net": "D0_NEG",
+      "layer": 1,
+      "width": 14,
+      "x1": 1270,
+      "y1": 2280,
+      "x2": 1690,
+      "y2": 2280
+    },
+    {
+      "net": "D0_NEG",
+      "layer": 1,
+      "width": 14,
+      "x1": 1690,
+      "y1": 2280,
+      "x2": 1760,
+      "y2": 2350
+    },
+    {
+      "net": "D0_NEG",
+      "layer": 1,
+      "width": 14,
+      "x1": 1760,
+      "y1": 2350,
+      "x2": 1760,
+      "y2": 2450
+    },
+    {
+      "net": "D0_NEG",
+      "layer": 2,
+      "width": 14,
+      "x1": 1270,
+      "y1": 1900,
+      "x2": 1270,
+      "y2": 2280
+    }
+  ],
+  "lockedVias": [
+    {
+      "x": 1270,
+      "y": 2280,
+      "net": "D0_NEG",
+      "diameter": 34,
+      "drill": 16
+    }
+  ],
+  "mounting": [
+    {
+      "x": 160,
+      "y": 160,
+      "drill": 126,
+      "keepout": 145,
+      "plated": false
+    },
+    {
+      "x": 160,
+      "y": 2990,
+      "drill": 126,
+      "keepout": 145,
+      "plated": false
+    },
+    {
+      "x": 4040,
+      "y": 160,
+      "drill": 126,
+      "keepout": 145,
+      "plated": false
+    },
+    {
+      "x": 4040,
+      "y": 2990,
+      "drill": 126,
+      "keepout": 145,
+      "plated": false
+    }
+  ],
+  "tracks": [
+    {
+      "net": "D1_POS",
+      "layer": 1,
+      "width": 14,
+      "x1": 400,
+      "y1": 2185,
+      "x2": 530,
+      "y2": 2185
+    },
+    {
+      "net": "D1_POS",
+      "layer": 1,
+      "width": 14,
+      "x1": 530,
+      "y1": 2185,
+      "x2": 565,
+      "y2": 2220
+    },
+    {
+      "net": "D1_POS",
+      "layer": 1,
+      "width": 14,
+      "x1": 565,
+      "y1": 2220,
+      "x2": 1370,
+      "y2": 2220
+    },
+    {
+      "net": "D1_POS",
+      "layer": 1,
+      "width": 14,
+      "x1": 1370,
+      "y1": 2220,
+      "x2": 1690,
+      "y2": 2220
+    },
+    {
+      "net": "D1_POS",
+      "layer": 1,
+      "width": 14,
+      "x1": 1690,
+      "y1": 2220,
+      "x2": 1760,
+      "y2": 2150
+    },
+    {
+      "net": "D1_POS",
+      "layer": 1,
+      "width": 14,
+      "x1": 1760,
+      "y1": 2150,
+      "x2": 1760,
+      "y2": 2050
+    },
+    {
+      "net": "D1_POS",
+      "layer": 1,
+      "width": 14,
+      "x1": 1370,
+      "y1": 1900,
+      "x2": 1370,
+      "y2": 2220
+    },
+    {
+      "net": "D0_NEG",
+      "layer": 1,
+      "width": 14,
+      "x1": 400,
+      "y1": 2315,
+      "x2": 530,
+      "y2": 2315
+    },
+    {
+      "net": "D0_NEG",
+      "layer": 1,
+      "width": 14,
+      "x1": 530,
+      "y1": 2315,
+      "x2": 565,
+      "y2": 2280
+    },
+    {
+      "net": "D0_NEG",
+      "layer": 1,
+      "width": 14,
+      "x1": 565,
+      "y1": 2280,
+      "x2": 1270,
+      "y2": 2280
+    },
+    {
+      "net": "D0_NEG",
+      "layer": 1,
+      "width": 14,
+      "x1": 1270,
+      "y1": 2280,
+      "x2": 1690,
+      "y2": 2280
+    },
+    {
+      "net": "D0_NEG",
+      "layer": 1,
+      "width": 14,
+      "x1": 1690,
+      "y1": 2280,
+      "x2": 1760,
+      "y2": 2350
+    },
+    {
+      "net": "D0_NEG",
+      "layer": 1,
+      "width": 14,
+      "x1": 1760,
+      "y1": 2350,
+      "x2": 1760,
+      "y2": 2450
+    },
+    {
+      "net": "D0_NEG",
+      "layer": 2,
+      "width": 14,
+      "x1": 1270,
+      "y1": 1900,
+      "x2": 1270,
+      "y2": 2280
+    },
+    {
+      "net": "XTAL1",
+      "width": 12,
+      "layer": 1,
+      "x1": 2160,
+      "y1": 1080,
+      "x2": 1870,
+      "y2": 1080
+    },
+    {
+      "net": "XTAL1",
+      "width": 12,
+      "layer": 1,
+      "x1": 1870,
+      "y1": 1080,
+      "x2": 1820,
+      "y2": 1130
+    },
+    {
+      "net": "XTAL1",
+      "width": 12,
+      "layer": 1,
+      "x1": 1820,
+      "y1": 1130,
+      "x2": 1770,
+      "y2": 1180
+    },
+    {
+      "net": "XTAL1",
+      "width": 12,
+      "layer": 1,
+      "x1": 1770,
+      "y1": 1180,
+      "x2": 1580,
+      "y2": 1180
+    },
+    {
+      "net": "XTAL2",
+      "width": 12,
+      "layer": 1,
+      "x1": 2160,
+      "y1": 980,
+      "x2": 1870,
+      "y2": 980
+    },
+    {
+      "net": "XTAL2",
+      "width": 12,
+      "layer": 1,
+      "x1": 1870,
+      "y1": 980,
+      "x2": 1820,
+      "y2": 930
+    },
+    {
+      "net": "XTAL2",
+      "width": 12,
+      "layer": 1,
+      "x1": 1820,
+      "y1": 930,
+      "x2": 1580,
+      "y2": 930
+    },
+    {
+      "net": "VIN",
+      "width": 24,
+      "layer": 2,
+      "x1": 700,
+      "y1": 480,
+      "x2": 470,
+      "y2": 480
+    },
+    {
+      "net": "VIN",
+      "width": 24,
+      "layer": 2,
+      "x1": 470,
+      "y1": 480,
+      "x2": 440,
+      "y2": 510
+    },
+    {
+      "net": "VIN",
+      "width": 24,
+      "layer": 2,
+      "x1": 440,
+      "y1": 510,
+      "x2": 380,
+      "y2": 510
+    },
+    {
+      "net": "VIN",
+      "width": 24,
+      "layer": 2,
+      "x1": 380,
+      "y1": 510,
+      "x2": 320,
+      "y2": 450
+    },
+    {
+      "net": "VIN",
+      "width": 24,
+      "layer": 1,
+      "x1": 700,
+      "y1": 480,
+      "x2": 850,
+      "y2": 630
+    },
+    {
+      "net": "VIN",
+      "width": 24,
+      "layer": 1,
+      "x1": 850,
+      "y1": 630,
+      "x2": 850,
+      "y2": 850
+    },
+    {
+      "net": "FUSED",
+      "width": 24,
+      "layer": 2,
+      "x1": 540,
+      "y1": 1160,
+      "x2": 350,
+      "y2": 970
+    },
+    {
+      "net": "FUSED",
+      "width": 24,
+      "layer": 2,
+      "x1": 350,
+      "y1": 970,
+      "x2": 350,
+      "y2": 850
+    },
+    {
+      "net": "BUS12",
+      "width": 28,
+      "layer": 1,
+      "x1": 400,
+      "y1": 1930,
+      "x2": 400,
+      "y2": 2060
+    },
+    {
+      "net": "BUS12",
+      "width": 28,
+      "layer": 2,
+      "x1": 400,
+      "y1": 1930,
+      "x2": 400,
+      "y2": 1220
+    },
+    {
+      "net": "BUS12",
+      "width": 28,
+      "layer": 2,
+      "x1": 400,
+      "y1": 1220,
+      "x2": 340,
+      "y2": 1160
+    },
+    {
+      "net": "AVCC",
+      "width": 16,
+      "layer": 2,
+      "x1": 2460,
+      "y1": 1080,
+      "x2": 2620,
+      "y2": 1080
+    },
+    {
+      "net": "AVCC",
+      "width": 16,
+      "layer": 2,
+      "x1": 2620,
+      "y1": 1080,
+      "x2": 2660,
+      "y2": 1120
+    },
+    {
+      "net": "AVCC",
+      "width": 16,
+      "layer": 1,
+      "x1": 2660,
+      "y1": 1120,
+      "x2": 2810,
+      "y2": 970
+    },
+    {
+      "net": "AVCC",
+      "width": 16,
+      "layer": 1,
+      "x1": 2810,
+      "y1": 970,
+      "x2": 2860,
+      "y2": 970
+    },
+    {
+      "net": "AREF",
+      "width": 12,
+      "layer": 1,
+      "x1": 2460,
+      "y1": 1180,
+      "x2": 2640,
+      "y2": 1180
+    },
+    {
+      "net": "AREF",
+      "width": 12,
+      "layer": 1,
+      "x1": 2640,
+      "y1": 1180,
+      "x2": 2730,
+      "y2": 1270
+    },
+    {
+      "net": "TEMP",
+      "width": 12,
+      "layer": 1,
+      "x1": 2460,
+      "y1": 1380,
+      "x2": 3400,
+      "y2": 1380
+    },
+    {
+      "net": "TEMP",
+      "width": 12,
+      "layer": 1,
+      "x1": 3400,
+      "y1": 1380,
+      "x2": 3430,
+      "y2": 1410
+    },
+    {
+      "net": "TEMP",
+      "width": 12,
+      "layer": 1,
+      "x1": 3430,
+      "y1": 1410,
+      "x2": 3500,
+      "y2": 1410
+    },
+    {
+      "net": "TEMP",
+      "width": 12,
+      "layer": 1,
+      "x1": 3500,
+      "y1": 1410,
+      "x2": 3550,
+      "y2": 1360
+    },
+    {
+      "net": "SCK",
+      "width": 12,
+      "layer": 1,
+      "x1": 2460,
+      "y1": 980,
+      "x2": 2870,
+      "y2": 570
+    },
+    {
+      "net": "SCK",
+      "width": 12,
+      "layer": 1,
+      "x1": 2870,
+      "y1": 570,
+      "x2": 2920,
+      "y2": 570
+    },
+    {
+      "net": "MISO",
+      "width": 12,
+      "layer": 2,
+      "x1": 2460,
+      "y1": 880,
+      "x2": 2710,
+      "y2": 880
+    },
+    {
+      "net": "MISO",
+      "width": 12,
+      "layer": 2,
+      "x1": 2710,
+      "y1": 880,
+      "x2": 2920,
+      "y2": 670
+    },
+    {
+      "net": "MOSI",
+      "width": 12,
+      "layer": 1,
+      "x1": 2460,
+      "y1": 780,
+      "x2": 2830,
+      "y2": 410
+    },
+    {
+      "net": "MOSI",
+      "width": 12,
+      "layer": 1,
+      "x1": 2830,
+      "y1": 410,
+      "x2": 3040,
+      "y2": 410
+    },
+    {
+      "net": "MOSI",
+      "width": 12,
+      "layer": 1,
+      "x1": 3040,
+      "y1": 410,
+      "x2": 3080,
+      "y2": 450
+    },
+    {
+      "net": "MOSI",
+      "width": 12,
+      "layer": 1,
+      "x1": 3080,
+      "y1": 450,
+      "x2": 3080,
+      "y2": 510
+    },
+    {
+      "net": "MOSI",
+      "width": 12,
+      "layer": 1,
+      "x1": 3080,
+      "y1": 510,
+      "x2": 3020,
+      "y2": 570
+    },
+    {
+      "net": "RESET",
+      "width": 12,
+      "layer": 2,
+      "x1": 2160,
+      "y1": 1880,
+      "x2": 2010,
+      "y2": 1730
+    },
+    {
+      "net": "RESET",
+      "width": 12,
+      "layer": 2,
+      "x1": 2010,
+      "y1": 1730,
+      "x2": 1900,
+      "y2": 1730
+    },
+    {
+      "net": "RESET",
+      "width": 12,
+      "layer": 1,
+      "x1": 2160,
+      "y1": 1880,
+      "x2": 2400,
+      "y2": 1640
+    },
+    {
+      "net": "RESET",
+      "width": 12,
+      "layer": 1,
+      "x1": 2400,
+      "y1": 1640,
+      "x2": 2400,
+      "y2": 870
+    },
+    {
+      "net": "RESET",
+      "width": 12,
+      "layer": 1,
+      "x1": 2400,
+      "y1": 870,
+      "x2": 2440,
+      "y2": 830
+    },
+    {
+      "net": "RESET",
+      "width": 12,
+      "layer": 1,
+      "x1": 2440,
+      "y1": 830,
+      "x2": 2560,
+      "y2": 830
+    },
+    {
+      "net": "RESET",
+      "width": 12,
+      "layer": 1,
+      "x1": 2560,
+      "y1": 830,
+      "x2": 2920,
+      "y2": 470
+    },
+    {
+      "net": "PD4",
+      "width": 12,
+      "layer": 2,
+      "x1": 2160,
+      "y1": 1380,
+      "x2": 2060,
+      "y2": 1280
+    },
+    {
+      "net": "PD4",
+      "width": 12,
+      "layer": 2,
+      "x1": 2060,
+      "y1": 1280,
+      "x2": 2060,
+      "y2": 670
+    },
+    {
+      "net": "PD4",
+      "width": 12,
+      "layer": 2,
+      "x1": 2060,
+      "y1": 670,
+      "x2": 1680,
+      "y2": 290
+    },
+    {
+      "net": "PD5",
+      "width": 12,
+      "layer": 1,
+      "x1": 2160,
+      "y1": 880,
+      "x2": 1780,
+      "y2": 500
+    },
+    {
+      "net": "PD5",
+      "width": 12,
+      "layer": 1,
+      "x1": 1780,
+      "y1": 500,
+      "x2": 1780,
+      "y2": 290
+    },
+    {
+      "net": "PD6",
+      "width": 12,
+      "layer": 1,
+      "x1": 2160,
+      "y1": 780,
+      "x2": 1880,
+      "y2": 500
+    },
+    {
+      "net": "PD6",
+      "width": 12,
+      "layer": 1,
+      "x1": 1880,
+      "y1": 500,
+      "x2": 1880,
+      "y2": 290
+    },
+    {
+      "net": "PD7",
+      "width": 12,
+      "layer": 2,
+      "x1": 2160,
+      "y1": 680,
+      "x2": 1980,
+      "y2": 500
+    },
+    {
+      "net": "PD7",
+      "width": 12,
+      "layer": 2,
+      "x1": 1980,
+      "y1": 500,
+      "x2": 1980,
+      "y2": 290
+    },
+    {
+      "net": "PB0",
+      "width": 12,
+      "layer": 2,
+      "x1": 2160,
+      "y1": 580,
+      "x2": 2160,
+      "y2": 370
+    },
+    {
+      "net": "PB0",
+      "width": 12,
+      "layer": 2,
+      "x1": 2160,
+      "y1": 370,
+      "x2": 2080,
+      "y2": 290
+    },
+    {
+      "net": "PB1",
+      "width": 12,
+      "layer": 2,
+      "x1": 2460,
+      "y1": 580,
+      "x2": 2180,
+      "y2": 300
+    },
+    {
+      "net": "PB1",
+      "width": 12,
+      "layer": 2,
+      "x1": 2180,
+      "y1": 300,
+      "x2": 2180,
+      "y2": 290
+    },
+    {
+      "net": "PB2",
+      "width": 12,
+      "layer": 1,
+      "x1": 2460,
+      "y1": 680,
+      "x2": 2280,
+      "y2": 500
+    },
+    {
+      "net": "PB2",
+      "width": 12,
+      "layer": 1,
+      "x1": 2280,
+      "y1": 500,
+      "x2": 2280,
+      "y2": 290
+    },
+    {
+      "net": "AIN1",
+      "width": 12,
+      "layer": 2,
+      "x1": 2460,
+      "y1": 1480,
+      "x2": 3060,
+      "y2": 1480
+    },
+    {
+      "net": "AIN1",
+      "width": 12,
+      "layer": 2,
+      "x1": 3060,
+      "y1": 1480,
+      "x2": 3860,
+      "y2": 680
+    },
+    {
+      "net": "AIN1",
+      "width": 12,
+      "layer": 2,
+      "x1": 3860,
+      "y1": 680,
+      "x2": 3890,
+      "y2": 680
+    },
+    {
+      "net": "AIN2",
+      "width": 12,
+      "layer": 2,
+      "x1": 2460,
+      "y1": 1580,
+      "x2": 3100,
+      "y2": 1580
+    },
+    {
+      "net": "AIN2",
+      "width": 12,
+      "layer": 2,
+      "x1": 3100,
+      "y1": 1580,
+      "x2": 3560,
+      "y2": 1120
+    },
+    {
+      "net": "AIN2",
+      "width": 12,
+      "layer": 2,
+      "x1": 3560,
+      "y1": 1120,
+      "x2": 3560,
+      "y2": 1080
+    },
+    {
+      "net": "AIN2",
+      "width": 12,
+      "layer": 2,
+      "x1": 3560,
+      "y1": 1080,
+      "x2": 3860,
+      "y2": 780
+    },
+    {
+      "net": "AIN2",
+      "width": 12,
+      "layer": 2,
+      "x1": 3860,
+      "y1": 780,
+      "x2": 3890,
+      "y2": 780
+    },
+    {
+      "net": "AIN3",
+      "width": 12,
+      "layer": 2,
+      "x1": 2460,
+      "y1": 1680,
+      "x2": 3060,
+      "y2": 1680
+    },
+    {
+      "net": "AIN3",
+      "width": 12,
+      "layer": 2,
+      "x1": 3060,
+      "y1": 1680,
+      "x2": 3590,
+      "y2": 1150
+    },
+    {
+      "net": "AIN3",
+      "width": 12,
+      "layer": 2,
+      "x1": 3590,
+      "y1": 1150,
+      "x2": 3630,
+      "y2": 1150
+    },
+    {
+      "net": "AIN3",
+      "width": 12,
+      "layer": 2,
+      "x1": 3630,
+      "y1": 1150,
+      "x2": 3890,
+      "y2": 890
+    },
+    {
+      "net": "AIN3",
+      "width": 12,
+      "layer": 2,
+      "x1": 3890,
+      "y1": 890,
+      "x2": 3890,
+      "y2": 880
+    },
+    {
+      "net": "SCL",
+      "width": 12,
+      "layer": 1,
+      "x1": 2460,
+      "y1": 1880,
+      "x2": 2760,
+      "y2": 1880
+    },
+    {
+      "net": "SCL",
+      "width": 12,
+      "layer": 1,
+      "x1": 2760,
+      "y1": 1880,
+      "x2": 2780,
+      "y2": 1900
+    },
+    {
+      "net": "SCL",
+      "width": 12,
+      "layer": 1,
+      "x1": 2780,
+      "y1": 1900,
+      "x2": 3010,
+      "y2": 1900
+    },
+    {
+      "net": "SCL",
+      "width": 12,
+      "layer": 1,
+      "x1": 3010,
+      "y1": 1900,
+      "x2": 3110,
+      "y2": 1800
+    },
+    {
+      "net": "SCL",
+      "width": 12,
+      "layer": 1,
+      "x1": 3110,
+      "y1": 1800,
+      "x2": 3420,
+      "y2": 1800
+    },
+    {
+      "net": "SDA",
+      "width": 12,
+      "layer": 2,
+      "x1": 2460,
+      "y1": 1780,
+      "x2": 2750,
+      "y2": 1780
+    },
+    {
+      "net": "SDA",
+      "width": 12,
+      "layer": 2,
+      "x1": 2750,
+      "y1": 1780,
+      "x2": 2780,
+      "y2": 1750
+    },
+    {
+      "net": "SDA",
+      "width": 12,
+      "layer": 1,
+      "x1": 2780,
+      "y1": 1750,
+      "x2": 3010,
+      "y2": 1750
+    },
+    {
+      "net": "SDA",
+      "width": 12,
+      "layer": 1,
+      "x1": 3010,
+      "y1": 1750,
+      "x2": 3060,
+      "y2": 1700
+    },
+    {
+      "net": "SDA",
+      "width": 12,
+      "layer": 1,
+      "x1": 3060,
+      "y1": 1700,
+      "x2": 3420,
+      "y2": 1700
+    },
+    {
+      "net": "DIR",
+      "width": 12,
+      "layer": 1,
+      "x1": 2160,
+      "y1": 1580,
+      "x2": 1520,
+      "y2": 1580
+    },
+    {
+      "net": "DIR",
+      "width": 12,
+      "layer": 1,
+      "x1": 1520,
+      "y1": 1580,
+      "x2": 1490,
+      "y2": 1550
+    },
+    {
+      "net": "DIR",
+      "width": 12,
+      "layer": 1,
+      "x1": 1490,
+      "y1": 1550,
+      "x2": 1420,
+      "y2": 1550
+    },
+    {
+      "net": "DIR",
+      "width": 12,
+      "layer": 1,
+      "x1": 1420,
+      "y1": 1550,
+      "x2": 1370,
+      "y2": 1600
+    },
+    {
+      "net": "DIR",
+      "width": 12,
+      "layer": 1,
+      "x1": 1370,
+      "y1": 1600,
+      "x2": 1270,
+      "y2": 1600
+    },
+    {
+      "net": "DIR",
+      "width": 12,
+      "layer": 1,
+      "x1": 1270,
+      "y1": 1600,
+      "x2": 1020,
+      "y2": 1350
+    },
+    {
+      "net": "DIR",
+      "width": 12,
+      "layer": 1,
+      "x1": 1020,
+      "y1": 1350,
+      "x2": 930,
+      "y2": 1350
+    },
+    {
+      "net": "TXD",
+      "width": 12,
+      "layer": 2,
+      "x1": 2160,
+      "y1": 1680,
+      "x2": 2080,
+      "y2": 1600
+    },
+    {
+      "net": "TXD",
+      "width": 12,
+      "layer": 2,
+      "x1": 2080,
+      "y1": 1600,
+      "x2": 1470,
+      "y2": 1600
+    },
+    {
+      "net": "RXD",
+      "width": 12,
+      "layer": 2,
+      "x1": 2160,
+      "y1": 1780,
+      "x2": 2040,
+      "y2": 1660
+    },
+    {
+      "net": "RXD",
+      "width": 12,
+      "layer": 2,
+      "x1": 2040,
+      "y1": 1660,
+      "x2": 1230,
+      "y2": 1660
+    },
+    {
+      "net": "RXD",
+      "width": 12,
+      "layer": 2,
+      "x1": 1230,
+      "y1": 1660,
+      "x2": 1170,
+      "y2": 1600
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 1,
+      "x1": 400,
+      "y1": 2440,
+      "x2": 400,
+      "y2": 2570
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 400,
+      "y1": 2440,
+      "x2": 870,
+      "y2": 1970
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 870,
+      "y1": 1970,
+      "x2": 870,
+      "y2": 1780
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 870,
+      "y1": 1780,
+      "x2": 930,
+      "y2": 1720
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 930,
+      "y1": 1720,
+      "x2": 1230,
+      "y2": 1420
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 1230,
+      "y1": 1420,
+      "x2": 1230,
+      "y2": 1350
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 1,
+      "x1": 1230,
+      "y1": 1350,
+      "x2": 1500,
+      "y2": 1080
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 1,
+      "x1": 1500,
+      "y1": 1080,
+      "x2": 1580,
+      "y2": 1080
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 1,
+      "x1": 1520,
+      "y1": 1080,
+      "x2": 1520,
+      "y2": 890
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 1,
+      "x1": 1520,
+      "y1": 890,
+      "x2": 1580,
+      "y2": 830
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 1580,
+      "y1": 1080,
+      "x2": 1690,
+      "y2": 1190
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 1690,
+      "y1": 1190,
+      "x2": 2000,
+      "y2": 1190
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 2000,
+      "y1": 1190,
+      "x2": 2010,
+      "y2": 1180
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 1,
+      "x1": 2010,
+      "y1": 1180,
+      "x2": 2160,
+      "y2": 1180
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 1940,
+      "y1": 1190,
+      "x2": 1940,
+      "y2": 1450
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 2160,
+      "y1": 1180,
+      "x2": 2260,
+      "y2": 1280
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 2260,
+      "y1": 1280,
+      "x2": 2460,
+      "y2": 1280
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 2460,
+      "y1": 1280,
+      "x2": 2560,
+      "y2": 1180
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 2560,
+      "y1": 1180,
+      "x2": 2680,
+      "y2": 1180
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 2680,
+      "y1": 1180,
+      "x2": 2720,
+      "y2": 1140
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 2720,
+      "y1": 1140,
+      "x2": 2720,
+      "y2": 1080
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 2720,
+      "y1": 1080,
+      "x2": 2660,
+      "y2": 1020
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 2710,
+      "y1": 1150,
+      "x2": 2830,
+      "y2": 1270
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 1580,
+      "y1": 830,
+      "x2": 1260,
+      "y2": 510
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 1260,
+      "y1": 510,
+      "x2": 1260,
+      "y2": 450
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 1,
+      "x1": 1260,
+      "y1": 450,
+      "x2": 1200,
+      "y2": 390
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 1,
+      "x1": 1200,
+      "y1": 390,
+      "x2": 890,
+      "y2": 390
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 1,
+      "x1": 890,
+      "y1": 390,
+      "x2": 800,
+      "y2": 480
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 800,
+      "y1": 480,
+      "x2": 740,
+      "y2": 420
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 740,
+      "y1": 420,
+      "x2": 450,
+      "y2": 420
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 450,
+      "y1": 420,
+      "x2": 420,
+      "y2": 450
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 1070,
+      "y1": 1580,
+      "x2": 1330,
+      "y2": 1840
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 1330,
+      "y1": 1840,
+      "x2": 1410,
+      "y2": 1840
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 1410,
+      "y1": 1840,
+      "x2": 1470,
+      "y2": 1900
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 2690,
+      "y1": 1050,
+      "x2": 3010,
+      "y2": 730
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 3010,
+      "y1": 730,
+      "x2": 3040,
+      "y2": 730
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 3040,
+      "y1": 730,
+      "x2": 3080,
+      "y2": 690
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 3080,
+      "y1": 690,
+      "x2": 3080,
+      "y2": 530
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 3080,
+      "y1": 530,
+      "x2": 3020,
+      "y2": 470
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 3020,
+      "y1": 470,
+      "x2": 2840,
+      "y2": 290
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 2840,
+      "y1": 290,
+      "x2": 2380,
+      "y2": 290
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 2,
+      "x1": 2830,
+      "y1": 1270,
+      "x2": 3000,
+      "y2": 1440
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 1,
+      "x1": 3000,
+      "y1": 1440,
+      "x2": 3160,
+      "y2": 1600
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 1,
+      "x1": 3160,
+      "y1": 1600,
+      "x2": 3420,
+      "y2": 1600
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 1,
+      "x1": 3420,
+      "y1": 1600,
+      "x2": 3650,
+      "y2": 1370
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 1,
+      "x1": 3650,
+      "y1": 1370,
+      "x2": 3650,
+      "y2": 1360
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 1,
+      "x1": 3650,
+      "y1": 1360,
+      "x2": 3650,
+      "y2": 1140
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 1,
+      "x1": 3650,
+      "y1": 1140,
+      "x2": 3610,
+      "y2": 1100
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 1,
+      "x1": 3610,
+      "y1": 1100,
+      "x2": 3830,
+      "y2": 880
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 1,
+      "x1": 3830,
+      "y1": 880,
+      "x2": 3830,
+      "y2": 640
+    },
+    {
+      "net": "GND",
+      "width": 20,
+      "layer": 1,
+      "x1": 3830,
+      "y1": 640,
+      "x2": 3890,
+      "y2": 580
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 1,
+      "x1": 2160,
+      "y1": 1280,
+      "x2": 2010,
+      "y2": 1280
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 2,
+      "x1": 2160,
+      "y1": 1280,
+      "x2": 2220,
+      "y2": 1340
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 2,
+      "x1": 2220,
+      "y1": 1340,
+      "x2": 2220,
+      "y2": 1900
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 2,
+      "x1": 2220,
+      "y1": 1900,
+      "x2": 2090,
+      "y2": 2030
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 2,
+      "x1": 2090,
+      "y1": 2030,
+      "x2": 1900,
+      "y2": 2030
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 1,
+      "x1": 1900,
+      "y1": 2030,
+      "x2": 1710,
+      "y2": 1840
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 1,
+      "x1": 1710,
+      "y1": 1840,
+      "x2": 1230,
+      "y2": 1840
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 1,
+      "x1": 1230,
+      "y1": 1840,
+      "x2": 1170,
+      "y2": 1900
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 2,
+      "x1": 1170,
+      "y1": 1900,
+      "x2": 1010,
+      "y2": 1900
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 2,
+      "x1": 1010,
+      "y1": 1900,
+      "x2": 930,
+      "y2": 1820
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 2,
+      "x1": 2220,
+      "y1": 1900,
+      "x2": 2400,
+      "y2": 1900
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 2,
+      "x1": 2400,
+      "y1": 1900,
+      "x2": 2460,
+      "y2": 1960
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 2,
+      "x1": 2460,
+      "y1": 1960,
+      "x2": 2840,
+      "y2": 1960
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 2,
+      "x1": 2840,
+      "y1": 1960,
+      "x2": 3490,
+      "y2": 1310
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 1,
+      "x1": 3490,
+      "y1": 1310,
+      "x2": 3490,
+      "y2": 1140
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 1,
+      "x1": 3490,
+      "y1": 1140,
+      "x2": 3020,
+      "y2": 670
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 1,
+      "x1": 3240,
+      "y1": 890,
+      "x2": 3160,
+      "y2": 970
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 1,
+      "x1": 3480,
+      "y1": 1130,
+      "x2": 3510,
+      "y2": 1100
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 2,
+      "x1": 3440,
+      "y1": 1360,
+      "x2": 3450,
+      "y2": 1360
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 2,
+      "x1": 3490,
+      "y1": 1310,
+      "x2": 3620,
+      "y2": 1180
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 2,
+      "x1": 3620,
+      "y1": 1180,
+      "x2": 3690,
+      "y2": 1180
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 2,
+      "x1": 3690,
+      "y1": 1180,
+      "x2": 3890,
+      "y2": 980
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 2,
+      "x1": 3060,
+      "y1": 1740,
+      "x2": 3070,
+      "y2": 1740
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 2,
+      "x1": 3070,
+      "y1": 1740,
+      "x2": 3080,
+      "y2": 1750
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 2,
+      "x1": 2990,
+      "y1": 1810,
+      "x2": 3080,
+      "y2": 1900
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 2,
+      "x1": 3080,
+      "y1": 1900,
+      "x2": 3420,
+      "y2": 1900
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 1,
+      "x1": 930,
+      "y1": 1820,
+      "x2": 870,
+      "y2": 1760
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 1,
+      "x1": 870,
+      "y1": 1760,
+      "x2": 870,
+      "y2": 910
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 1,
+      "x1": 870,
+      "y1": 910,
+      "x2": 1160,
+      "y2": 620
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 1,
+      "x1": 1160,
+      "y1": 620,
+      "x2": 1160,
+      "y2": 450
+    },
+    {
+      "net": "V5",
+      "width": 18,
+      "layer": 1,
+      "x1": 1160,
+      "y1": 480,
+      "x2": 900,
+      "y2": 480
+    },
+    {
+      "net": "RUN",
+      "width": 12,
+      "layer": 1,
+      "x1": 2160,
+      "y1": 1480,
+      "x2": 1980,
+      "y2": 1480
+    },
+    {
+      "net": "RUN",
+      "width": 12,
+      "layer": 1,
+      "x1": 1980,
+      "y1": 1480,
+      "x2": 1960,
+      "y2": 1500
+    },
+    {
+      "net": "RUN",
+      "width": 12,
+      "layer": 1,
+      "x1": 1960,
+      "y1": 1500,
+      "x2": 1580,
+      "y2": 1500
+    },
+    {
+      "net": "RUN",
+      "width": 12,
+      "layer": 1,
+      "x1": 1580,
+      "y1": 1500,
+      "x2": 1520,
+      "y2": 1440
+    },
+    {
+      "net": "LED",
+      "width": 12,
+      "layer": 1,
+      "x1": 1720,
+      "y1": 1440,
+      "x2": 1830,
+      "y2": 1440
+    },
+    {
+      "net": "LED",
+      "width": 12,
+      "layer": 1,
+      "x1": 1830,
+      "y1": 1440,
+      "x2": 1840,
+      "y2": 1450
+    }
+  ],
+  "vias": [
+    {
+      "x": 1270,
+      "y": 2280,
+      "net": "D0_NEG",
+      "diameter": 34,
+      "drill": 16
+    },
+    {
+      "net": "GND",
+      "x": 3000,
+      "y": 1440,
+      "diameter": 34,
+      "drill": 16
+    },
+    {
+      "net": "V5",
+      "x": 3490,
+      "y": 1310,
+      "diameter": 34,
+      "drill": 16
+    }
+  ],
+  "stats": [
+    {
+      "net": "XTAL1",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "Y1.1",
+          "steps": 34
+        },
+        {
+          "to": "C6.1",
+          "steps": 24
+        }
+      ],
+      "visited": 474
+    },
+    {
+      "net": "XTAL2",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "Y1.2",
+          "steps": 34
+        },
+        {
+          "to": "C7.1",
+          "steps": 24
+        }
+      ],
+      "visited": 385
+    },
+    {
+      "net": "VIN",
+      "trace": 24,
+      "paths": [
+        {
+          "to": "C1.1",
+          "steps": 38
+        },
+        {
+          "to": "D1.1",
+          "steps": 37
+        }
+      ],
+      "visited": 1840
+    },
+    {
+      "net": "FUSED",
+      "trace": 24,
+      "paths": [
+        {
+          "to": "D1.2",
+          "steps": 31
+        }
+      ],
+      "visited": 506
+    },
+    {
+      "net": "BUS12",
+      "trace": 28,
+      "paths": [
+        {
+          "to": "J1.2",
+          "steps": 13
+        },
+        {
+          "to": "F1.1",
+          "steps": 77
+        }
+      ],
+      "visited": 536
+    },
+    {
+      "net": "AVCC",
+      "trace": 16,
+      "paths": [
+        {
+          "to": "C5.1",
+          "steps": 20
+        },
+        {
+          "to": "FB1.1",
+          "steps": 20
+        }
+      ],
+      "visited": 344
+    },
+    {
+      "net": "AREF",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "C9.1",
+          "steps": 27
+        }
+      ],
+      "visited": 267
+    },
+    {
+      "net": "TEMP",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "U4.2",
+          "steps": 109
+        }
+      ],
+      "visited": 3992
+    },
+    {
+      "net": "SCK",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "J3.3",
+          "steps": 46
+        }
+      ],
+      "visited": 131
+    },
+    {
+      "net": "MISO",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "J3.1",
+          "steps": 46
+        }
+      ],
+      "visited": 257
+    },
+    {
+      "net": "MOSI",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "J3.4",
+          "steps": 74
+        }
+      ],
+      "visited": 5690
+    },
+    {
+      "net": "RESET",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "R1.1",
+          "steps": 26
+        },
+        {
+          "to": "J3.5",
+          "steps": 153
+        }
+      ],
+      "visited": 13164
+    },
+    {
+      "net": "PD4",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "J6.1",
+          "steps": 109
+        }
+      ],
+      "visited": 2428
+    },
+    {
+      "net": "PD5",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "J6.2",
+          "steps": 59
+        }
+      ],
+      "visited": 113
+    },
+    {
+      "net": "PD6",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "J6.3",
+          "steps": 49
+        }
+      ],
+      "visited": 155
+    },
+    {
+      "net": "PD7",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "J6.4",
+          "steps": 39
+        }
+      ],
+      "visited": 545
+    },
+    {
+      "net": "PB0",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "J6.5",
+          "steps": 29
+        }
+      ],
+      "visited": 275
+    },
+    {
+      "net": "PB1",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "J6.6",
+          "steps": 29
+        }
+      ],
+      "visited": 79
+    },
+    {
+      "net": "PB2",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "J6.7",
+          "steps": 39
+        }
+      ],
+      "visited": 422
+    },
+    {
+      "net": "AIN1",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "J4.2",
+          "steps": 143
+        }
+      ],
+      "visited": 4876
+    },
+    {
+      "net": "AIN2",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "J4.3",
+          "steps": 147
+        }
+      ],
+      "visited": 4891
+    },
+    {
+      "net": "AIN3",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "J4.4",
+          "steps": 144
+        }
+      ],
+      "visited": 5067
+    },
+    {
+      "net": "SCL",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "R5.1",
+          "steps": 32
+        },
+        {
+          "to": "J5.3",
+          "steps": 64
+        }
+      ],
+      "visited": 1077
+    },
+    {
+      "net": "SDA",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "R6.1",
+          "steps": 32
+        },
+        {
+          "to": "J5.2",
+          "steps": 64
+        }
+      ],
+      "visited": 963
+    },
+    {
+      "net": "DIR",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "U2.3",
+          "steps": 79
+        },
+        {
+          "to": "U2.2",
+          "steps": 10
+        },
+        {
+          "to": "R2.1",
+          "steps": 34
+        }
+      ],
+      "visited": 3271
+    },
+    {
+      "net": "TXD",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "U2.4",
+          "steps": 69
+        }
+      ],
+      "visited": 553
+    },
+    {
+      "net": "RXD",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "U2.1",
+          "steps": 99
+        }
+      ],
+      "visited": 1865
+    },
+    {
+      "net": "GND",
+      "trace": 20,
+      "paths": [
+        {
+          "to": "J1.6",
+          "steps": 13
+        },
+        {
+          "to": "C3.2",
+          "steps": 72
+        },
+        {
+          "to": "R2.2",
+          "steps": 37
+        },
+        {
+          "to": "C6.2",
+          "steps": 35
+        },
+        {
+          "to": "C7.2",
+          "steps": 25
+        },
+        {
+          "to": "C4.2",
+          "steps": 43
+        },
+        {
+          "to": "U1.8",
+          "steps": 15
+        },
+        {
+          "to": "D2.2",
+          "steps": 26
+        },
+        {
+          "to": "U1.22",
+          "steps": 30
+        },
+        {
+          "to": "C5.2",
+          "steps": 38
+        },
+        {
+          "to": "C9.2",
+          "steps": 12
+        },
+        {
+          "to": "C2.2",
+          "steps": 38
+        },
+        {
+          "to": "U3.2",
+          "steps": 46
+        },
+        {
+          "to": "C1.2",
+          "steps": 38
+        },
+        {
+          "to": "U2.5",
+          "steps": 40
+        },
+        {
+          "to": "J3.6",
+          "steps": 61
+        },
+        {
+          "to": "J6.8",
+          "steps": 64
+        },
+        {
+          "to": "J5.1",
+          "steps": 60
+        },
+        {
+          "to": "U4.3",
+          "steps": 24
+        },
+        {
+          "to": "C8.2",
+          "steps": 26
+        },
+        {
+          "to": "J4.1",
+          "steps": 52
+        }
+      ],
+      "visited": 17012
+    },
+    {
+      "net": "V5",
+      "trace": 18,
+      "paths": [
+        {
+          "to": "C4.1",
+          "steps": 15
+        },
+        {
+          "to": "R1.2",
+          "steps": 94
+        },
+        {
+          "to": "U2.8",
+          "steps": 73
+        },
+        {
+          "to": "C3.1",
+          "steps": 24
+        },
+        {
+          "to": "J3.2",
+          "steps": 192
+        },
+        {
+          "to": "FB1.2",
+          "steps": 8
+        },
+        {
+          "to": "C8.1",
+          "steps": 3
+        },
+        {
+          "to": "U4.1",
+          "steps": 1
+        },
+        {
+          "to": "J4.5",
+          "steps": 40
+        },
+        {
+          "to": "R6.2",
+          "steps": 2
+        },
+        {
+          "to": "R5.2",
+          "steps": 9
+        },
+        {
+          "to": "J5.4",
+          "steps": 34
+        },
+        {
+          "to": "C2.1",
+          "steps": 137
+        },
+        {
+          "to": "U3.3",
+          "steps": 26
+        }
+      ],
+      "visited": 65913
+    },
+    {
+      "net": "RUN",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "R4.1",
+          "steps": 64
+        }
+      ],
+      "visited": 1351
+    },
+    {
+      "net": "LED",
+      "trace": 12,
+      "paths": [
+        {
+          "to": "D2.1",
+          "steps": 12
+        }
+      ],
+      "visited": 60
+    }
+  ],
+  "audit": {
+    "passed": true,
+    "components": 29,
+    "pads": 111,
+    "nets": 33,
+    "mechanical": 5,
+    "segments": 196,
+    "vias": 3,
+    "copperLengthMil": 46062.787,
+    "clearanceMil": 13.497,
+    "edgeMil": 97,
+    "holeToCopperMil": 57.731,
+    "drillGapMil": 40.031
+  },
+  "comparison": {
+    "selected": 3,
+    "trials": [
+      {
+        "sequence": [
+          "XTAL1",
+          "XTAL2",
+          "AVCC",
+          "AREF",
+          "TEMP",
+          "DIR",
+          "TXD",
+          "RXD",
+          "VIN",
+          "FUSED",
+          "BUS12",
+          "SCK",
+          "MISO",
+          "MOSI",
+          "RESET",
+          "GND",
+          "V5"
+        ],
+        "penalty": 82248,
+        "supplyMil": 18828,
+        "sensitiveVias": 2,
+        "vias": 9,
+        "lengthMil": 47331.538,
+        "segments": 211
+      },
+      {
+        "sequence": [
+          "XTAL1",
+          "XTAL2",
+          "VIN",
+          "FUSED",
+          "BUS12",
+          "SCK",
+          "MISO",
+          "MOSI",
+          "RESET",
+          "GND",
+          "V5",
+          "PD4",
+          "PD5",
+          "PD6",
+          "PD7",
+          "PB0",
+          "PB1",
+          "PB2",
+          "AVCC",
+          "AREF",
+          "TEMP",
+          "DIR",
+          "TXD",
+          "RXD",
+          "AIN1",
+          "AIN2",
+          "AIN3",
+          "SCL",
+          "SDA"
+        ],
+        "penalty": 79130,
+        "supplyMil": 18590,
+        "sensitiveVias": 0,
+        "vias": 7,
+        "lengthMil": 47917.224,
+        "segments": 221
+      },
+      {
+        "sequence": [
+          "XTAL1",
+          "XTAL2",
+          "VIN",
+          "FUSED",
+          "BUS12",
+          "AVCC",
+          "AREF",
+          "TEMP",
+          "SCK",
+          "MISO",
+          "MOSI",
+          "RESET",
+          "PD4",
+          "PD5",
+          "PD6",
+          "PD7",
+          "PB0",
+          "PB1",
+          "PB2",
+          "DIR",
+          "TXD",
+          "RXD",
+          "GND",
+          "V5",
+          "AIN1",
+          "AIN2",
+          "AIN3",
+          "SCL",
+          "SDA"
+        ],
+        "penalty": 77652,
+        "supplyMil": 18401,
+        "sensitiveVias": 1,
+        "vias": 5,
+        "lengthMil": 46690.289,
+        "segments": 200
+      },
+      {
+        "sequence": [
+          "XTAL1",
+          "XTAL2",
+          "VIN",
+          "FUSED",
+          "BUS12",
+          "AVCC",
+          "AREF",
+          "TEMP",
+          "SCK",
+          "MISO",
+          "MOSI",
+          "RESET",
+          "PD4",
+          "PD5",
+          "PD6",
+          "PD7",
+          "PB0",
+          "PB1",
+          "PB2",
+          "AIN1",
+          "AIN2",
+          "AIN3",
+          "SCL",
+          "SDA",
+          "DIR",
+          "TXD",
+          "RXD",
+          "GND",
+          "V5"
+        ],
+        "penalty": 76859,
+        "supplyMil": 18189,
+        "sensitiveVias": 2,
+        "vias": 3,
+        "lengthMil": 46062.787,
+        "segments": 196
+      }
+    ]
+  }
+}

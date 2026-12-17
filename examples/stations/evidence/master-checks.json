@@ -1,0 +1,239 @@
+{
+  "format": {
+    "sch/Interface/Interface.ecfg": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "sch/Interface/P1.esch2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "pcb/PCB1.epcb2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    }
+  },
+  "proof": {
+    "version": "4.1.128.eafc08c8",
+    "mode": "OFFLINE",
+    "editor": "4.1.128",
+    "pages": 1,
+    "consistent": true,
+    "sessionClosed": true,
+    "before": {
+      "files": {
+        "BL-field-master.eprj3": "f236ef123590df488f93add15b41e56d376ff26d629d5cd774fb566281320be8",
+        "pcb/PCB1.epcb2": "255eeff5de3de071e44063e9aee0367edd1a907c658c6756e6bd0736e8ebc95a",
+        "sch/Interface/Interface.ecfg": "193259ff325d09fa66cba91806e98e53f186b07b9beee086668835063838fc9f",
+        "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sch/Interface/P1.esch2": "550112039c59aabb719ca4de6f8f626c382adc071cfe79c402728b06ef6bcc54"
+      },
+      "sha256": "6cad7531cddc6e8461f5b7b7a6aa2e43a22002a272ee87c293fa1c692b332c6e"
+    },
+    "after": {
+      "files": {
+        "BL-field-master.eprj3": "f236ef123590df488f93add15b41e56d376ff26d629d5cd774fb566281320be8",
+        "pcb/PCB1.epcb2": "255eeff5de3de071e44063e9aee0367edd1a907c658c6756e6bd0736e8ebc95a",
+        "sch/Interface/Interface.ecfg": "193259ff325d09fa66cba91806e98e53f186b07b9beee086668835063838fc9f",
+        "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sch/Interface/P1.esch2": "550112039c59aabb719ca4de6f8f626c382adc071cfe79c402728b06ef6bcc54"
+      },
+      "sha256": "6cad7531cddc6e8461f5b7b7a6aa2e43a22002a272ee87c293fa1c692b332c6e"
+    },
+    "sourceUnchanged": true
+  },
+  "drc": {
+    "schematic": {
+      "count": 0,
+      "passed": true
+    },
+    "pcb": {
+      "count": 0,
+      "passed": true
+    }
+  },
+  "pads": {
+    "electrical": 113,
+    "locating": 1,
+    "mounting": 4
+  },
+  "matching": true,
+  "kind": "master",
+  "netlistSha256": "a63c46c619a995e2809cc7ddbe8b089e0d21367aa365e8b3a7a31f84ff3f89f2",
+  "geometrySha256": "0e35a840bc92f3b179e99a18d4fe18c9b0378789b4fd112a915e04f24318852a",
+  "audit": {
+    "passed": true,
+    "components": 30,
+    "pads": 113,
+    "nets": 33,
+    "mechanical": 5,
+    "segments": 222,
+    "vias": 10,
+    "copperLengthMil": 54091.538,
+    "clearanceMil": 13.497,
+    "edgeMil": 97,
+    "holeToCopperMil": 19.252,
+    "drillGapMil": 40.569
+  },
+  "comparison": {
+    "selected": 1,
+    "trials": [
+      {
+        "sequence": [
+          "XTAL1",
+          "XTAL2",
+          "AVCC",
+          "AREF",
+          "TEMP",
+          "DIR",
+          "TXD",
+          "RXD",
+          "VIN",
+          "FUSED",
+          "BUS12",
+          "SCK",
+          "MISO",
+          "MOSI",
+          "RESET",
+          "GND",
+          "V5"
+        ],
+        "penalty": 96840,
+        "supplyMil": 22943,
+        "sensitiveVias": 3,
+        "vias": 10,
+        "lengthMil": 54429.112,
+        "segments": 213
+      },
+      {
+        "sequence": [
+          "XTAL1",
+          "XTAL2",
+          "VIN",
+          "FUSED",
+          "BUS12",
+          "SCK",
+          "MISO",
+          "MOSI",
+          "RESET",
+          "GND",
+          "V5",
+          "PD4",
+          "PD5",
+          "PD6",
+          "PD7",
+          "PB0",
+          "PB1",
+          "PB2",
+          "AVCC",
+          "AREF",
+          "TEMP",
+          "DIR",
+          "TXD",
+          "RXD",
+          "AIN1",
+          "AIN2",
+          "AIN3",
+          "SCL",
+          "SDA"
+        ],
+        "penalty": 92248,
+        "supplyMil": 22430,
+        "sensitiveVias": 0,
+        "vias": 10,
+        "lengthMil": 54091.538,
+        "segments": 222
+      },
+      {
+        "sequence": [
+          "XTAL1",
+          "XTAL2",
+          "VIN",
+          "FUSED",
+          "BUS12",
+          "AVCC",
+          "AREF",
+          "TEMP",
+          "SCK",
+          "MISO",
+          "MOSI",
+          "RESET",
+          "PD4",
+          "PD5",
+          "PD6",
+          "PD7",
+          "PB0",
+          "PB1",
+          "PB2",
+          "DIR",
+          "TXD",
+          "RXD",
+          "GND",
+          "V5",
+          "AIN1",
+          "AIN2",
+          "AIN3",
+          "SCL",
+          "SDA"
+        ],
+        "penalty": 92349,
+        "supplyMil": 22288,
+        "sensitiveVias": 2,
+        "vias": 7,
+        "lengthMil": 53656.98,
+        "segments": 207
+      },
+      {
+        "sequence": [
+          "XTAL1",
+          "XTAL2",
+          "VIN",
+          "FUSED",
+          "BUS12",
+          "AVCC",
+          "AREF",
+          "TEMP",
+          "SCK",
+          "MISO",
+          "MOSI",
+          "RESET",
+          "PD4",
+          "PD5",
+          "PD6",
+          "PD7",
+          "PB0",
+          "PB1",
+          "PB2",
+          "AIN1",
+          "AIN2",
+          "AIN3",
+          "SCL",
+          "SDA",
+          "DIR",
+          "TXD",
+          "RXD",
+          "GND",
+          "V5"
+        ],
+        "penalty": 94954,
+        "supplyMil": 22049,
+        "sensitiveVias": 5,
+        "vias": 7,
+        "lengthMil": 53002.909,
+        "segments": 206
+      }
+    ]
+  }
+}

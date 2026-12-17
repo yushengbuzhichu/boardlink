@@ -47,6 +47,18 @@ node bin/boardlink.mjs serve --open
 
 退出码 0 表示通过，1 表示操作失败，2 表示发现冲突，3 表示待确认。可用 `--out 新目录` 导出配置、CSV 和可打印 HTML 报告。双板与整机均可加 `--native` 读取配套样板。工程是可编辑、已布线的接口验证板，未装配通电。通过仅说明已声明规则得到满足。
 
+## 三站 RS-485 温度采集
+
+控制柜主站经中间测温点连接末站，电源和数据共用六芯线束。三份原创工程包括 ATmega328P、半双工收发器、温度传感器、本地降压、保护、时钟和 ISP。共 88 个器件、339 个电气焊盘，首尾有终端电阻，中间站用 A、B 两种机械键位区分进出线。
+
+```sh
+node scripts/build-stations.mjs --native --read examples/stations --out reports/field-reread
+```
+
+[查看三份可编辑工程、原理图与 PCB 实读证据](docs/stations.md)。也可去掉 `--read examples/stations` 在新目录从零生成。六项 DRC 和两侧网表已核对，尚未打样或实机通信。
+
+![中间站实际 PCB 画布](examples/stations/evidence/relay-pcb.png)
+
 ## 断一芯之后还能连通吗
 
 巡检小车驱动端有两根地线，但上游 H1 第 2 芯仍是单点。换上九芯主控和转接板，回地可承受任意一芯断开。整束 H1 或 H2 脱落仍会失联。打开「断线容错」点选线芯，查看绕行路径或分离两端。参见[两版装配、专业版实读报告与独立核验](docs/resilience.md)。

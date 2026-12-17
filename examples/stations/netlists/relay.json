@@ -1,0 +1,668 @@
+{
+  "version": "2.0.0",
+  "components": [
+    {
+      "designator": "J1",
+      "pins": [
+        {
+          "number": "1",
+          "net": "BUS12"
+        },
+        {
+          "number": "2",
+          "net": "BUS12"
+        },
+        {
+          "number": "3",
+          "net": "D1_POS"
+        },
+        {
+          "number": "4",
+          "net": "D0_NEG"
+        },
+        {
+          "number": "5",
+          "net": "GND"
+        },
+        {
+          "number": "6",
+          "net": "GND"
+        }
+      ],
+      "name": "B06B-BNISK-A-1",
+      "footprint": "BL-BNI-A-6P-P3.30"
+    },
+    {
+      "designator": "J2",
+      "pins": [
+        {
+          "number": "1",
+          "net": "BUS12"
+        },
+        {
+          "number": "2",
+          "net": "BUS12"
+        },
+        {
+          "number": "3",
+          "net": "D1_POS"
+        },
+        {
+          "number": "4",
+          "net": "D0_NEG"
+        },
+        {
+          "number": "5",
+          "net": "GND"
+        },
+        {
+          "number": "6",
+          "net": "GND"
+        }
+      ],
+      "name": "B06B-BNIMK-B-1",
+      "footprint": "BL-BNI-B-6P-P3.30"
+    },
+    {
+      "designator": "J3",
+      "pins": [
+        {
+          "number": "1",
+          "net": "MISO"
+        },
+        {
+          "number": "2",
+          "net": "V5"
+        },
+        {
+          "number": "3",
+          "net": "SCK"
+        },
+        {
+          "number": "4",
+          "net": "MOSI"
+        },
+        {
+          "number": "5",
+          "net": "RESET"
+        },
+        {
+          "number": "6",
+          "net": "GND"
+        }
+      ],
+      "name": "AVR ISP",
+      "footprint": "HDR-2X3-P100"
+    },
+    {
+      "designator": "J4",
+      "pins": [
+        {
+          "number": "1",
+          "net": "GND"
+        },
+        {
+          "number": "2",
+          "net": "AIN1"
+        },
+        {
+          "number": "3",
+          "net": "AIN2"
+        },
+        {
+          "number": "4",
+          "net": "AIN3"
+        },
+        {
+          "number": "5",
+          "net": "V5"
+        }
+      ],
+      "name": "B5B-XH-A",
+      "footprint": "BL-XH-5P-P2.50"
+    },
+    {
+      "designator": "J5",
+      "pins": [
+        {
+          "number": "1",
+          "net": "GND"
+        },
+        {
+          "number": "2",
+          "net": "SDA"
+        },
+        {
+          "number": "3",
+          "net": "SCL"
+        },
+        {
+          "number": "4",
+          "net": "V5"
+        }
+      ],
+      "name": "B4B-XH-A",
+      "footprint": "BL-XH-4P-P2.50"
+    },
+    {
+      "designator": "J6",
+      "pins": [
+        {
+          "number": "1",
+          "net": "PD4"
+        },
+        {
+          "number": "2",
+          "net": "PD5"
+        },
+        {
+          "number": "3",
+          "net": "PD6"
+        },
+        {
+          "number": "4",
+          "net": "PD7"
+        },
+        {
+          "number": "5",
+          "net": "PB0"
+        },
+        {
+          "number": "6",
+          "net": "PB1"
+        },
+        {
+          "number": "7",
+          "net": "PB2"
+        },
+        {
+          "number": "8",
+          "net": "GND"
+        }
+      ],
+      "name": "GPIO",
+      "footprint": "HDR-1X8-P100"
+    },
+    {
+      "designator": "C1",
+      "pins": [
+        {
+          "number": "1",
+          "net": "VIN"
+        },
+        {
+          "number": "2",
+          "net": "GND"
+        }
+      ],
+      "name": "4.7u 35V",
+      "footprint": "C-P100-H"
+    },
+    {
+      "designator": "C2",
+      "pins": [
+        {
+          "number": "1",
+          "net": "V5"
+        },
+        {
+          "number": "2",
+          "net": "GND"
+        }
+      ],
+      "name": "10u 10V",
+      "footprint": "C-P100-H"
+    },
+    {
+      "designator": "C3",
+      "pins": [
+        {
+          "number": "1",
+          "net": "V5"
+        },
+        {
+          "number": "2",
+          "net": "GND"
+        }
+      ],
+      "name": "100n",
+      "footprint": "C-P100-V"
+    },
+    {
+      "designator": "C4",
+      "pins": [
+        {
+          "number": "1",
+          "net": "V5"
+        },
+        {
+          "number": "2",
+          "net": "GND"
+        }
+      ],
+      "name": "100n",
+      "footprint": "C-P100-V"
+    },
+    {
+      "designator": "C5",
+      "pins": [
+        {
+          "number": "1",
+          "net": "AVCC"
+        },
+        {
+          "number": "2",
+          "net": "GND"
+        }
+      ],
+      "name": "100n",
+      "footprint": "C-P100-V"
+    },
+    {
+      "designator": "C6",
+      "pins": [
+        {
+          "number": "1",
+          "net": "XTAL1"
+        },
+        {
+          "number": "2",
+          "net": "GND"
+        }
+      ],
+      "name": "18p",
+      "footprint": "C-P100-V"
+    },
+    {
+      "designator": "C7",
+      "pins": [
+        {
+          "number": "1",
+          "net": "XTAL2"
+        },
+        {
+          "number": "2",
+          "net": "GND"
+        }
+      ],
+      "name": "18p",
+      "footprint": "C-P100-V"
+    },
+    {
+      "designator": "C8",
+      "pins": [
+        {
+          "number": "1",
+          "net": "V5"
+        },
+        {
+          "number": "2",
+          "net": "GND"
+        }
+      ],
+      "name": "100n",
+      "footprint": "C-P100-H"
+    },
+    {
+      "designator": "C9",
+      "pins": [
+        {
+          "number": "1",
+          "net": "AREF"
+        },
+        {
+          "number": "2",
+          "net": "GND"
+        }
+      ],
+      "name": "100n",
+      "footprint": "C-P100-H"
+    },
+    {
+      "designator": "D1",
+      "pins": [
+        {
+          "number": "1",
+          "net": "VIN"
+        },
+        {
+          "number": "2",
+          "net": "FUSED"
+        }
+      ],
+      "name": "1N5819",
+      "footprint": "DO41-P500"
+    },
+    {
+      "designator": "D2",
+      "pins": [
+        {
+          "number": "1",
+          "net": "LED"
+        },
+        {
+          "number": "2",
+          "net": "GND"
+        }
+      ],
+      "name": "RUN GREEN",
+      "footprint": "LED-3MM"
+    },
+    {
+      "designator": "F1",
+      "pins": [
+        {
+          "number": "1",
+          "net": "BUS12"
+        },
+        {
+          "number": "2",
+          "net": "FUSED"
+        }
+      ],
+      "name": "PTC 0.50A",
+      "footprint": "F-P200"
+    },
+    {
+      "designator": "FB1",
+      "pins": [
+        {
+          "number": "1",
+          "net": "AVCC"
+        },
+        {
+          "number": "2",
+          "net": "V5"
+        }
+      ],
+      "name": "600R @ 100M",
+      "footprint": "AX-300H"
+    },
+    {
+      "designator": "R1",
+      "pins": [
+        {
+          "number": "1",
+          "net": "RESET"
+        },
+        {
+          "number": "2",
+          "net": "V5"
+        }
+      ],
+      "name": "10k",
+      "footprint": "AX-300V"
+    },
+    {
+      "designator": "R2",
+      "pins": [
+        {
+          "number": "1",
+          "net": "DIR"
+        },
+        {
+          "number": "2",
+          "net": "GND"
+        }
+      ],
+      "name": "10k",
+      "footprint": "AX-300H"
+    },
+    {
+      "designator": "R4",
+      "pins": [
+        {
+          "number": "1",
+          "net": "RUN"
+        },
+        {
+          "number": "2",
+          "net": "LED"
+        }
+      ],
+      "name": "1k",
+      "footprint": "AX-200H"
+    },
+    {
+      "designator": "R5",
+      "pins": [
+        {
+          "number": "1",
+          "net": "SCL"
+        },
+        {
+          "number": "2",
+          "net": "V5"
+        }
+      ],
+      "name": "4k7",
+      "footprint": "AX-300H"
+    },
+    {
+      "designator": "R6",
+      "pins": [
+        {
+          "number": "1",
+          "net": "SDA"
+        },
+        {
+          "number": "2",
+          "net": "V5"
+        }
+      ],
+      "name": "4k7",
+      "footprint": "AX-300H"
+    },
+    {
+      "designator": "U1",
+      "pins": [
+        {
+          "number": "1",
+          "net": "RESET"
+        },
+        {
+          "number": "2",
+          "net": "RXD"
+        },
+        {
+          "number": "3",
+          "net": "TXD"
+        },
+        {
+          "number": "4",
+          "net": "DIR"
+        },
+        {
+          "number": "5",
+          "net": "RUN"
+        },
+        {
+          "number": "6",
+          "net": "PD4"
+        },
+        {
+          "number": "7",
+          "net": "V5"
+        },
+        {
+          "number": "8",
+          "net": "GND"
+        },
+        {
+          "number": "9",
+          "net": "XTAL1"
+        },
+        {
+          "number": "10",
+          "net": "XTAL2"
+        },
+        {
+          "number": "11",
+          "net": "PD5"
+        },
+        {
+          "number": "12",
+          "net": "PD6"
+        },
+        {
+          "number": "13",
+          "net": "PD7"
+        },
+        {
+          "number": "14",
+          "net": "PB0"
+        },
+        {
+          "number": "15",
+          "net": "PB1"
+        },
+        {
+          "number": "16",
+          "net": "PB2"
+        },
+        {
+          "number": "17",
+          "net": "MOSI"
+        },
+        {
+          "number": "18",
+          "net": "MISO"
+        },
+        {
+          "number": "19",
+          "net": "SCK"
+        },
+        {
+          "number": "20",
+          "net": "AVCC"
+        },
+        {
+          "number": "21",
+          "net": "AREF"
+        },
+        {
+          "number": "22",
+          "net": "GND"
+        },
+        {
+          "number": "23",
+          "net": "TEMP"
+        },
+        {
+          "number": "24",
+          "net": "AIN1"
+        },
+        {
+          "number": "25",
+          "net": "AIN2"
+        },
+        {
+          "number": "26",
+          "net": "AIN3"
+        },
+        {
+          "number": "27",
+          "net": "SDA"
+        },
+        {
+          "number": "28",
+          "net": "SCL"
+        }
+      ],
+      "name": "ATmega328P-PU",
+      "footprint": "PDIP-28-W300"
+    },
+    {
+      "designator": "U2",
+      "pins": [
+        {
+          "number": "1",
+          "net": "RXD"
+        },
+        {
+          "number": "2",
+          "net": "DIR"
+        },
+        {
+          "number": "3",
+          "net": "DIR"
+        },
+        {
+          "number": "4",
+          "net": "TXD"
+        },
+        {
+          "number": "5",
+          "net": "GND"
+        },
+        {
+          "number": "6",
+          "net": "D1_POS"
+        },
+        {
+          "number": "7",
+          "net": "D0_NEG"
+        },
+        {
+          "number": "8",
+          "net": "V5"
+        }
+      ],
+      "name": "SN65HVD3082EP",
+      "footprint": "PDIP-8-W300-R90"
+    },
+    {
+      "designator": "U3",
+      "pins": [
+        {
+          "number": "1",
+          "net": "VIN"
+        },
+        {
+          "number": "2",
+          "net": "GND"
+        },
+        {
+          "number": "3",
+          "net": "V5"
+        }
+      ],
+      "name": "R-78E5.0-0.5",
+      "footprint": "SIP-3-P100-REG"
+    },
+    {
+      "designator": "U4",
+      "pins": [
+        {
+          "number": "1",
+          "net": "V5"
+        },
+        {
+          "number": "2",
+          "net": "TEMP"
+        },
+        {
+          "number": "3",
+          "net": "GND"
+        }
+      ],
+      "name": "TMP36GT9Z",
+      "footprint": "TO92-FORMED-P100"
+    },
+    {
+      "designator": "Y1",
+      "pins": [
+        {
+          "number": "1",
+          "net": "XTAL1"
+        },
+        {
+          "number": "2",
+          "net": "XTAL2"
+        }
+      ],
+      "name": "16 MHz",
+      "footprint": "HC49-U-P200-V"
+    }
+  ]
+}
