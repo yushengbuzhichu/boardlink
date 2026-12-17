@@ -1,0 +1,34 @@
+{
+  "schema": "boardlink-input/1",
+  "title": "主控与驱动板 · 旧线束核对",
+  "left": {
+    "name": "主控板", "ref": "J1", "file": "netlists/controller.json",
+    "declarations": {
+      "1": {"net":"5V_OUT","role":"supply","required":true,"voltage":[5,5]},
+      "2": {"net":"MCU_TX","role":"tx","required":true,"voltage":[3.3,3.3]},
+      "3": {"net":"MCU_RX","role":"rx","required":true,"voltage":[3,3.6]},
+      "4": {"net":"GND","role":"gnd","required":true}
+    }
+  },
+  "right": {
+    "name": "驱动板 V2", "ref": "J2", "file": "netlists/driver-v2.json",
+    "declarations": {
+      "1": {"net":"DRV_RX","role":"rx","required":true,"voltage":[3,3.6]},
+      "2": {"net":"VIN","role":"load","required":true,"voltage":[4.75,5.25]},
+      "3": {"net":"DRV_TX","role":"tx","required":true,"voltage":[3.3,3.3]},
+      "4": {"net":"GND","role":"gnd","required":true}
+    }
+  },
+  "baseline": {
+    "right": {
+      "name": "驱动板 V1", "ref": "J2", "file": "netlists/driver-v1.json",
+      "declarations": {
+        "1": {"net":"VIN","role":"load","required":true,"voltage":[4.75,5.25]},
+        "2": {"net":"DRV_RX","role":"rx","required":true,"voltage":[3,3.6]},
+        "3": {"net":"DRV_TX","role":"tx","required":true,"voltage":[3.3,3.3]},
+        "4": {"net":"GND","role":"gnd","required":true}
+      }
+    }
+  },
+  "order": "straight"
+}
