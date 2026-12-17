@@ -22,6 +22,10 @@ node bin/boardlink.mjs serve --open
 
 ![用实际的原理图针脚和焊盘位置回查 J30.1](docs/evidence/04-live-focus.png)
 
+## 一键验收
+
+运行 `npm run verify` 可离线复测立项时约定的案例、整机诊断、断线容错和转接板生成。打开嘉立创 EDA 专业版后，运行 `npm run verify -- --native --full --out reports/full-01` 可再读取工程、出板并遍历几何组合。请使用新目录。查看[中文验收表、实测记录与复现步骤](docs/acceptance.md)。
+
 ## 可复现实验
 
 使用自己的工程时，按[装配与绑定指南](docs/assembly.md)选择多个连接器，声明供电、通道和针脚要求。整机检查支持从空白组建新项目，也可以参考[四板实读清单](examples/system/live-assembly.json)。
