@@ -1,0 +1,117 @@
+import {pinOrder} from './layout.mjs';
+
+const need=(ok,message)=>{if(!ok)throw Error(message);};
+const positive=n=>Number.isFinite(n)&&n>0;
+const dpoint=(x,y,t)=>{
+  const dx=t.x2-t.x1,dy=t.y2-t.y1;
+  const a=Math.min(1,Math.max(0,((x-t.x1)*dx+(y-t.y1)*dy)/(dx*dx+dy*dy||1)));
+  return Math.hypot(x-t.x1-a*dx,y-t.y1-a*dy);
+};
+function opposite(a,b){
+  const cross=(x,y)=>(a.x2-a.x1)*(y-a.y1)-(a.y2-a.y1)*(x-a.x1);
+  return cross(b.x1,b.y1)*cross(b.x2,b.y2)<0;
+}
+export function segmentDistance(a,b){
+  if(opposite(a,b)&&opposite(b,a))return 0;
+  return Math.min(dpoint(a.x1,a.y1,b),dpoint(a.x2,a.y2,b),dpoint(b.x1,b.y1,a),dpoint(b.x2,b.y2,a));
+}
+
+/** Verify actual copper rather than declared routing summaries. Circular pads
+ * and vias touch both layers. Lines are round-ended capsules. This audit is
+ * deliberately specific to the 100 mil passive interposer footprint family.
+ */
+export function auditCopper(board,expected=board.order){
+  const order=pinOrder(expected),n=order.length;
+  const {components,tracks,vias,width,height,traceWidth}=board;
+  need(board.unit==='mil'&&positive(width)&&positive(height)&&width<=5000&&height<=5000,'板框或坐标单位无效');
+  need(Number.isInteger(traceWidth)&&traceWidth>=12&&traceWidth<=28,'线宽不在验证范围');
+  need(components?.length===2&&Array.isArray(tracks)&&tracks.length<=n*12&&Array.isArray(vias)&&vias.length<=n*4,'转接板几何数量异常');
+  const objects=[],ends=new Map(),byNet=new Map();
+  let edge=Infinity;
+  const add=(s,tag,mask,radius)=>{
+    const {x1,y1,x2,y2,net}=s;
+    need([x1,x2,y1,y2].every(Number.isFinite)&&typeof net==='string'&&net.length>0,tag+' 的坐标或网络无效');
+    const x0=Math.min(x1,x2),x3=Math.max(x1,x2),y0=Math.min(y1,y2),y3=Math.max(y1,y2);
+    edge=Math.min(edge,x0-radius,width-x3-radius,y0-radius,height-y3-radius);
+    need(edge>=20,tag+' 离板边不足 20 mil');
+    const obj={x1,y1,x2,y2,x0,x3,y0,y3,mask,radius,net,tag,index:objects.length};
+    objects.push(obj);
+    if(!byNet.has(net))byNet.set(net,[]);
+    byNet.get(net).push(obj);
+    return obj;
+  };
+  // Graph nodes are layer-specific track ends. A through hole is the only
+  // allowed way to jump between layers. Each trace must form one simple path.
+  function end(x,y,layer,obj){
+    const key=layer+'/'+x+'/'+y;
+    if(!ends.has(key))ends.set(key,[]);
+    ends.get(key).push(obj.index);
+  }
+  const hole=(p,tag,via)=>{
+    need(positive(p.drill)&&positive(p.diameter)&&p.diameter-p.drill>=16,tag+' 孔径或环宽不足');
+    if(via)need(p.diameter===34&&p.drill===16,tag+' 过孔尺寸不同');
+    else need(p.diameter===60&&p.drill===40,tag+' 封装孔径不同');
+    const obj=add({x1:p.x,x2:p.x,y1:p.y,y2:p.y,net:p.net},tag,3,p.diameter/2);
+    end(p.x,p.y,1,obj);end(p.x,p.y,2,obj);
+    return obj;
+  };
+  const heads=['J51','J52'].map(ref=>{
+    const c=components.find(c=>c.ref===ref);
+    need(c?.pads?.length===n&&c.angle===180&&c.pitch===100&&Number.isFinite(c.x)&&Number.isFinite(c.y),'连接器数量、角度或节距异常');
+    return order.map((_,i)=>{
+      const p=c.pads.find(p=>p.number===i+1),tag=ref+'.'+(i+1);
+      need(p&&p.x===c.x&&p.y===c.y+50*(n-1-2*i),tag+' 焊盘落点偏离封装');
+      return hole(p,tag,false);
+    });
+  });
+  need(heads[0][0].x1+200<=heads[1][0].x1&&heads[0][0].y1===heads[1][0].y1,'连接器之间需保留空间，且针 1 同向');
+  need(byNet.size===n&&new Set(heads[0].map(h=>h.net)).size===n,'输入端焊盘网络未一一隔离');
+  for(const [i,pin] of order.entries())need(heads[0][i].net===heads[1][pin-1].net,'铜网与指定输入输出映射不符');
+  for(const [i,t] of tracks.entries()){
+    const x=Math.abs(t.x2-t.x1),y=Math.abs(t.y2-t.y1);
+    need((t.layer===1||t.layer===2)&&t.width===traceWidth&&(x||y)&&(!x||!y||x===y),'走线层、宽度或 45° 方向异常');
+    const o=add(t,'走线 '+(i+1),t.layer,t.width/2);
+    end(t.x1,t.y1,t.layer,o);end(t.x2,t.y2,t.layer,o);
+  }
+  vias.forEach((v,i)=>hole(v,'过孔 '+(i+1),true));
+  need(byNet.size===n,'发现未指定的额外铜网');
+  let gap=Infinity,closest;
+  // Compare every pair sharing copper. Skip a pair only if its bounding boxes
+  // already prove it cannot improve the current minimum.
+  for(let i=0;i<objects.length;i++)for(let j=0;j<i;j++){
+    const a=objects[i],b=objects[j];
+    if(a.net===b.net||!(a.mask&b.mask))continue;
+    const r=a.radius+b.radius;
+    if(a.x0-b.x3>=gap+r||b.x0-a.x3>=gap+r||a.y0-b.y3>=gap+r||b.y0-a.y3>=gap+r)continue;
+    const d=segmentDistance(a,b)-r;
+    if(d<gap){
+      gap=d;closest=[a.tag,b.tag];
+      need(gap>=12,'不同网络铜间距不足 12 mil 或短路 · '+closest.join(' / '));
+    }
+  }
+  const neighbors=objects.map(()=>[]);
+  for(const pins of ends.values()){
+    need(pins.length<=2,'走线存在分叉或重合端点');
+    if(pins.length===2){
+      const [a,b]=pins;
+      neighbors[a].push(b);neighbors[b].push(a);
+    }
+  }
+  // Traverse by geometry only. Check labels along the way, never union by name.
+  for(const [i,pin] of order.entries()){
+    const first=heads[0][i],last=heads[1][pin-1];
+    need(neighbors[first.index].length===1&&neighbors[last.index].length===1,first.net+' 焊盘没有唯一的走线端点');
+    const seen=new Set(),queue=[first.index];
+    while(queue.length){
+      const k=queue.pop();
+      if(seen.has(k))continue;
+      seen.add(k);
+      need(objects[k].net===first.net,'端点网络不一致');
+      if(k!==first.index&&k!==last.index)need(neighbors[k].length===2,first.net+' 铜线断开、过孔缺失或层间不通');
+      for(const neighbor of neighbors[k])queue.push(neighbor);
+    }
+    need(seen.has(last.index)&&seen.size===byNet.get(first.net).length,first.net+' 存在断路或孤立铜段');
+  }
+  return {connected:n,clearanceMil:Number(gap.toFixed(4)),edgeMil:edge,closest,
+    copperObjects:objects.length,viaCount:vias.length,passed:true};
+}
