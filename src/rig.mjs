@@ -1,0 +1,36 @@
+import { readNetlist } from './netlist.mjs';
+import { normalizeSystem, SYSTEM_SCHEMA } from './system.mjs';
+
+export function assembleRig(data,variant='v2') {
+  if(!['v1','v2','overload','locked','unknown','crossed'].includes(variant))throw new Error('整机工况不存在');
+  const {spec,netlists,sources}=data;
+  const ids=['control-8','hub-3',['v2','locked'].includes(variant)?'motor-v2':'motor-v1','sense-5'];
+  const boards=ids.map(id=>{
+    const info=spec.revision[id],parts=readNetlist(netlists[id]).components;
+    return {id:info.id,name:info.name,source:sources?.[id],ports:Object.entries(info.ports).map(([ref,decl])=>{
+      const part=parts.find(p=>p.ref===ref);
+      if(!part|| (decl!=='passive'&&decl.length!==part.pins.length))throw new Error(id+' '+ref+' 针数与接口定义不符');
+      const pins=part.pins.map(p=>{
+        if(decl==='passive')return {...p,role:'passive',required:true};
+        const row=decl[Number(p.number)-1];
+        if(!row||row[0]!==p.net)throw new Error(ref+'.'+p.number+' 与网表不一致，需更新声明');
+        const [,role,voltage,service,amps]=row;
+        const pin={...p,role,voltage,service,required:true};
+        if(role==='supply')pin.maxMa=amps;
+        if(role==='load')pin.drawMa=amps;
+        if(id==='sense-5'&&p.number==='1'){
+          if(variant==='overload')pin.drawMa=380;
+          if(variant==='unknown')pin.drawMa=null;
+        }
+        return pin;
+      });
+      return {ref,pins};
+    })};
+  });
+  const harnesses=spec.cables.map(([id,from,to,n])=>({id,from,to,wires:Array.from({length:n},(_,i)=>{
+    const a=String(i+1);
+    const b=variant==='crossed'&&id==='H1'?({3:'6',6:'3'}[a]??a):a;
+    return {id:a,a,b,locked:variant==='locked'&&id==='H2'&&i===0};
+  })}));
+  return normalizeSystem({schema:SYSTEM_SCHEMA,title:spec.title,boards,harnesses});
+}
