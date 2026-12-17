@@ -82,6 +82,14 @@ node scripts/verify-adapter.mjs reports/adapter-live-01/report.json
 
 [选型页](evidence/adapter-selection.png)并排展示三种结果。插入第五块板后，早期逐束视图需要滚动才能找到目标插合对。后来给小型树状装配增加了[整幅连接图](evidence/adapter-overview.png)，保留[逐针跳转](evidence/adapter-wires.png)。遇到回路、并行连接、孤立节点或过密图形时仍逐端口展示，防止简图丢失一条关键连接。
 
+## 端子选型、物理防呆与专业版复核
+
+新增 `src/connectors.mjs` 后，端子不再是固定的 2.54 mm 排针。选择器按针数筛选系列，按实际节距与厂家推荐孔径计算焊盘，允许两端独立选择针 1 朝向。PH、XH、XA、VH 的压接件会根据 AWG 和绝缘外径联合筛选。通用排针和螺钉端子没有虚构压接范围。
+
+[工作台](evidence/connector-selection.png)单独检查同线壳互插风险。早期的选型卡在 360 像素宽度下溢出，改成可收起的压接件区，复测 360–1536 像素宽度。换针数时保留尚未采用的输入，要求用户手动更换不支持该针数的系列。[操作与复现步骤](connectors.md)中列出了选型依据。
+
+离线测试覆盖 2–16 芯、支持的端子组合、四种针 1 朝向和 12/28 mil 线宽，共 [13,840 组](evidence/connector-sweep.json)。PH→XH 八芯代表工程实际交给嘉立创 EDA 专业版读取，16 个焊盘的形状、双轴尺寸、坐标、孔径、层、孔壁金属化和网络都逐一比对，原理图和 PCB DRC 均为 0。证据保存在 [PCB](evidence/connector-ph-xh-pcb.png)、[原理图](evidence/connector-ph-xh-schematic.png) 和[焊盘记录](evidence/connector-ph-xh-pads.json)。
+
 ## 复核开发轨迹
 
 ```sh

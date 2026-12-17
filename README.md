@@ -43,6 +43,28 @@ node bin/boardlink.mjs serve --open
 
 退出码 0 表示通过，1 表示操作失败，2 表示发现冲突，3 表示待确认。可用 `--out 新目录` 导出配置、CSV 和可打印 HTML 报告。双板与整机均可加 `--native` 读取配套样板。工程是可编辑、已布线的接口验证板，未装配通电。通过仅说明已声明规则得到满足。
 
+## 从故障到修复
+
+可以退针时，生成[逐步改线工单与回填复测表](docs/repair.md)。线束已封胶时，在「整机检查」选择 V2 封胶小车与 H2，打开[自动生成转接板与布线](docs/routing.md)。预览每条线路后，新建独立的嘉立创工程，用客户端读取原理图和 PCB 两份网表、检查两项 DRC，再把转接板接回原装配复算。示例中原线束保留，3 项冲突降至 0 项。
+
+```sh
+node bin/boardlink.mjs repair v2 --harness H2 --out reports/repair-v2
+node bin/boardlink.mjs design sealed --harness H2 --native --out reports/sealed-board
+node bin/boardlink.mjs system reports/sealed-board/assembly/system.json
+```
+
+## 端子选型与物理防呆
+
+工作台和 CLI 支持两端独立选用端子系列、节距、针 1 方向和压接线端校验。当前收录直插排针、排母、JST PH、XH、XA、VH 与 Phoenix Contact MKDS。可按 AWG 和绝缘外径筛选压接件，导出 `connectors.csv`。同款线壳即使方向相反也会提示错座风险。参见[端子选型说明](docs/connectors.md)。
+
+```sh
+node bin/boardlink.mjs connectors 6
+node bin/boardlink.mjs design pins --order 4,8,1,3,6,2,7,5 --j51 'ph:top,awg=24,od=1.2,contact=SPH-002T-P0.5S' --j52 'xh:bottom,awg=24,od=1.3,contact=SXH-001T-P0.6' --trace 28 --out reports/connector-ph-xh
+node scripts/verify-connectors.mjs
+```
+
+这次八芯代表工程用嘉立创 EDA 专业版复核了 16 个实际焊盘、两份网表和两项 DRC，输出端针 1 朝下。可查看 [PCB 画布](docs/evidence/connector-ph-xh-pcb.png)、[原理图画布](docs/evidence/connector-ph-xh-schematic.png) 和[焊盘读回记录](docs/evidence/connector-ph-xh-pads.json)。
+
 ## 许可
 
 [MIT](LICENSE)

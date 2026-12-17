@@ -1,0 +1,290 @@
+[
+  {
+    "ref": "J51",
+    "number": "1",
+    "net": "L01_R04",
+    "x": 201,
+    "y": 911.6,
+    "hole": [
+      "ROUND",
+      29.52734375
+    ],
+    "shape": [
+      "ELLIPSE",
+      52,
+      52
+    ],
+    "plated": true,
+    "layer": 12
+  },
+  {
+    "ref": "J51",
+    "number": "2",
+    "net": "L02_R08",
+    "x": 201,
+    "y": 832.9,
+    "hole": [
+      "ROUND",
+      29.52734375
+    ],
+    "shape": [
+      "ELLIPSE",
+      52,
+      52
+    ],
+    "plated": true,
+    "layer": 12
+  },
+  {
+    "ref": "J51",
+    "number": "3",
+    "net": "L03_R01",
+    "x": 201,
+    "y": 754.1,
+    "hole": [
+      "ROUND",
+      29.52734375
+    ],
+    "shape": [
+      "ELLIPSE",
+      52,
+      52
+    ],
+    "plated": true,
+    "layer": 12
+  },
+  {
+    "ref": "J51",
+    "number": "4",
+    "net": "L04_R03",
+    "x": 201,
+    "y": 675.4,
+    "hole": [
+      "ROUND",
+      29.52734375
+    ],
+    "shape": [
+      "ELLIPSE",
+      52,
+      52
+    ],
+    "plated": true,
+    "layer": 12
+  },
+  {
+    "ref": "J51",
+    "number": "5",
+    "net": "L05_R06",
+    "x": 201,
+    "y": 596.6,
+    "hole": [
+      "ROUND",
+      29.52734375
+    ],
+    "shape": [
+      "ELLIPSE",
+      52,
+      52
+    ],
+    "plated": true,
+    "layer": 12
+  },
+  {
+    "ref": "J51",
+    "number": "6",
+    "net": "L06_R02",
+    "x": 201,
+    "y": 517.9,
+    "hole": [
+      "ROUND",
+      29.52734375
+    ],
+    "shape": [
+      "ELLIPSE",
+      52,
+      52
+    ],
+    "plated": true,
+    "layer": 12
+  },
+  {
+    "ref": "J51",
+    "number": "7",
+    "net": "L07_R07",
+    "x": 201,
+    "y": 439.1,
+    "hole": [
+      "ROUND",
+      29.52734375
+    ],
+    "shape": [
+      "ELLIPSE",
+      52,
+      52
+    ],
+    "plated": true,
+    "layer": 12
+  },
+  {
+    "ref": "J51",
+    "number": "8",
+    "net": "L08_R05",
+    "x": 201,
+    "y": 360.4,
+    "hole": [
+      "ROUND",
+      29.52734375
+    ],
+    "shape": [
+      "ELLIPSE",
+      52,
+      52
+    ],
+    "plated": true,
+    "layer": 12
+  },
+  {
+    "ref": "J52",
+    "number": "1",
+    "net": "L03_R01",
+    "x": 1250,
+    "y": 291.5,
+    "hole": [
+      "ROUND",
+      37.4013671875
+    ],
+    "shape": [
+      "ELLIPSE",
+      63,
+      63
+    ],
+    "plated": true,
+    "layer": 12
+  },
+  {
+    "ref": "J52",
+    "number": "2",
+    "net": "L06_R02",
+    "x": 1250,
+    "y": 389.9,
+    "hole": [
+      "ROUND",
+      37.4013671875
+    ],
+    "shape": [
+      "ELLIPSE",
+      63,
+      63
+    ],
+    "plated": true,
+    "layer": 12
+  },
+  {
+    "ref": "J52",
+    "number": "3",
+    "net": "L04_R03",
+    "x": 1250,
+    "y": 488.4,
+    "hole": [
+      "ROUND",
+      37.4013671875
+    ],
+    "shape": [
+      "ELLIPSE",
+      63,
+      63
+    ],
+    "plated": true,
+    "layer": 12
+  },
+  {
+    "ref": "J52",
+    "number": "4",
+    "net": "L01_R04",
+    "x": 1250,
+    "y": 586.8,
+    "hole": [
+      "ROUND",
+      37.4013671875
+    ],
+    "shape": [
+      "ELLIPSE",
+      63,
+      63
+    ],
+    "plated": true,
+    "layer": 12
+  },
+  {
+    "ref": "J52",
+    "number": "5",
+    "net": "L08_R05",
+    "x": 1250,
+    "y": 685.2,
+    "hole": [
+      "ROUND",
+      37.4013671875
+    ],
+    "shape": [
+      "ELLIPSE",
+      63,
+      63
+    ],
+    "plated": true,
+    "layer": 12
+  },
+  {
+    "ref": "J52",
+    "number": "6",
+    "net": "L05_R06",
+    "x": 1250,
+    "y": 783.6,
+    "hole": [
+      "ROUND",
+      37.4013671875
+    ],
+    "shape": [
+      "ELLIPSE",
+      63,
+      63
+    ],
+    "plated": true,
+    "layer": 12
+  },
+  {
+    "ref": "J52",
+    "number": "7",
+    "net": "L07_R07",
+    "x": 1250,
+    "y": 882.1,
+    "hole": [
+      "ROUND",
+      37.4013671875
+    ],
+    "shape": [
+      "ELLIPSE",
+      63,
+      63
+    ],
+    "plated": true,
+    "layer": 12
+  },
+  {
+    "ref": "J52",
+    "number": "8",
+    "net": "L02_R08",
+    "x": 1250,
+    "y": 980.5,
+    "hole": [
+      "ROUND",
+      37.4013671875
+    ],
+    "shape": [
+      "ELLIPSE",
+      63,
+      63
+    ],
+    "plated": true,
+    "layer": 12
+  }
+]

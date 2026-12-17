@@ -1,0 +1,160 @@
+{
+  "scope": "offline copper and connector geometry",
+  "widthsMil": [
+    12,
+    28
+  ],
+  "checked": 13840,
+  "results": [
+    {
+      "pins": 2,
+      "families": 7,
+      "pairs": 49,
+      "orientations": 4,
+      "orders": 2,
+      "checked": 784,
+      "minGapMil": 26.7715,
+      "maxPositionErrorMm": 0.00000937
+    },
+    {
+      "pins": 3,
+      "families": 7,
+      "pairs": 49,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 1176,
+      "minGapMil": 19,
+      "maxPositionErrorMm": 0.00000996
+    },
+    {
+      "pins": 4,
+      "families": 7,
+      "pairs": 49,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 1176,
+      "minGapMil": 19,
+      "maxPositionErrorMm": 0.00000937
+    },
+    {
+      "pins": 5,
+      "families": 7,
+      "pairs": 49,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 1176,
+      "minGapMil": 16,
+      "maxPositionErrorMm": 0.00001211
+    },
+    {
+      "pins": 6,
+      "families": 7,
+      "pairs": 49,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 1176,
+      "minGapMil": 16,
+      "maxPositionErrorMm": 0.0000123
+    },
+    {
+      "pins": 7,
+      "families": 7,
+      "pairs": 49,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 1176,
+      "minGapMil": 16,
+      "maxPositionErrorMm": 0.00001211
+    },
+    {
+      "pins": 8,
+      "families": 7,
+      "pairs": 49,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 1176,
+      "minGapMil": 16,
+      "maxPositionErrorMm": 0.0000123
+    },
+    {
+      "pins": 9,
+      "families": 7,
+      "pairs": 49,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 1176,
+      "minGapMil": 16,
+      "maxPositionErrorMm": 0.00001211
+    },
+    {
+      "pins": 10,
+      "families": 7,
+      "pairs": 49,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 1176,
+      "minGapMil": 16,
+      "maxPositionErrorMm": 0.0000123
+    },
+    {
+      "pins": 11,
+      "families": 5,
+      "pairs": 25,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 600,
+      "minGapMil": 16,
+      "maxPositionErrorMm": 0.00000996
+    },
+    {
+      "pins": 12,
+      "families": 6,
+      "pairs": 36,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 864,
+      "minGapMil": 16,
+      "maxPositionErrorMm": 0.0000123
+    },
+    {
+      "pins": 13,
+      "families": 5,
+      "pairs": 25,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 600,
+      "minGapMil": 16,
+      "maxPositionErrorMm": 0.00001172
+    },
+    {
+      "pins": 14,
+      "families": 5,
+      "pairs": 25,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 600,
+      "minGapMil": 16,
+      "maxPositionErrorMm": 0.0000123
+    },
+    {
+      "pins": 15,
+      "families": 5,
+      "pairs": 25,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 600,
+      "minGapMil": 16,
+      "maxPositionErrorMm": 0.00001172
+    },
+    {
+      "pins": 16,
+      "families": 4,
+      "pairs": 16,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 384,
+      "minGapMil": 16,
+      "maxPositionErrorMm": 0.0000123
+    }
+  ]
+}
