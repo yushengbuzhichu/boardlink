@@ -31,6 +31,9 @@ const usage = [
   '  probe v1 --distance 3 --read 文件   复核填写后的 CSV 或 01? 读数',
   '  adapter locked --harness H2        比对无源转接板，保留旧线束端子',
   '    [--use bridge-6] [--native] [--out 新目录]  只允许应用复查通过的样板',
+  '  repair v2 --harness H2 --out 新目录  生成修正配置、退针步骤和复测表',
+  '  repair C04 --out 新目录             双板或外部双板清单自动改线',
+  '  retest 工单.json --read 复测.csv    核对逐点读数，拒绝错表或漏测放行',
   '  focus 工程.eprj3 --pin J30.1 --out 新目录   客户端原理图和 PCB 交叉定位',
   '检查选项  --order 2,1,3,4（- 为缺芯）  --fix（仅唯一候选）  --json',
   '退出码  0 通过   1 操作或输入错误   2 冲突   3 待确认'
@@ -55,6 +58,7 @@ async function main() {
     system:['json','work','native','fix','solve','batch','diagnose','hidden','forbid','out'],
     probe:['json','work','native','hidden','forbid','intact','distance','read','out'],
     adapter:['json','work','native','harness','use','out'],
+    repair:['json','work','native','harness','out'],retest:['json','read','out'],
     focus:['pin','out','work','schematic']
   };
   if (!Object.hasOwn(commands,cmd)) throw new Error('未知命令，请运行 --help');
@@ -72,6 +76,10 @@ async function main() {
     await serve({port:Number(v.port??0),open:v.open,work:v.work,projects:v.project});return;
   }
   if (!arg) throw new Error('缺少示例编号或文件，请运行 --help');
+  if(cmd==='repair'||cmd==='retest'){
+    const {runRepair,runRetest}=await import('../src/repair-io.mjs');
+    return (cmd==='repair'?runRepair:runRetest)(arg,v);
+  }
   if(cmd==='adapter'){
     if(!v.harness)throw Error('请用 --harness 指定需要适配的线束');
     const loaded=await loadSystem(arg,v);

@@ -38,3 +38,18 @@ test('实际清单沿用线束、手工改线和建议修复都可复查',()=>{
     assert.equal(JSON.parse(r.stdout).review.changes.resolved.length,2);
   }
 });
+
+test('双板与整机可直接开工单，未完成的配置不会出现伪造工序',()=>{
+  for(const [args,steps,pairs] of [[['C04'],3,28],[['examples/input.json'],3,28],[['v2','--harness','H2'],6,66]]){
+    const a=run('repair',...args,'--json');
+    assert.equal(a.status,0,a.stderr);
+    const o=JSON.parse(a.stdout);
+    assert.equal(o.steps.length,steps);assert.equal(o.tests.length,pairs);
+    assert.equal(o.statusAfter,'pass');assert.equal(o.statusBefore,'conflict');
+  }
+  for(const args of [['B02'],['C05'],['sealed','--harness','H2'],['v2'],['v1','--harness','H2']]){
+    const a=run('repair',...args);
+    assert.equal(a.status,1);assert.doesNotMatch(a.stdout,/工单 BL-/);
+  }
+  assert.equal(run('retest','anything.json').status,1);
+});
