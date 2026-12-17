@@ -1,0 +1,29 @@
+{
+  "version": "4.1.128.eafc08c8",
+  "mode": "OFFLINE",
+  "editor": "4.1.128",
+  "pages": 1,
+  "consistent": true,
+  "sessionClosed": true,
+  "before": {
+    "files": {
+      "BL-sensor.eprj3": "0c19250ebf6e2277e5d15ae3dc0cefa44990d58864d647d7e3f4247a3bd03cbb",
+      "pcb/PCB1.epcb2": "d89d8cda6262f34032fd071095a5bf4201fcad13b6edb3e3563340103c2125a2",
+      "sch/Interface/Interface.ecfg": "8d6bd5788b54935b44749afd0bb8b231c81ed12a5b67c92afbead4f4cbfce7c3",
+      "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sch/Interface/P1.esch2": "428be0fc618970d14f49c98cfcc57cf1451303c6d32abf0c6514fc48b09c6a41"
+    },
+    "sha256": "613092763691786dc5eca97ba833efd0ba1b432a0cfcbb8feaa4fd9f6087da5f"
+  },
+  "after": {
+    "files": {
+      "BL-sensor.eprj3": "0c19250ebf6e2277e5d15ae3dc0cefa44990d58864d647d7e3f4247a3bd03cbb",
+      "pcb/PCB1.epcb2": "d89d8cda6262f34032fd071095a5bf4201fcad13b6edb3e3563340103c2125a2",
+      "sch/Interface/Interface.ecfg": "8d6bd5788b54935b44749afd0bb8b231c81ed12a5b67c92afbead4f4cbfce7c3",
+      "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sch/Interface/P1.esch2": "428be0fc618970d14f49c98cfcc57cf1451303c6d32abf0c6514fc48b09c6a41"
+    },
+    "sha256": "613092763691786dc5eca97ba833efd0ba1b432a0cfcbb8feaa4fd9f6087da5f"
+  },
+  "sourceUnchanged": true
+}
