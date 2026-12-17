@@ -1,0 +1,470 @@
+{
+  "method": "JLCEDA CLI → schematic → connectivity → diagnostics",
+  "offlineMatch": true,
+  "findings": [
+    {
+      "code": "POWER_SHORT",
+      "title": "电源与地形成通路",
+      "level": "conflict",
+      "detail": "BUS_5V 经线束和板内同网连接到 GND，请断电核对回线",
+      "path": [
+        {
+          "pin": "CTRL/J10.1",
+          "via": null
+        },
+        {
+          "pin": "HUB/J20.1",
+          "via": {
+            "type": "wire",
+            "tag": "H1:1"
+          }
+        },
+        {
+          "pin": "HUB/J21.1",
+          "via": {
+            "type": "net",
+            "tag": "MAIN"
+          }
+        },
+        {
+          "pin": "DRV/J30.1",
+          "via": {
+            "type": "wire",
+            "tag": "H2:1"
+          }
+        },
+        {
+          "pin": "DRV/J30.6",
+          "via": {
+            "type": "net",
+            "tag": "GND"
+          }
+        },
+        {
+          "pin": "HUB/J21.6",
+          "via": {
+            "type": "wire",
+            "tag": "H2:6"
+          }
+        },
+        {
+          "pin": "HUB/J20.2",
+          "via": {
+            "type": "net",
+            "tag": "GND"
+          }
+        },
+        {
+          "pin": "CTRL/J10.2",
+          "via": {
+            "type": "wire",
+            "tag": "H1:2"
+          }
+        }
+      ],
+      "pathWires": [
+        "H1:1",
+        "H2:1",
+        "H2:6",
+        "H1:2"
+      ],
+      "affected": [
+        "CTRL/J10.1",
+        "HUB/J20.1",
+        "HUB/J21.1",
+        "HUB/J22.1",
+        "DRV/J30.1",
+        "SEN/J40.1",
+        "DRV/J30.6",
+        "HUB/J21.6",
+        "HUB/J20.2",
+        "HUB/J21.2",
+        "HUB/J22.2",
+        "CTRL/J10.2",
+        "DRV/J30.2",
+        "SEN/J40.2"
+      ],
+      "boards": [
+        "CTRL",
+        "HUB",
+        "DRV",
+        "SEN"
+      ],
+      "wires": [
+        "H1:1",
+        "H2:1",
+        "H3:1",
+        "H2:6",
+        "H1:2",
+        "H2:2",
+        "H3:2"
+      ]
+    },
+    {
+      "code": "TX_TX",
+      "title": "多个信号输出争用",
+      "level": "conflict",
+      "detail": "同一网络有 2 个输出端",
+      "path": [
+        {
+          "pin": "CTRL/J10.3",
+          "via": null
+        },
+        {
+          "pin": "HUB/J20.3",
+          "via": {
+            "type": "wire",
+            "tag": "H1:3"
+          }
+        },
+        {
+          "pin": "HUB/J21.3",
+          "via": {
+            "type": "net",
+            "tag": "M_CMD"
+          }
+        },
+        {
+          "pin": "DRV/J30.3",
+          "via": {
+            "type": "wire",
+            "tag": "H2:3"
+          }
+        }
+      ],
+      "pathWires": [
+        "H1:3",
+        "H2:3"
+      ],
+      "affected": [
+        "CTRL/J10.3",
+        "HUB/J20.3",
+        "HUB/J21.3",
+        "DRV/J30.3"
+      ],
+      "boards": [
+        "CTRL",
+        "HUB",
+        "DRV"
+      ],
+      "wires": [
+        "H1:3",
+        "H2:3"
+      ]
+    },
+    {
+      "code": "RX_RX",
+      "title": "接收网络缺少发送端",
+      "level": "conflict",
+      "detail": "此信号网络有 2 个输入，没有驱动端",
+      "path": [
+        {
+          "pin": "CTRL/J10.4",
+          "via": null
+        },
+        {
+          "pin": "HUB/J20.4",
+          "via": {
+            "type": "wire",
+            "tag": "H1:4"
+          }
+        },
+        {
+          "pin": "HUB/J21.4",
+          "via": {
+            "type": "net",
+            "tag": "M_RSP"
+          }
+        },
+        {
+          "pin": "DRV/J30.4",
+          "via": {
+            "type": "wire",
+            "tag": "H2:4"
+          }
+        }
+      ],
+      "pathWires": [
+        "H1:4",
+        "H2:4"
+      ],
+      "affected": [
+        "CTRL/J10.4",
+        "HUB/J20.4",
+        "HUB/J21.4",
+        "DRV/J30.4"
+      ],
+      "boards": [
+        "CTRL",
+        "HUB",
+        "DRV"
+      ],
+      "wires": [
+        "H1:4",
+        "H2:4"
+      ]
+    }
+  ],
+  "counts": {
+    "boards": 4,
+    "cables": 3,
+    "wires": 19,
+    "connected": 19,
+    "nets": 7,
+    "conflict": 3,
+    "pending": 0
+  },
+  "proofs": {
+    "control-8": {
+      "version": "4.1.128.eafc08c8",
+      "mode": "OFFLINE",
+      "editor": "4.1.128",
+      "pages": 1,
+      "consistent": true,
+      "sessionClosed": true,
+      "before": {
+        "files": {
+          "BL-control-8.eprj3": "fb972e38dc3868cb5a13adeef8a0cad96bb161d269af55c4e057ec2c8474f324",
+          "pcb/PCB1.epcb2": "bebb34c1702056083a0bb66aabd57233fda11cad041db9f6751cd8bded86eb90",
+          "sch/Interface/Interface.ecfg": "6f438b2b69627f857e5905562122329537b17394348d05bbe1885f88ae2104f6",
+          "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sch/Interface/P1.esch2": "04d0dad2bf3d6b8c4b150e6f5cf64b44d6bfc643b3139c50ba9057007bcb1a53"
+        },
+        "sha256": "009593d8523c8c6fbbde190bd66cd992e8a6ccd33e443219269f5110e5e8ad3a"
+      },
+      "after": {
+        "files": {
+          "BL-control-8.eprj3": "fb972e38dc3868cb5a13adeef8a0cad96bb161d269af55c4e057ec2c8474f324",
+          "pcb/PCB1.epcb2": "bebb34c1702056083a0bb66aabd57233fda11cad041db9f6751cd8bded86eb90",
+          "sch/Interface/Interface.ecfg": "6f438b2b69627f857e5905562122329537b17394348d05bbe1885f88ae2104f6",
+          "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sch/Interface/P1.esch2": "04d0dad2bf3d6b8c4b150e6f5cf64b44d6bfc643b3139c50ba9057007bcb1a53"
+        },
+        "sha256": "009593d8523c8c6fbbde190bd66cd992e8a6ccd33e443219269f5110e5e8ad3a"
+      },
+      "sourceUnchanged": true,
+      "schematic": {
+        "count": 0,
+        "passed": true
+      },
+      "pcb": {
+        "count": 0,
+        "passed": true
+      }
+    },
+    "hub-3": {
+      "version": "4.1.128.eafc08c8",
+      "mode": "OFFLINE",
+      "editor": "4.1.128",
+      "pages": 1,
+      "consistent": true,
+      "sessionClosed": true,
+      "before": {
+        "files": {
+          "BL-hub-3.eprj3": "8c10cc984aa08031aa9ee56dcece195cdb6d61f2bf0a651dfb308df15cf9e7b8",
+          "pcb/PCB1.epcb2": "3020c108845e5b966690b693b81327d9512066b02aab7538f912e02133cabd09",
+          "sch/Interface/Interface.ecfg": "a408baa2d4332722d9658a3c689224294a0373ef402c84f0f1707a60c08e2b38",
+          "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sch/Interface/P1.esch2": "148eda52b896a034318302a172f69310831c10d569fdacacdc6f2842b93c4a6f"
+        },
+        "sha256": "309ec00cb1a1a944c2c9b1451d592b41ac58ac6c2c04bf4f1d63a9cd4b6d83df"
+      },
+      "after": {
+        "files": {
+          "BL-hub-3.eprj3": "8c10cc984aa08031aa9ee56dcece195cdb6d61f2bf0a651dfb308df15cf9e7b8",
+          "pcb/PCB1.epcb2": "3020c108845e5b966690b693b81327d9512066b02aab7538f912e02133cabd09",
+          "sch/Interface/Interface.ecfg": "a408baa2d4332722d9658a3c689224294a0373ef402c84f0f1707a60c08e2b38",
+          "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sch/Interface/P1.esch2": "148eda52b896a034318302a172f69310831c10d569fdacacdc6f2842b93c4a6f"
+        },
+        "sha256": "309ec00cb1a1a944c2c9b1451d592b41ac58ac6c2c04bf4f1d63a9cd4b6d83df"
+      },
+      "sourceUnchanged": true,
+      "schematic": {
+        "count": 0,
+        "passed": true
+      },
+      "pcb": {
+        "count": 0,
+        "passed": true
+      }
+    },
+    "motor-v1": {
+      "version": "4.1.128.eafc08c8",
+      "mode": "OFFLINE",
+      "editor": "4.1.128",
+      "pages": 1,
+      "consistent": true,
+      "sessionClosed": true,
+      "before": {
+        "files": {
+          "BL-motor-v1.eprj3": "8d668382a6d1f8c860c3599cf87d5b2dd7e17cfa7f032f10bcddad82c169ad60",
+          "pcb/PCB1.epcb2": "2866bda75cfac6baedb81e72aea3c4b583a0cd815774a614afd8bfbc8c8a421c",
+          "sch/Interface/Interface.ecfg": "9fa335a5634d357f5568bfab7c83c4923554c7d819141e88d6aa2469d41075b6",
+          "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sch/Interface/P1.esch2": "0d3051c5846ed4d7f1dbbb8077c37a14c87c495e971f8fc9e3a5804dc1c5d6b6"
+        },
+        "sha256": "332958a3ff69ddb3bff37c319ad8c09a6c61f0b952703d4597e0f91ec9811ccb"
+      },
+      "after": {
+        "files": {
+          "BL-motor-v1.eprj3": "8d668382a6d1f8c860c3599cf87d5b2dd7e17cfa7f032f10bcddad82c169ad60",
+          "pcb/PCB1.epcb2": "2866bda75cfac6baedb81e72aea3c4b583a0cd815774a614afd8bfbc8c8a421c",
+          "sch/Interface/Interface.ecfg": "9fa335a5634d357f5568bfab7c83c4923554c7d819141e88d6aa2469d41075b6",
+          "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sch/Interface/P1.esch2": "0d3051c5846ed4d7f1dbbb8077c37a14c87c495e971f8fc9e3a5804dc1c5d6b6"
+        },
+        "sha256": "332958a3ff69ddb3bff37c319ad8c09a6c61f0b952703d4597e0f91ec9811ccb"
+      },
+      "sourceUnchanged": true,
+      "schematic": {
+        "count": 0,
+        "passed": true
+      },
+      "pcb": {
+        "count": 0,
+        "passed": true
+      }
+    },
+    "motor-v2": {
+      "version": "4.1.128.eafc08c8",
+      "mode": "OFFLINE",
+      "editor": "4.1.128",
+      "pages": 1,
+      "consistent": true,
+      "sessionClosed": true,
+      "before": {
+        "files": {
+          "BL-motor-v2.eprj3": "95b68d710779d42ebee5af58c5a12e924d639d4e168d9c1e90f3f381ea727804",
+          "pcb/PCB1.epcb2": "f9ec5e8afeb6263c5065e4452030d678590c0b5feb40184d6dd574c1ae500c9d",
+          "sch/Interface/Interface.ecfg": "37707a9093bdd1d016646e7e0b79a2ed87e6bf2c082280c88c4782ca18906010",
+          "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sch/Interface/P1.esch2": "4a30e6a85df64417d40a11565c6a9e567361f051e70e7a3b319ce0c87352ba11"
+        },
+        "sha256": "432d69ee1da47b471ec07e16fd40b0145934305469f44890df2494e14bc0a374"
+      },
+      "after": {
+        "files": {
+          "BL-motor-v2.eprj3": "95b68d710779d42ebee5af58c5a12e924d639d4e168d9c1e90f3f381ea727804",
+          "pcb/PCB1.epcb2": "f9ec5e8afeb6263c5065e4452030d678590c0b5feb40184d6dd574c1ae500c9d",
+          "sch/Interface/Interface.ecfg": "37707a9093bdd1d016646e7e0b79a2ed87e6bf2c082280c88c4782ca18906010",
+          "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sch/Interface/P1.esch2": "4a30e6a85df64417d40a11565c6a9e567361f051e70e7a3b319ce0c87352ba11"
+        },
+        "sha256": "432d69ee1da47b471ec07e16fd40b0145934305469f44890df2494e14bc0a374"
+      },
+      "sourceUnchanged": true,
+      "schematic": {
+        "count": 0,
+        "passed": true
+      },
+      "pcb": {
+        "count": 0,
+        "passed": true
+      },
+      "pin": {
+        "x": 760,
+        "y": 610,
+        "ref": "J30",
+        "number": "1",
+        "net": "GND",
+        "page": "P1"
+      },
+      "pad": {
+        "x": 840,
+        "y": 900,
+        "ref": "J30",
+        "number": "1",
+        "net": "GND",
+        "netMatches": true
+      }
+    },
+    "sense-5": {
+      "version": "4.1.128.eafc08c8",
+      "mode": "OFFLINE",
+      "editor": "4.1.128",
+      "pages": 1,
+      "consistent": true,
+      "sessionClosed": true,
+      "before": {
+        "files": {
+          "BL-sense-5.eprj3": "33a82300d513a591bb53c3b1be0274b245df2add853e0981e68b60f87076548a",
+          "pcb/PCB1.epcb2": "47d6017e9733bcad7178d760f526d296ac4a883cd7ae998d3d156aa57cbd663b",
+          "sch/Interface/Interface.ecfg": "43c52d933b0f53c7ed85fca3103514c8bfbf1de59b342030c50182c32c03e2dc",
+          "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sch/Interface/P1.esch2": "12ffb0c78c50cb0361471fc960099be6eee84e3c4d47eb8934b4c331269dd01a"
+        },
+        "sha256": "2896b187e60bfcc011041604c53bbb3b3a8788a59851d1e3644590d37e38bdaa"
+      },
+      "after": {
+        "files": {
+          "BL-sense-5.eprj3": "33a82300d513a591bb53c3b1be0274b245df2add853e0981e68b60f87076548a",
+          "pcb/PCB1.epcb2": "47d6017e9733bcad7178d760f526d296ac4a883cd7ae998d3d156aa57cbd663b",
+          "sch/Interface/Interface.ecfg": "43c52d933b0f53c7ed85fca3103514c8bfbf1de59b342030c50182c32c03e2dc",
+          "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sch/Interface/P1.esch2": "12ffb0c78c50cb0361471fc960099be6eee84e3c4d47eb8934b4c331269dd01a"
+        },
+        "sha256": "2896b187e60bfcc011041604c53bbb3b3a8788a59851d1e3644590d37e38bdaa"
+      },
+      "sourceUnchanged": true,
+      "schematic": {
+        "count": 0,
+        "passed": true
+      },
+      "pcb": {
+        "count": 0,
+        "passed": true
+      }
+    }
+  },
+  "diagnosticClasses": 126,
+  "release": [
+    "H1-B",
+    "H2-A",
+    "H2-B"
+  ],
+  "levels": [
+    {
+      "cost": 0,
+      "checked": 1,
+      "minimumPairs": 82,
+      "full": 0
+    },
+    {
+      "cost": 1,
+      "checked": 6,
+      "minimumPairs": 23,
+      "full": 0
+    },
+    {
+      "cost": 2,
+      "checked": 15,
+      "minimumPairs": 7,
+      "full": 0
+    },
+    {
+      "cost": 3,
+      "checked": 20,
+      "minimumPairs": 0,
+      "full": 2
+    },
+    {
+      "cost": 4,
+      "checked": 15,
+      "minimumPairs": 0,
+      "full": 5
+    },
+    {
+      "cost": 5,
+      "checked": 6,
+      "minimumPairs": 0,
+      "full": 4
+    },
+    {
+      "cost": 6,
+      "checked": 1,
+      "minimumPairs": 0,
+      "full": 1
+    }
+  ]
+}

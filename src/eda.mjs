@@ -5,6 +5,7 @@ import { access, copyFile, lstat, mkdir, mkdtemp, readdir, readFile } from 'node
 import { tmpdir } from 'node:os';
 import { basename, dirname, extname, join, resolve, relative, isAbsolute } from 'node:path';
 import { readNetlist, parseJSON } from './netlist.mjs';
+import { editorViews } from './eda-assets.mjs';
 
 const posix = s => s.replaceAll('\\','/');
 const suffixes = new Set(['.ecfg','.esch2','.epcb2','.epan2','.evar','.esym2','.efoo2','.eblob','.eblock','.esim2']);
@@ -48,7 +49,7 @@ export async function copyProject(index, work = join(tmpdir(),'boardlink')) {
   const original = resolve(index);
   const base = dirname(original);
   const rel = relative(base, resolve(work));
-  if (!rel || (!rel.startsWith('..') && !isAbsolute(rel))) throw new Error('请将工作副本放到原工程目录之外');
+  if (!rel || (!/^\.\.(?:[\\/]|$)/.test(rel) && !isAbsolute(rel))) throw new Error('请将工作副本放到原工程目录之外');
   const before = await snapshot(original);
   const meta = parseJSON(await readFile(original,'utf8'),'工程索引');
   if (meta.format !== 'folder' || !meta.profile) throw new Error('只支持嘉立创 EDA 专业版 .eprj3 目录工程');
@@ -75,7 +76,8 @@ export async function executable() {
   }
   const win = process.platform === 'win32';
   const roots = (process.env.PATH ?? '').split(win?';':':').filter(p => isAbsolute(p));
-  if (win) for (const p of [process.env['ProgramFiles(x86)'],process.env.ProgramFiles,process.env.LOCALAPPDATA]) {
+  if (win) for (const p of [process.env['ProgramFiles(x86)'],process.env.ProgramFiles,process.env.LOCALAPPDATA,
+    'D:/Program Files (x86)','D:/Program Files']) {
     if (p) for (const k of ['lceda-pro','easyeda-pro']) roots.push(join(p,k));
   }
   for (const name of ['lceda-pro','easyeda-pro']) {
@@ -134,7 +136,18 @@ async function editorRead() {
   if (!synced?.ok) throw Error('原理图一致性等待失败');
   const text = await eda.sch_Netlist.getNetlist('JLCEDA');
   if (!text || !JSON.parse(text)?.components) throw Error('编辑器没有返回 JLCEDA 网表');
-  return {text, version:eda.sys_Environment.getEditorCurrentVersion(), pages:selected[0].page.length, consistent:true};
+  const views=__CLI__.args.views;
+  if (views?.ref) {
+    const components=Object.values(JSON.parse(text).components).filter(c=>c.props?.Designator===views.ref);
+    if (components.length!==1)throw Error('位号不存在或不唯一，请先核对网表');
+    const pins=Object.values(components[0].pinInfoMap??components[0].pins??{});
+    const chosen=pins.find(p=>String(p.number)===String(views.number));
+    if(!chosen)throw Error('原理图中没有该针号');
+    if(views.expectedNet!==undefined && chosen.net!==views.expectedNet)throw Error('网表已变化，网络名与检查记录不一致，请重新读取');
+    views.expectedNet=chosen.net??'';
+  }
+  const assets=views?await editorViews(selected[0],tab,views):undefined;
+  return {text,assets, version:eda.sys_Environment.getEditorCurrentVersion(), pages:selected[0].page.length, consistent:true};
 }
 
 export async function doctor(binary) {
@@ -161,9 +174,10 @@ export async function readProject(index, options = {}) {
   const sid = String(opened.sessionId);
   let result, after;
   try {
-    const script = 'return await (' + editorRead.toString() + ')();';
-    result = await invokeCLI(binary,['invoke','--session',sid,'--timeout','220000',
-      '--args',JSON.stringify({path,schematic}),'--code-file','-'],script,235000);
+    const script = editorViews.toString()+'\nreturn await (' + editorRead.toString() + ')();';
+    const budget=options.views?360000:220000;
+    result = await invokeCLI(binary,['invoke','--session',sid,'--timeout',String(budget),
+      '--args',JSON.stringify({path,schematic,views:options.views}),'--code-file','-'],script,budget+15000);
     if (!result?.consistent || !result.text) throw new Error('编辑器未返回完整的读取结果');
     readNetlist(result.text);
   } finally {
@@ -175,6 +189,6 @@ export async function readProject(index, options = {}) {
       if (after.sha256 !== copy.before.sha256) throw new Error('运行期间原始设计文件发生变化，本次结果作废');
     }
   }
-  return { text:result.text, proof:{...env, editor:result.version, pages:result.pages,
+  return { text:result.text, views:result.assets, proof:{...env, editor:result.version, pages:result.pages,
     consistent:true, sessionClosed:true, before:copy.before, after, sourceUnchanged:true}, work:dirname(copy.path) };
 }

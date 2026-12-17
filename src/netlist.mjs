@@ -78,7 +78,8 @@ export function selectBoard(netlist, { name, ref, declarations = {}, source }) {
       throw new Error(ref + '.' + p.number + ' 的实际网络为 ' + (p.net || '空') +
         '，与声明 ' + d.net + ' 不符，请重新核对改版后的声明');
     }
-    return { ...p, role: d.role ?? 'unknown', voltage: d.voltage ?? null, required: d.required ?? null };
+    return { ...p, role: d.role ?? 'unknown', voltage: d.voltage ?? null, required: d.required ?? null,
+      ...(d.logic!=null?{logic:d.logic}:{}) };
   });
   return { name: clean(name, '板名', 100), ref: component.ref, pins, ...(source ? {source} : {}) };
 }

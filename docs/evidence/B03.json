@@ -1,0 +1,235 @@
+{
+  "case": "B03",
+  "verdict": "pass",
+  "method": "CLI vs JLCEDA",
+  "matching": true,
+  "current": {
+    "status": "conflict",
+    "totals": {
+      "pass": 2,
+      "pending": 0,
+      "conflict": 2,
+      "connected": 4
+    },
+    "rows": [
+      {
+        "key": "wire:1",
+        "id": "1",
+        "a": {
+          "board": "主控板",
+          "ref": "J1",
+          "number": "1",
+          "net": "5V_OUT",
+          "role": "supply",
+          "voltage": [
+            5,
+            5
+          ],
+          "required": true
+        },
+        "b": {
+          "board": "驱动板 V1",
+          "ref": "J2",
+          "number": "1",
+          "net": "VIN",
+          "role": "load",
+          "voltage": [
+            4.75,
+            5.25
+          ],
+          "required": true
+        },
+        "status": "pass",
+        "items": [
+          {
+            "level": "pass",
+            "code": "COMPATIBLE",
+            "message": "电源输出 → 电源输入，5 V 落在 4.75–5.25 V 范围内"
+          }
+        ],
+        "wire": {
+          "id": "1",
+          "a": "1",
+          "b": "1"
+        }
+      },
+      {
+        "key": "wire:2",
+        "id": "2",
+        "a": {
+          "board": "主控板",
+          "ref": "J1",
+          "number": "2",
+          "net": "MCU_TX",
+          "role": "tx",
+          "voltage": [
+            3.3,
+            3.3
+          ],
+          "required": true
+        },
+        "b": {
+          "board": "驱动板 V1",
+          "ref": "J2",
+          "number": "3",
+          "net": "DRV_TX",
+          "role": "tx",
+          "voltage": [
+            3.3,
+            3.3
+          ],
+          "required": true
+        },
+        "status": "conflict",
+        "items": [
+          {
+            "level": "conflict",
+            "code": "TX_TX",
+            "message": "UART TX ↔ UART TX，双方同时发送"
+          }
+        ],
+        "wire": {
+          "id": "2",
+          "a": "2",
+          "b": "3"
+        }
+      },
+      {
+        "key": "wire:3",
+        "id": "3",
+        "a": {
+          "board": "主控板",
+          "ref": "J1",
+          "number": "3",
+          "net": "MCU_RX",
+          "role": "rx",
+          "voltage": [
+            3,
+            3.6
+          ],
+          "required": true
+        },
+        "b": {
+          "board": "驱动板 V1",
+          "ref": "J2",
+          "number": "2",
+          "net": "DRV_RX",
+          "role": "rx",
+          "voltage": [
+            3,
+            3.6
+          ],
+          "required": true
+        },
+        "status": "conflict",
+        "items": [
+          {
+            "level": "conflict",
+            "code": "RX_RX",
+            "message": "UART RX ↔ UART RX，两端都在接收，缺少发送端"
+          }
+        ],
+        "wire": {
+          "id": "3",
+          "a": "3",
+          "b": "2"
+        }
+      },
+      {
+        "key": "wire:4",
+        "id": "4",
+        "a": {
+          "board": "主控板",
+          "ref": "J1",
+          "number": "4",
+          "net": "GND",
+          "role": "gnd",
+          "voltage": null,
+          "required": true
+        },
+        "b": {
+          "board": "驱动板 V1",
+          "ref": "J2",
+          "number": "4",
+          "net": "GND",
+          "role": "gnd",
+          "voltage": null,
+          "required": true
+        },
+        "status": "pass",
+        "items": [
+          {
+            "level": "pass",
+            "code": "GROUND",
+            "message": "两端均声明为地"
+          }
+        ],
+        "wire": {
+          "id": "4",
+          "a": "4",
+          "b": "4"
+        }
+      }
+    ]
+  },
+  "nativeProofs": {
+    "controller": {
+      "version": "4.1.128.eafc08c8",
+      "mode": "OFFLINE",
+      "editor": "4.1.128",
+      "pages": 1,
+      "consistent": true,
+      "sessionClosed": true,
+      "before": {
+        "files": {
+          "BL-controller.eprj3": "e424cfd469449775d9cbb38dbd4db30021803b9100122cd97ad542d4a36845be",
+          "pcb/PCB1.epcb2": "01a5d20389f2bd6eb6bc7527acebc300ae8b92a57285573e92378e6c2e6f780b",
+          "sch/Interface/Interface.ecfg": "0bd47a11647c2ab81625f540164139448dffcd21fe822e53ede10e578498e8f9",
+          "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sch/Interface/P1.esch2": "e8ecf34964fd4fe466ca9c5300cc8721d9330d2b6246ef17680b8b39a131ebe0"
+        },
+        "sha256": "3d8cd1fb352659e091d1f435ec1d918909509489c28d4678059a97268c056924"
+      },
+      "after": {
+        "files": {
+          "BL-controller.eprj3": "e424cfd469449775d9cbb38dbd4db30021803b9100122cd97ad542d4a36845be",
+          "pcb/PCB1.epcb2": "01a5d20389f2bd6eb6bc7527acebc300ae8b92a57285573e92378e6c2e6f780b",
+          "sch/Interface/Interface.ecfg": "0bd47a11647c2ab81625f540164139448dffcd21fe822e53ede10e578498e8f9",
+          "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sch/Interface/P1.esch2": "e8ecf34964fd4fe466ca9c5300cc8721d9330d2b6246ef17680b8b39a131ebe0"
+        },
+        "sha256": "3d8cd1fb352659e091d1f435ec1d918909509489c28d4678059a97268c056924"
+      },
+      "sourceUnchanged": true
+    },
+    "driver-v1": {
+      "version": "4.1.128.eafc08c8",
+      "mode": "OFFLINE",
+      "editor": "4.1.128",
+      "pages": 1,
+      "consistent": true,
+      "sessionClosed": true,
+      "before": {
+        "files": {
+          "BL-driver-v1.eprj3": "b5c5e05c4bd0c83fa6597e89ca77653b87950a6d3bb44114916f93a4d29bb040",
+          "pcb/PCB1.epcb2": "f7bc5a2f66faa4ffa49f66483feea1e6dd606cf3f54a5ccfb14e3dca5db32a08",
+          "sch/Interface/Interface.ecfg": "00b2e945fc4470e8798a64b680f737cd140d8296cf3cb651b5195dcb3fc17c6c",
+          "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sch/Interface/P1.esch2": "2689a0bb8490f980f8c6ce4a9535d7c320fbcfd492b77e379950412d3ca14f90"
+        },
+        "sha256": "73754a304ce795dbc5700589ee4308048fd728d52f1c9be6245a37934b51a672"
+      },
+      "after": {
+        "files": {
+          "BL-driver-v1.eprj3": "b5c5e05c4bd0c83fa6597e89ca77653b87950a6d3bb44114916f93a4d29bb040",
+          "pcb/PCB1.epcb2": "f7bc5a2f66faa4ffa49f66483feea1e6dd606cf3f54a5ccfb14e3dca5db32a08",
+          "sch/Interface/Interface.ecfg": "00b2e945fc4470e8798a64b680f737cd140d8296cf3cb651b5195dcb3fc17c6c",
+          "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "sch/Interface/P1.esch2": "2689a0bb8490f980f8c6ce4a9535d7c320fbcfd492b77e379950412d3ca14f90"
+        },
+        "sha256": "73754a304ce795dbc5700589ee4308048fd728d52f1c9be6245a37934b51a672"
+      },
+      "sourceUnchanged": true
+    }
+  }
+}
