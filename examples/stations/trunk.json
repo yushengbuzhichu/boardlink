@@ -1,0 +1,62 @@
+{
+  "schema": "boardlink-rs485/1",
+  "title": "温度采集 · 柜内主站与两处测温点",
+  "impedanceOhm": 120,
+  "tolerancePct": 5,
+  "stations": [
+    {
+      "id": "CTRL",
+      "name": "控制柜",
+      "transceiver": {"ref": "U2", "model": "SN65HVD3082EP", "positive": "6", "negative": "7", "common": "5"},
+      "ports": ["J2"],
+      "feed": {"ref": "F1", "number": "1", "role": "supply", "voltage": [11.4, 12.6], "maxMa": 500}
+    },
+    {
+      "id": "LINE",
+      "name": "中间采集站",
+      "transceiver": {"ref": "U2", "model": "SN65HVD3082EP", "positive": "6", "negative": "7", "common": "5"},
+      "ports": ["J1", "J2"],
+      "feed": {"ref": "F1", "number": "1", "role": "load", "voltage": [9, 15], "drawMa": 150}
+    },
+    {
+      "id": "END",
+      "name": "末端采集站",
+      "transceiver": {"ref": "U2", "model": "SN65HVD3082EP", "positive": "6", "negative": "7", "common": "5"},
+      "ports": ["J1"],
+      "feed": {"ref": "F1", "number": "1", "role": "load", "voltage": [9, 15], "drawMa": 150}
+    }
+  ],
+  "cables": [
+    {
+      "id": "W1",
+      "from": "CTRL/J2",
+      "to": "LINE/J1",
+      "lengthM": 18,
+      "loopOhm": 3.2,
+      "wires": [
+        {"id": "1", "a": "1", "b": "1", "pair": "P", "lockA": true, "lockB": true},
+        {"id": "2", "a": "2", "b": "2", "pair": "Q", "lockA": true, "lockB": true},
+        {"id": "3", "a": "3", "b": "3", "pair": "D", "lockA": true},
+        {"id": "4", "a": "4", "b": "4", "pair": "D", "lockA": true},
+        {"id": "5", "a": "5", "b": "5", "pair": "P", "lockA": true, "lockB": true},
+        {"id": "6", "a": "6", "b": "6", "pair": "Q", "lockA": true, "lockB": true}
+      ]
+    },
+    {
+      "id": "W2",
+      "from": "LINE/J2",
+      "to": "END/J1",
+      "lengthM": 32,
+      "loopOhm": 5.7,
+      "wires": [
+        {"id": "1", "a": "1", "b": "1", "pair": "P", "lockA": true, "lockB": true},
+        {"id": "2", "a": "2", "b": "2", "pair": "Q", "lockA": true, "lockB": true},
+        {"id": "3", "a": "3", "b": "3", "pair": "D", "lockA": true},
+        {"id": "4", "a": "4", "b": "4", "pair": "D", "lockA": true},
+        {"id": "5", "a": "5", "b": "5", "pair": "P", "lockA": true, "lockB": true},
+        {"id": "6", "a": "6", "b": "6", "pair": "Q", "lockA": true, "lockB": true}
+      ]
+    }
+  ],
+  "external": []
+}
