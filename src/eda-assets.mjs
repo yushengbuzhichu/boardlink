@@ -16,7 +16,7 @@ export async function editorViews(sheets,tab,request) {
     for(let i=0;i<bytes.length;i+=8192)encoded+=String.fromCharCode(...bytes.subarray(i,i+8192));
     return 'data:'+blob.type+';base64,'+btoa(encoded);
   }
-  async function render(id,point,radius,frame) {
+  async function render(id,point,radius,frame,componentId) {
     const bounds=await eda.dmt_EditorControl.zoomToAllPrimitives(id);
     if(!bounds)throw Error('画布定位失败');
     if(!point){
@@ -36,13 +36,27 @@ export async function editorViews(sheets,tab,request) {
     const {x,y}=point;
     if(![x,y].every(Number.isFinite))throw Error('针脚坐标缺失');
     const half=radius<20?250:560;
-    const zoom=await eda.dmt_EditorControl.zoomToRegion(x-half,x+half,y+half*0.6,y-half*0.6,id);
-    if(!zoom)throw Error('无法缩放到所选图元');
+    let focus;
+    if(componentId){
+      // In 4.1.128 headless PCB mode zoomToRegion can return true while
+      // leaving the original board frame unchanged. Fit the real component
+      // and require the API's returned viewport to contain the requested pad.
+      if(!await eda.pcb_SelectControl.doSelectPrimitives([componentId]))throw Error('无法选中 PCB 器件');
+      try{
+        const box=await eda.dmt_EditorControl.zoomToSelectedPrimitives(id);
+        if(!box||![box.left,box.right,box.top,box.bottom].every(Number.isFinite)||
+           x<Math.min(box.left,box.right)||x>Math.max(box.left,box.right)||
+           y<Math.min(box.top,box.bottom)||y>Math.max(box.top,box.bottom))throw Error('焊盘不在所选器件视口内');
+        focus={method:'component',bounds:{left:box.left,right:box.right,top:box.top,bottom:box.bottom}};
+        await image(id);
+      }finally{await eda.pcb_SelectControl.clearSelected();}
+    }else if(!await eda.dmt_EditorControl.zoomToRegion(x-half,x+half,y+half*0.6,y-half*0.6,id))
+      throw Error('无法缩放到所选图元');
     const generated=await eda.dmt_EditorControl.generateIndicatorMarkers(
       [{type:'circle',x,y,r:radius*1.18}],
       {r:255,g:75,b:25,alpha:1},3,false,id);
     if(!generated)throw Error('客户端未能标记针脚');
-    try {return {point,image:await image(id)};}
+    try {return {point,image:await image(id),...(focus?{focus}:{})};}
     finally {if(!await eda.dmt_EditorControl.removeIndicatorMarkers(id))throw Error('标记未能清理');}
   }
   let point=null;
@@ -80,18 +94,19 @@ export async function editorViews(sheets,tab,request) {
   const pcbTab=await eda.dmt_EditorControl.openDocument(choices[0].uuid);
   if(!pcbTab||!await eda.dmt_EditorControl.waitForDocumentReady(pcbTab,60000))throw Error('PCB 未就绪');
   if(!await eda.dmt_EditorControl.activateDocument(pcbTab))throw Error('无法切换到 PCB');
-  let pad=null;
+  let pad=null,componentId;
   if(ref){
     const comps=await eda.pcb_PrimitiveComponent.getAll();
     const parts=comps.filter(c=>c.getState_Designator()===ref);
     if(parts.length!==1){result.pcbNote='PCB 上无法唯一定位 '+ref;return result;}
-    const pads=await eda.pcb_PrimitiveComponent.getAllPinsByPrimitiveId(parts[0].getState_PrimitiveId());
+    componentId=parts[0].getState_PrimitiveId();
+    const pads=await eda.pcb_PrimitiveComponent.getAllPinsByPrimitiveId(componentId);
     const matches=pads.filter(p=>String(p.getState_PadNumber())===String(number));
     if(matches.length!==1){result.pcbNote='焊盘号不存在或不唯一';return result;}
     const p=matches[0],net=p.getState_Net()??'';
     pad={x:p.getState_X(),y:p.getState_Y(),ref,number,net,netMatches:net===expectedNet};
   }
-  result.pcb=await render(pcbTab,pad,42,request.pcbFrame);
+  result.pcb=await render(pcbTab,pad,42,request.pcbFrame,componentId);
   if(request.connectorPads){
     const parts=await eda.pcb_PrimitiveComponent.getAll();
     const pads=[];

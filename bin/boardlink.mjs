@@ -202,7 +202,7 @@ async function main() {
       const [prefix,b64]=view.image.split(',');
       const ext=prefix.split('/')[1].split(';')[0];
       await writeFile(resolve(out,k+'.'+ext),Buffer.from(b64,'base64'),{flag:'wx'});
-      proof[k]={point:view.point,check:view.check};
+      proof[k]={point:view.point,check:view.check,...(view.focus?{focus:view.focus}:{})};
     }
     if(r.views.pcbNote)proof.pcbNote=r.views.pcbNote;
     await writeFile(resolve(out,'evidence.json'),JSON.stringify(proof,null,2)+'\n',{flag:'wx'});
