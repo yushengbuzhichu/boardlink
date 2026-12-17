@@ -1,0 +1,8 @@
+{
+  "ohm": 120,
+  "loopPct": 5,
+  "resistorPct": 1,
+  "meterPct": 0.2,
+  "absoluteOhm": 0.1,
+  "maxCount": 3
+}
