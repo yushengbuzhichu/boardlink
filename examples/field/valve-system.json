@@ -1,0 +1,81 @@
+{
+  "schema": "boardlink-system/1",
+  "title": "独立工况 · 现场阀组",
+  "boards": [
+    {
+      "id": "电源",
+      "name": "电源",
+      "ports": [
+        {
+          "ref": "P1",
+          "pins": [
+            {
+              "number": "A01",
+              "role": "supply",
+              "net": "电源12V",
+              "required": true,
+              "voltage": [
+                12,
+                12.3
+              ],
+              "maxMa": 1000
+            },
+            {
+              "number": "R",
+              "role": "gnd",
+              "net": "电源0V",
+              "required": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "阀组",
+      "name": "阀组",
+      "ports": [
+        {
+          "ref": "IN",
+          "pins": [
+            {
+              "number": "X",
+              "role": "load",
+              "net": "阀组12V",
+              "required": true,
+              "voltage": [
+                11.75,
+                12.5
+              ],
+              "drawMa": 500
+            },
+            {
+              "number": "R",
+              "role": "gnd",
+              "net": "阀组0V",
+              "required": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "harnesses": [
+    {
+      "id": "支线",
+      "from": "电源/P1",
+      "to": "阀组/IN",
+      "wires": [
+        {
+          "id": "V",
+          "a": "A01",
+          "b": "X"
+        },
+        {
+          "id": "G",
+          "a": "R",
+          "b": "R"
+        }
+      ]
+    }
+  ]
+}

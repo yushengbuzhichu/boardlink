@@ -1,0 +1,25 @@
+{
+  "schema": "boardlink-power/1",
+  "title": "现场阀组 · 两米支线，参数假设",
+  "returns": {
+    "电源/P1.A01": "电源/P1.R",
+    "阀组/IN.X": "阀组/IN.R"
+  },
+  "cables": {
+    "支线": {
+      "lengthMm": 2000,
+      "awg": 24,
+      "dcr20": 130,
+      "temperatureC": 20,
+      "endsMohm": [
+        4,
+        6
+      ],
+      "maxMa": 700
+    }
+  },
+  "cores": {},
+  "mating": {},
+  "signals": [],
+  "watch": []
+}

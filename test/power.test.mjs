@@ -156,3 +156,20 @@ test('reject ambiguous grounds, signal references, stale or misspelled cable fie
     s=>{s.cables.H1.dcr20=55;s.cores['H1:1']={awg:20};}
   ]){const s=profile();change(s);assert.throws(()=>powerReport(rig(),s));}
 });
+
+test('standalone two-metre valve feeder distinguishes nominal copper from a specified DCR',()=>{
+  const read=name=>JSON.parse(readFileSync(new URL('../examples/field/valve-'+name+'.json',import.meta.url),'utf8'));
+  const system=read('system');
+  for(const [name,dcr,verdict] of [['nominal',84.2,'pass'],['power',130,'conflict']]){
+    const r=powerReport(system,read(name),{scan:true});
+    const single=2*dcr+4+6, millivolts=.5*2*single;
+    assert.equal(r.status,verdict);
+    assert.equal(r.nominal.weakest,'阀组/IN.X');
+    close(r.nominal.loads[0].minV,12-millivolts/1000);
+    close(r.nominal.marginMv,250-millivolts);
+    assert.equal(r.nominal.branches.every(e=>e.specified===(name==='power')),true);
+    assert.deepEqual(r.trials.map(t=>[t.id,t.issues[0].code,t.required]),[
+      ['支线:V','OPEN_FEED',false],['支线:G','OPEN_RETURN',false]
+    ]);
+  }
+});
