@@ -1,0 +1,12 @@
+{
+  "reference": "v1",
+  "physicalPremises": [
+    "H1、H2、H3 全部端子在本装配要求中均为必接。",
+    "只有 H2 的 2 和 6 芯在两端均接同一地网，互换符合本案例声明。",
+    "H2 断开任意一根回地线不改变整体连通分区，但违反双回线必接要求。",
+    "信号必须按指定用途连接，即使两个 UART 的逻辑电平相同也不允许互换。"
+  ],
+  "permittedSwaps": ["H2-swap-2-6"],
+  "opensPreservingPartition": ["H2-open-2","H2-open-6"],
+  "expected": {"total":72,"opens":19,"swaps":53,"conflicts":71,"noConflict":1}
+}

@@ -1,0 +1,43 @@
+# 开发记录与可复核证据
+
+本页记录遇到的问题、采取的改动和复验入口。时间与代码以 [Git 提交历史](https://github.com/yushengbuzhichu/boardlink/commits/main/) 为准。开发使用 Codex 辅助编程、构造用例与调试，嘉立创 EDA 专业版 CLI 执行原生工程读取和检查。软件运行时不调用模型。输出截图来自实际编辑器与本地应用。
+
+## 先约定失败条件
+
+[714437e](https://github.com/yushengbuzhichu/boardlink/commit/714437e) 先保存五项申报案例和三项补充验收点。核心问题是接错线后，能否精确指出哪一端的哪一针需要处理。测试不会按示例编号直接给出结果，编号只负责选择输入。
+
+## 从真实网表确认字段
+
+[1d357de](https://github.com/yushengbuzhichu/boardlink/commit/1d357de) 和 [6723939](https://github.com/yushengbuzhichu/boardlink/commit/6723939) 引入网表解析和原生读取。客户端 4.1.128 返回的 JLCEDA 2.0 网表将针脚放在每个器件的 pinInfoMap。按 pins 字段尝试读取会得到零个针脚。现在优先按真实字段取数，遇到空输入明确报错。选择器保留前导零、字符针号和未声明信息。
+
+## 一次真实的 PCB 校验失败
+
+首版样板已能完整导出原理图网表，逐针网络也一致，客户端却在 PCB DRC 中报告了一条 Import Changes 违规。保留的[首次检查](../examples/evidence/client/controller-before-alignment.json)可直接查看。比较两份网表发现，生成工具对同一器件分别写入了不同的器件标识、名称和通道属性，位号文字也落在焊盘附近。
+
+[61ed14c](https://github.com/yushengbuzhichu/boardlink/commit/61ed14c) 统一了原理图和 PCB 对同一器件的引用，调整了网络文字和丝印位置。复验包括专业版严格格式验证、原理图检查、PCB 详细 DRC、重新导出网表和源文件哈希比较。[主控复测结果](../examples/evidence/client/controller-pcbCheck.json)为 0 条违规。四组接口样例在复验后逐针网络保持不变。
+
+|改动前后看什么|验证方法|
+|---|---|
+|PCB 的器件引用和通道字段|运行 `git diff 6723939 61ed14c -- examples/eda/controller/pcb/PCB1.epcb2`|
+|网表的针脚是否被改动|运行 `git diff 6723939 61ed14c -- examples/netlists`，应无差异|
+|原始设计在读取期间是否发生变化|核对 [before 与 after](../examples/evidence/native/controller.proof.json) 中的逐文件 SHA-256|
+
+## 从两端逐针核对扩展到整机
+
+[d77d500](https://github.com/yushengbuzhichu/boardlink/commit/d77d500) 和 [1b35430](https://github.com/yushengbuzhichu/boardlink/commit/1b35430) 先实现双板校验、固定线束版本对比和可重复运行的报表。四芯接口足以隔离单条规则，但现场的转接板会把一处错误传播到其他板。
+
+[361edc7](https://github.com/yushengbuzhichu/boardlink/commit/361edc7) 增加了带两条回地线、共享供电分支和两路 UART 的整机验证台。[0950c9b](https://github.com/yushengbuzhichu/boardlink/commit/0950c9b) 将板内同网针脚和实际线芯构成图，按最短路径展示证据，同时保留全部受影响的端点。驱动 V2 的六芯插头有 720 种排列，完整遍历得到两种可行方案，其中一种只需移动四个端子。锁住错位的 1 号端子后，120 种排列均不满足要求。
+
+## 反例改变了测量方法
+
+第一轮故障注入只比较网络连通分区。72 个变体中有三个仍然连通，包括互换两根地线，以及分别断掉其中一根。后两种违反了工程上要求双回线都接好的装配条件。现在同时报告网络分区与必接性，保留[独立预期](../examples/system/oracle.json)，并在[测试](../test/campaign.test.mjs)中逐项重放。最终 19 个断芯均检出，53 种互换中 52 种触发冲突，1 种地线互换在本模型中等效。此结果只描述该验证台定义的单点故障集合。
+
+## 复核开发轨迹
+
+```sh
+git log --reverse --format="%h %aI %s"
+git show --stat 61ed14c
+node --test test/netlist.test.mjs test/system.test.mjs test/campaign.test.mjs
+```
+
+没有为早期开发补拍成实时录像。视频中的历史页面和失败记录属于开发回顾，实际操作章节从运行中的应用录制。
