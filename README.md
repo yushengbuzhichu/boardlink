@@ -6,7 +6,37 @@
 
 **驱动板换了版本，手里的四芯线还能用吗？** 板间通把两份原理图网表与实际线序放在一起核对。每个结论都能追溯到两端的连接器、针号、网络和接口声明。
 
-项目现已立项，开发记录从本仓库首个提交开始。见[目标与预期结果](docs/scope.md)。核心规则在本机执行，无需模型密钥。
+从双板逐芯检查到四板整机复查，核心计算均在本地执行，无需模型密钥。可查看[最初的目标和预期](docs/scope.md)、[开发与调试记录](docs/development.md)和[专业版实测证据](docs/evidence/native-system.json)。
+
+![通过专业版 CLI 读取巡检小车的整机网表并重算](docs/evidence/03-rig.png)
+
+## 运行
+
+安装 Node.js 22 或更高版本，下载并解压完整仓库，保留工程文件夹结构。没有运行时第三方依赖。Windows 双击「启动板间通.cmd」，或在仓库根目录运行以下命令。
+
+```sh
+node bin/boardlink.mjs serve --open
+```
+
+初始页面回放的是专业版导出的真实网表。需要直读工程时，先打开嘉立创 EDA 专业版，运行 `node bin/boardlink.mjs doctor`。点击「从专业版重读」可通过 CLI 打开独立工程副本并重算，点故障路径上的针脚可在原理图和 PCB 中交叉定位。另可在「EDA 联动」中选择自有工程。实测客户端为 4.1.128。
+
+![用实际的原理图针脚和焊盘位置回查 J30.1](docs/evidence/04-live-focus.png)
+
+## 可复现实验
+
+|运行命令|预期结果|
+|---|---|
+|`node bin/boardlink.mjs demo C01`|四芯直连通过|
+|`node bin/boardlink.mjs demo C02`|反接产生四处冲突|
+|`node bin/boardlink.mjs demo C03 --native`|实读专业版工程，2、3 芯 UART 同向|
+|`node bin/boardlink.mjs demo C04 --fix`|B 端调整为 2、1、3、4，解除两处冲突|
+|`node bin/boardlink.mjs demo C05`|传感器输入范围缺失，1 芯待确认|
+|`node bin/boardlink.mjs system v2 --solve H2`|发现跨板短路及两项信号冲突。720 种排列中两种可行，最少移动四端|
+|`node bin/boardlink.mjs system locked --solve H2`|锁定首芯后，120 种候选均无解|
+|`node bin/boardlink.mjs system v1 --batch --diagnose`|72 个变体和 126 种单故障状态，遮挡转接板后穷举 64 种拆接配置|
+|`node --test`|在没有专业版的环境下复测本地解析、求解、诊断与报表|
+
+退出码 0 表示通过，1 表示操作失败，2 表示发现冲突，3 表示待确认。可用 `--out 新目录` 导出配置、CSV 和可打印 HTML 报告。双板与整机均可加 `--native` 读取配套样板。工程是可编辑、已布线的接口验证板，未装配通电。通过仅说明已声明规则得到满足。
 
 ## 许可
 

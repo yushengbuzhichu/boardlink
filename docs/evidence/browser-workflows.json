@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "records": [
+    {
+      "case": "U01 整机初始结果与可切换的证据路径",
+      "pass": true
+    },
+    {
+      "case": "U02 求解、复查、撤回、端子锁定与无解",
+      "pass": true
+    },
+    {
+      "case": "U03 预算过载、资料缺失、通道错接",
+      "pass": true
+    },
+    {
+      "case": "U04 导出整机 JSON / HTML / CSV 与回读",
+      "pass": true
+    },
+    {
+      "case": "U05 C01–C05 五项操作和声明复查",
+      "pass": true
+    },
+    {
+      "case": "U06 R01 模式控制与电平额定值分开判断",
+      "pass": true
+    },
+    {
+      "case": "U07 自有网表先声明后检查，未填信息不猜测",
+      "pass": true
+    },
+    {
+      "case": "U08 诊断、读数更正、回放及原装盲区",
+      "pass": true
+    },
+    {
+      "case": "U09 72 个变体与基准等效的回地反例",
+      "pass": true
+    },
+    {
+      "case": "U10 9 个内置工程、图页与项目导入",
+      "pass": true
+    },
+    {
+      "case": "U11 桌面、平板、手机宽度无页面横向溢出",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

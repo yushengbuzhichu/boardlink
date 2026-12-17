@@ -1,0 +1,82 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {serve} from '../src/server.mjs';
+import {root,rigLibrary} from '../src/library.mjs';
+import {assembleRig} from '../src/rig.mjs';
+import {auditSystem,systemCSV,systemHTML,batchCSV} from '../src/system-report.mjs';
+import {normalizeSystem} from '../src/system.mjs';
+import {loadSystem} from '../src/system-io.mjs';
+import {readNetlist,selectBoard} from '../src/netlist.mjs';
+
+test('Web 与命令行共享同一套模块，内置九份离线输入与原生画布齐全',async t=>{
+  const {server,origin}=await serve({projects:[join(root,'examples/eda/controller/BL-controller.eprj3')]});
+  t.after(()=>server.close());
+  assert.equal(server.address().address,'127.0.0.1');
+  const get=path=>fetch(origin+path);
+  const data=await (await get('/api/data')).json();
+  assert.deepEqual(data.local,[{id:'local-1',label:'本地工程 1'}]);
+  assert.equal(JSON.stringify(data).includes(root),false);
+  const ids=[...Object.keys(data.rig.netlists),...Object.keys(data.lib.netlists)];
+  assert.equal(ids.length,9);
+  for(const id of ids){
+    const kit=data.rig.netlists[id]??data.lib.netlists[id];
+    assert.ok(readNetlist(kit).components.length>=2);
+    for(const type of ['schematic','pcb']){
+      const img=await get('/evidence/'+id+'/'+type+'.png');
+      assert.equal(img.status,200);assert.equal(img.headers.get('content-type'),'image/png');
+      assert.equal(Buffer.from(await img.arrayBuffer()).subarray(1,4).toString(),'PNG');
+    }
+  }
+  for(const file of ['engine','system','campaign','diagnosis','report','rig','samples','netlist','system-report']){
+    const p='/src/'+file+'.mjs',res=await get(p);
+    assert.equal(res.status,200);assert.equal(await res.text(),await readFile(join(root,p),'utf8'));
+  }
+  for(const p of ['/','/app.mjs','/logo.svg','/style.css','/overview.mjs','/worker.mjs','/pair.mjs','/lab.mjs','/native.mjs','/dialogs.mjs']){
+    const res=await get(p);assert.equal(res.status,200);assert.equal(res.headers.get('cache-control'),'no-store');
+    assert.match(res.headers.get('content-security-policy'),/connect-src 'self'/);await res.arrayBuffer();
+  }
+});
+
+test('本地服务只接收当前页面的显式操作，不公开工程路径或源码目录',async t=>{
+  const {server,origin}=await serve();
+  t.after(()=>server.close());
+  const headers={'Content-Type':'application/json','X-Boardlink':'local',Origin:origin};
+  const post=(p,body,h=headers)=>fetch(origin+p,{method:'POST',headers:h,body:JSON.stringify(body)});
+  for(const path of ['/src/eda.mjs','/src/server.mjs','/package.json','/examples/boards.json','/evidence/other/pcb.png']){
+    assert.equal((await fetch(origin+path)).status,404);
+  }
+  assert.equal((await post('/api/native',{id:'not-a-listed-id'})).status,400);
+  assert.equal((await post('/api/native',{id:'controller',ref:'J1'})).status,400);
+  assert.equal((await post('/api/pick',{file:'external'})).status,400);
+  assert.equal((await post('/api/doctor',{},{})).status,403);
+  assert.equal((await post('/api/doctor',{},{...headers,Origin:'https://example.org'})).status,403);
+  assert.equal((await post('/api/other',{})).status,404);
+});
+
+test('导出的整机报告包含真实故障路径、复查前后、线芯和装配等效数据',async()=>{
+  const {project,baseline}=await loadSystem('v2');
+  const r=auditSystem(project,{baseline,harness:'H2',apply:true});
+  assert.equal(r.before.counts.conflict,3);assert.equal(r.current.status,'pass');
+  assert.equal(r.repair.minMoves,4);
+  assert.deepEqual(normalizeSystem(r.project),r.project);
+  const csv=systemCSV(r),html=systemHTML(r);
+  assert.equal(csv.split('\r\n').length,21);
+  assert.match(html,/改线前的故障路径/);assert.match(html,/POWER_SHORT/);assert.match(html,/HUB\/J21.1/);
+  const b=auditSystem(baseline,{batch:true,diagnostics:true,hidden:['HUB']});
+  assert.equal(batchCSV(b.campaign).split('\r\n').length,74);
+  assert.equal(b.replay.correct,126);assert.match(systemHTML(b),/拆接/);
+});
+test('板端声明保留逻辑电平，导出整机文本编码用户提供的网名',()=>{
+  const parsed=readNetlist({components:[{designator:'J1',pins:[{number:'1',net:'SIG'}]}]});
+  const logic={lowMax:.3,highMin:2.8};
+  const b=selectBoard(parsed,{name:'A',ref:'J1',declarations:{'1':{role:'tx',logic}}});
+  assert.deepEqual(b.pins[0].logic,logic);
+  const rig=assembleRig(rigLibrary(),'v1');
+  rig.boards[0].ports[0].pins[0].net='=1+1<img src="x">';
+  const r=auditSystem(rig);
+  assert.match(systemCSV(r),/"'=1\+1/);
+  assert.doesNotMatch(systemHTML(r),/<img src/);
+  assert.match(systemHTML(r),/&lt;img/);
+});

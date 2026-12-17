@@ -42,6 +42,14 @@
 
 [转接板 J21.1](evidence/hub-evidence.json) 的网络是 MAIN，驱动 V2 的 J30.1 则是 GND。[整机实读记录](evidence/native-system.json)包含两板及其余三份工程的设计摘要、原理图和 PCB 检查结果、故障路径与诊断重算。另有[双板逐芯复验](evidence/B03.json)。复验用 `node scripts/live-check.mjs reports/live-01`，输出目录须为新目录，保留工作副本供核查。
 
+## 让网页使用同一套求解器和原生数据
+
+引入本机工作台后，先在浏览器复测完整的求解和撤回，再测试原生链路。网页没有将示例编号映射到预存的结论。它从本机服务收到连接器网表后重新构图。界面明确区分离线存档、本次 CLI 实读和手工声明。
+
+[浏览器离线复测](evidence/browser-workflows.json)覆盖 11 组操作，包含改版与更改锁定、传感器缺项、导出再导入、自选网表、原装盲区和变体重放。窄屏检查曾发现桌面连接图只能显示一半，因此增加了按线束排列的竖屏视图。页面宽度测试覆盖 360、390、768、1024 和 1280 像素。
+
+[原生联动记录](evidence/browser-live.json)里一次浏览器流程执行了 10 次真实读取。先将公开的主控样板作为外部输入，再加载整机与基准的 5 份工程，另读 1 次驱动板以圈选 J30.1，最后实读双板 C04 的 3 份工程。每条记录都有网表和工程摘要，可见[整机结果](evidence/03-rig.png)、[原生定位](evidence/04-live-focus.png)、[候选](evidence/05-solve.png)、[复查结果](evidence/06-fixed.png)和[双板改版](evidence/07-native-pair.png)。
+
 ## 复核开发轨迹
 
 ```sh

@@ -5,7 +5,9 @@ import { dirname, resolve } from 'node:path';
 import { RELEASE, buildReport, summary } from '../src/report.mjs';
 import { inspect, normalizeProject, suggest, makeWires } from '../src/engine.mjs';
 import { config, example, openInput, writeReport } from '../src/io.mjs';
-import { doctor } from '../src/eda.mjs';
+import { doctor, readProject } from '../src/eda.mjs';
+import { loadSystem,writeSystem } from '../src/system-io.mjs';
+import { auditSystem,systemSummary } from '../src/system-report.mjs';
 import { library } from '../src/library.mjs';
 
 const usage = [
@@ -18,6 +20,10 @@ const usage = [
   '  pins 工程或网表 [--schematic 名称]  列出连接器和网名',
   '  extract 工程.eprj3 --out 网表.json  调用客户端导出原理图网表',
   '  doctor                            检查 EDA 连接',
+  '  system v2 --solve H2 [--fix]       整机寻路、约束求解及复核',
+  '  system v1 --batch --diagnose       故障注入与隔离规划（默认遮挡 HUB）',
+  '  system 系统.json --hidden A,B       自定义系统与遮挡板卡列表',
+  '  focus 工程.eprj3 --pin J30.1 --out 新目录   客户端原理图和 PCB 交叉定位',
   '检查选项  --order 2,1,3,4（- 为缺芯）  --fix（仅唯一候选）  --json',
   '退出码  0 通过   1 操作或输入错误   2 冲突   3 待确认'
 ].join('\n');
@@ -26,6 +32,8 @@ async function main() {
   const {values:v,positionals:[cmd,arg,...rest]}=parseArgs({allowPositionals:true,strict:true,options:{
     help:{type:'boolean',short:'h'},version:{type:'boolean'},native:{type:'boolean'},json:{type:'boolean'},
     fix:{type:'boolean'},open:{type:'boolean'},port:{type:'string'},order:{type:'string'},
+    pin:{type:'string'},solve:{type:'string'},batch:{type:'boolean'},diagnose:{type:'boolean'},
+    hidden:{type:'string'},forbid:{type:'string'},project:{type:'string',multiple:true},
     schematic:{type:'string'},work:{type:'string'},out:{type:'string',short:'o'}
   }});
   if (v.version) {console.log(RELEASE);return;}
@@ -33,7 +41,9 @@ async function main() {
   if (rest.length) throw new Error('存在多余参数');
   const commands={
     list:['json'],doctor:['json'],pins:['schematic','work','json'],extract:['schematic','work','out'],
-    demo:['json','work','native','fix','order','out'],check:['json','work','fix','order','out'],serve:['port','open','work']
+    demo:['json','work','native','fix','order','out'],check:['json','work','fix','order','out'],serve:['port','open','work','project'],
+    system:['json','work','native','fix','solve','batch','diagnose','hidden','forbid','out'],
+    focus:['pin','out','work','schematic']
   };
   if (!Object.hasOwn(commands,cmd)) throw new Error('未知命令，请运行 --help');
   for (const k of Object.keys(v)) if (!commands[cmd].includes(k)) throw new Error(cmd+' 不支持 --'+k);
@@ -47,9 +57,40 @@ async function main() {
   if (cmd==='doctor') {print(await doctor());return;}
   if (cmd==='serve') {
     const {serve}=await import('../src/server.mjs');
-    await serve({port:Number(v.port??0),open:v.open,work:v.work});return;
+    await serve({port:Number(v.port??0),open:v.open,work:v.work,projects:v.project});return;
   }
   if (!arg) throw new Error('缺少示例编号或文件，请运行 --help');
+  if(cmd==='system'){
+    if(v.fix&&!v.solve)throw new Error('--fix 需要指定 --solve 线束编号');
+    const loaded=await loadSystem(arg,v);
+    const csv=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
+    const r=auditSystem(loaded.project,{baseline:loaded.baseline,harness:v.solve,apply:v.fix,batch:v.batch,
+      diagnostics:v.diagnose,hidden:v.hidden!==undefined?csv(v.hidden):loaded.baseline?['HUB']:[],forbidden:csv(v.forbid??'')});
+    if(v.native)r.nativeProofs=loaded.proofs;
+    if(v.out)await writeSystem(v.out,r);
+    if(v.json)print(r);else console.log(systemSummary(r));
+    process.exitCode={pass:0,pending:3,conflict:2}[r.current.status];return;
+  }
+  if(cmd==='focus'){
+    const m=/^([^.]+)\.(.+)$/.exec(v.pin??'');
+    if(!m||!v.out)throw new Error('focus 需要 --pin 位号.针号 和 --out 新目录');
+    const r=await readProject(arg,{work:v.work,schematic:v.schematic,views:{ref:m[1],number:m[2],drc:true}});
+    const out=resolve(v.out);await mkdir(dirname(out),{recursive:true});await mkdir(out);
+    const proof={...r.proof};
+    for(const k of ['schematic','pcb']){
+      const view=r.views[k];if(!view)continue;
+      const [prefix,b64]=view.image.split(',');
+      const ext=prefix.split('/')[1].split(';')[0];
+      await writeFile(resolve(out,k+'.'+ext),Buffer.from(b64,'base64'),{flag:'wx'});
+      proof[k]={point:view.point,check:view.check};
+    }
+    if(r.views.pcbNote)proof.pcbNote=r.views.pcbNote;
+    await writeFile(resolve(out,'evidence.json'),JSON.stringify(proof,null,2)+'\n',{flag:'wx'});
+    console.log(v.pin+' · '+proof.schematic.point.net+' · 已导出专业版画布、检查状态和校验记录');
+    if(!proof.pcb) {console.log(proof.pcbNote);process.exitCode=3;}
+    else if(!proof.pcb.point.netMatches||!proof.pcb.check.passed||!proof.schematic.check.passed)process.exitCode=2;
+    return;
+  }
   if (cmd==='extract'||cmd==='pins') {
     if (cmd==='extract' && (!v.out || !arg.toLowerCase().endsWith('.eprj3'))) throw new Error('extract 需要 .eprj3 输入和 --out 文件名');
     const r=await openInput(arg,v);

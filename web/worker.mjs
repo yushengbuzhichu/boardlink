@@ -1,0 +1,21 @@
+import {solveHarness} from '/src/system.mjs';
+import {campaign} from '/src/campaign.mjs';
+import {planIsolation,diagnosticSession} from '/src/diagnosis.mjs';
+let session;
+self.onmessage=({data:{key,op,system,config,id,readings,hypothesis}})=>{
+  try {
+    let value;
+    if(op==='solve')value=solveHarness(system,id);
+    else if(op==='batch')value=campaign(system);
+    else if(op==='isolate'){
+      const plan=planIsolation(system,config);
+      const release=config.intactOnly?[]:plan.best.release;
+      session=diagnosticSession(system,{...config,release});
+      value={plan,release,step:session.identify([]),verify:session.verify()};
+    } else if(op==='read')value=session.identify(readings);
+    else if(op==='replay')value=session.replay(hypothesis);
+    else if(op==='simulate')value=session.simulate(id,hypothesis);
+    else throw Error('未知操作');
+    self.postMessage({key,value});
+  } catch(e){self.postMessage({key,error:e.message});}
+};
