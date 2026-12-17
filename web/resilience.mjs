@@ -84,7 +84,8 @@ export function resilienceActions({s,task,dialog,modal}){
   function show(j){
     const r=j.report;
     dialog('断线容错 · 线芯与整束',controls(j)+'<div id="res-output">'+outcome(r)+
-      '<p class="footnote mt">'+E(r.analysis.scope)+'</p><div class="dialog-actions">'+btn('res-export:json','分析记录','file')+
+      '<p class="footnote mt">'+E(r.analysis.scope)+'</p><div class="dialog-actions">'+
+      btn('pwr-current','复核整机压降','bolt','soft')+btn('res-export:json','分析记录','file')+
       btn('res-export:csv','逐项记录','down')+btn('res-export:html','可打印报告','down','primary')+'</div></div>',true);
     const input=modal.querySelector('.res-inputs');
     const invalidate=()=>{

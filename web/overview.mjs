@@ -34,7 +34,7 @@ export function overview(s){
     ${issues?'<div class="issue-list">'+issues+'</div>':success}
     <div class="bottom"><div class="row nowrap">${pick('cable',Object.fromEntries(cablesOf(sys).map(x=>[x.id,x.id+' · '+x.wires.length+' 芯'])),cable,'选择求解线束')}
     ${btn('solve','求最少改线','wiring','primary grow',s.solving?'disabled':'')}</div><p class="footnote mt8">${E(h.from)} → ${E(h.to)}　·　${h.wires.filter(w=>w.locked).length} 个端子锁定</p>
-    <div class="mt8">${btn('res-open','断线容错 · 逐芯与整束','probe','soft full-width')}</div>
+    <div class="mt8 pwr-shortcuts">${btn('res-open','断线容错','probe','soft full-width')}${btn('pwr-current','压降与换芯','bolt','soft full-width')}</div>
     <div class="mt8">${btn('adapters','保留线束 · 选转接板','chip','soft full-width',s.edaBusy?'disabled':'')}</div>
     ${k.conflict?'<div class="mt8">'+btn('design-start:system','自动生成转接板与布线','layers','full-width',s.edaBusy?'disabled':'')+'</div>':''}</div></section>`;
   const trace=f?pathPanel(s,c,f):'';

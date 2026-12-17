@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile,readdir} from 'node:fs/promises';
+import {spawnSync} from 'node:child_process';
 import {join} from 'node:path';
 import {serve} from '../src/server.mjs';
 import {root,rigLibrary} from '../src/library.mjs';
@@ -10,6 +11,25 @@ import {normalizeSystem} from '../src/system.mjs';
 import {loadSystem} from '../src/system-io.mjs';
 import {readNetlist,selectBoard} from '../src/netlist.mjs';
 
+test('所有工作台模块均可解析，含 Worker 在内的浏览器依赖必须能通过本地服务获取',async t=>{
+  const {server,origin}=await serve();
+  t.after(()=>server.close());
+  const scripts=(await readdir(join(root,'web'))).filter(name=>name.endsWith('.mjs'));
+  const routes=new Set(scripts.map(name=>'/'+name));
+  for(const path of routes){
+    const res=await fetch(origin+path);
+    assert.equal(res.status,200,path);assert.match(res.headers.get('content-type'),/javascript/);
+    const code=await res.text();
+    const check=spawnSync(process.execPath,['--check','--input-type=module'],{input:code,encoding:'utf8',windowsHide:true});
+    assert.equal(check.status,0,path+' '+check.stderr);
+    for(const [,url] of code.matchAll(/\bfrom\s*['"]([^'"]+\.mjs)['"]/g)){
+      const target=new URL(url,origin+path);
+      assert.equal(target.origin,origin);routes.add(target.pathname);
+    }
+  }
+  assert.ok(routes.has('/src/power-plan.mjs')&&routes.has('/src/resilience.mjs')&&routes.has('/worker.mjs'));
+});
+
 test('Web 与命令行共享同一套模块，双板、整机与转接板的离线输入和原生画布齐全',async t=>{
   const {server,origin}=await serve({projects:[join(root,'examples/eda/controller/BL-controller.eprj3')]});
   t.after(()=>server.close());
@@ -18,6 +38,10 @@ test('Web 与命令行共享同一套模块，双板、整机与转接板的离�
   const data=await (await get('/api/data')).json();
   assert.deepEqual(data.local,[{id:'local-1',label:'本地工程 1'}]);
   assert.equal(JSON.stringify(data).includes(root),false);
+  for(const key of ['rover','stock']){
+    const expected=JSON.parse(await readFile(join(root,'examples/system/power',key+'.json'),'utf8'));
+    assert.deepEqual(data.power[key],expected);
+  }
   const ids=[...Object.keys(data.rig.netlists),...Object.keys(data.lib.netlists),...data.adapters.map(a=>a.id)];
   assert.equal(ids.length,14);
   assert.equal(data.adapters.length,3);assert.ok(data.adapters.every(a=>!a.stale&&!a.live));
@@ -30,11 +54,13 @@ test('Web 与命令行共享同一套模块，双板、整机与转接板的离�
       assert.equal(Buffer.from(await img.arrayBuffer()).subarray(1,4).toString(),'PNG');
     }
   }
-  for(const file of ['engine','system','campaign','diagnosis','report','rig','samples','netlist','system-report','adapter','tree']){
+  for(const file of ['engine','system','campaign','diagnosis','report','rig','samples','netlist','system-report','adapter','tree',
+    'dc','power-wire','power','power-plan','power-review','power-html','resilience','resilience-report']){
     const p='/src/'+file+'.mjs',res=await get(p);
     assert.equal(res.status,200);assert.equal(await res.text(),await readFile(join(root,p),'utf8'));
   }
-  for(const p of ['/','/app.mjs','/logo.svg','/style.css','/overview.mjs','/worker.mjs','/pair.mjs','/lab.mjs','/native.mjs','/dialogs.mjs']){
+  for(const p of ['/','/app.mjs','/logo.svg','/style.css','/overview.mjs','/worker.mjs','/pair.mjs','/lab.mjs','/native.mjs','/dialogs.mjs',
+    '/power.mjs','/power-forms.mjs','/power.css','/resilience.mjs']){
     const res=await get(p);assert.equal(res.status,200);assert.equal(res.headers.get('cache-control'),'no-store');
     assert.match(res.headers.get('content-security-policy'),/connect-src 'self'/);await res.arrayBuffer();
   }

@@ -10,9 +10,9 @@ import {serveDesign} from './design-service.mjs';
 import {samplePath} from './system-io.mjs';
 import {adapterLibrary,adapterPath,adapterNames,cleanAdapterNetlist,electricalPcbNetlist} from './adapter-io.mjs';
 
-const modules=['netlist','engine','report','samples','rig','system','system-report','campaign','diagnosis','fixed','schedule','bindings','adapter','tree','repair','transfer','synthesis','layout','copper','channel','fabrication','connectors','resilience','resilience-report'];
+const modules=['netlist','engine','report','samples','rig','system','system-report','campaign','diagnosis','fixed','schedule','bindings','adapter','tree','repair','transfer','synthesis','layout','copper','channel','fabrication','connectors','resilience','resilience-report','dc','power-wire','power','power-plan','power-review','power-html'];
 const webFiles=new Map([['/','web/index.html'],['/index.html','web/index.html'],
-  ...['style.css','app.mjs','ui.mjs','diagrams.mjs','worker.mjs','logo.svg','overview.mjs','pair.mjs','lab.mjs','native.mjs','dialogs.mjs','fixed.mjs','builder.mjs','adapter.mjs','rework.mjs','design.mjs','resilience.mjs'].map(n=>['/'+n,'web/'+n]),
+  ...['style.css','app.mjs','ui.mjs','diagrams.mjs','worker.mjs','logo.svg','overview.mjs','pair.mjs','lab.mjs','native.mjs','dialogs.mjs','fixed.mjs','builder.mjs','adapter.mjs','rework.mjs','design.mjs','resilience.mjs','power.mjs','power-forms.mjs','power.css'].map(n=>['/'+n,'web/'+n]),
   ...modules.map(n=>['/src/'+n+'.mjs','src/'+n+'.mjs'])]);
 const mime={html:'text/html',mjs:'text/javascript',css:'text/css',svg:'image/svg+xml',png:'image/png',json:'application/json'};
 const secure={
@@ -84,6 +84,8 @@ export async function serve({port=0,open=false,work,projects=[]}={}){
   if(!Number.isInteger(port)||port<0||port>65535)throw Error('端口范围应为 0 到 65535');
   const lib=library(),rig=rigLibrary();
   const field=JSON.parse(await readFile(join(root,'examples/field/sps30.json'),'utf8'));
+  const power={};
+  for(const key of ['rover','stock'])power[key]=JSON.parse(await readFile(join(root,'examples/system/power',key+'.json'),'utf8'));
   const sources=new Map();
   for(const id of Object.keys(rig.netlists))sources.set(id,samplePath(id));
   for(const id of Object.keys(lib.netlists))sources.set(id,join(root,'examples/eda',id,'BL-'+id+'.eprj3'));
@@ -111,7 +113,7 @@ export async function serve({port=0,open=false,work,projects=[]}={}){
       if(req.method==='GET'){
         const staticPath=webFiles.get(path);
         if(staticPath)return send(200,await readFile(join(root,staticPath)),staticPath.split('.').at(-1));
-        if(path==='/api/data')return send(200,{lib,rig,adapters,field,local,canPick:process.platform==='win32'});
+        if(path==='/api/data')return send(200,{lib,rig,adapters,field,power,local,canPick:process.platform==='win32'});
         const image=/^\/evidence\/([a-z0-9-]+)\/(schematic|pcb)\.png$/.exec(path);
         if(image&&sources.has(image[1])&&!image[1].startsWith('local-')){
           const dir=Object.hasOwn(rig.netlists,image[1])?'system/evidence':Object.hasOwn(adapterNames,image[1])?'adapters/evidence':'evidence/client';
