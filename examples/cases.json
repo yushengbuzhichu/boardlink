@@ -1,0 +1,9 @@
+{
+  "C01": {"title":"正常直连","right":"driver-v1","order":"straight"},
+  "C02": {"title":"排线反接","right":"driver-v1","order":"reverse"},
+  "C03": {"title":"串口同向","right":"driver-v1","order":[1,3,2,4]},
+  "C04": {"title":"改版沿用旧线束","right":"driver-v2","baseline":"driver-v1","order":"straight"},
+  "C05": {"title":"传感器参数缺失","right":"sensor","order":"straight"},
+  "B01": {"title":"供电超出范围","right":"sensor","order":"straight","inputVoltage":[3,3.6]},
+  "B02": {"title":"缺少必接地线","right":"driver-v1","order":[1,2,3,null]}
+}

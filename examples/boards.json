@@ -1,0 +1,38 @@
+{
+  "controller": {
+    "name": "主控板", "ref": "J1",
+    "declarations": {
+      "1": {"net":"5V_OUT","role":"supply","voltage":[5,5],"required":true},
+      "2": {"net":"MCU_TX","role":"tx","voltage":[3.3,3.3],"required":true},
+      "3": {"net":"MCU_RX","role":"rx","voltage":[3,3.6],"required":true},
+      "4": {"net":"GND","role":"gnd","required":true}
+    }
+  },
+  "driver-v1": {
+    "name": "驱动板 V1", "ref": "J2",
+    "declarations": {
+      "1": {"net":"VIN","role":"load","voltage":[4.75,5.25],"required":true},
+      "2": {"net":"DRV_RX","role":"rx","voltage":[3,3.6],"required":true},
+      "3": {"net":"DRV_TX","role":"tx","voltage":[3.3,3.3],"required":true},
+      "4": {"net":"GND","role":"gnd","required":true}
+    }
+  },
+  "driver-v2": {
+    "name": "驱动板 V2", "ref": "J2",
+    "declarations": {
+      "1": {"net":"DRV_RX","role":"rx","voltage":[3,3.6],"required":true},
+      "2": {"net":"VIN","role":"load","voltage":[4.75,5.25],"required":true},
+      "3": {"net":"DRV_TX","role":"tx","voltage":[3.3,3.3],"required":true},
+      "4": {"net":"GND","role":"gnd","required":true}
+    }
+  },
+  "sensor": {
+    "name": "传感器板", "ref": "J3",
+    "declarations": {
+      "1": {"net":"VIN","role":"load","required":true},
+      "2": {"net":"SEN_RX","role":"rx","voltage":[3,3.6],"required":true},
+      "3": {"net":"SEN_TX","role":"tx","voltage":[3.3,3.3],"required":true},
+      "4": {"net":"GND","role":"gnd","required":true}
+    }
+  }
+}
