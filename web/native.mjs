@@ -44,7 +44,7 @@ export function nativePage(s){
     ${parsed.components.flatMap((c,i)=>c.pins.map((p,j)=>`<tr><td>${E(c.ref)}</td><td>${E(p.number)}</td><td><code>${E(p.net||'未标注')}</code></td>
     <td>${btn('native-pin:'+i+':'+j,'实读定位','probe','sm ghost',disabled)}</td></tr>`)).slice(0,512).join('')}</tbody></table></div><p class="footnote mt8">最多展示前 512 个针脚。完整连接器列表可从「载入双板接线」选择。</p>`:'';
   return `<div class="heading"><div><span class="eyebrow">嘉立创 EDA 专业版　/　JLCEDA CLI</span><h1>原生工程联动</h1><p>从 .eprj3 读取位号、针号、网络和原生画布。每次打开独立副本，保留原工程。</p></div>
-    <div class="row">${btn('add-project','自己的工程','plus')+btn('doctor',s.edaBusy?'客户端忙':'检测 CLI','link','primary',disabled)}</div></div>
+    <div class="row">${(s.latestDesign?btn('design-last','最近工程包','file'):'')+btn('design-start:manual','按针序生成 PCB','layers','soft',disabled)+btn('add-project','自己的工程','plus')+btn('doctor',s.edaBusy?'客户端忙':'检测 CLI','link','primary',disabled)}</div></div>
     <div class="panel mb"><div class="row between"><div class="row"><span class="tag ${doctor?'pass':''}">${icon('chip')} ${doctor?'已连接':'本次尚未检测'}</span>
     <strong>${doctor?'嘉立创 EDA '+E(doctor.version)+'　·　'+E(doctor.mode):'启动桌面版后即可读取本地工程'}</strong></div><div class="row">${btn('refresh-pair','双板实时复查','wiring','sm',disabled)+btn('refresh-rig','重读整机并检查','refresh','sm soft',disabled)}</div></div>
     ${s.edaMessage?'<p class="footnote mt8">'+E(s.edaMessage)+'</p>':''}</div>

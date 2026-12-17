@@ -36,7 +36,8 @@ export function adapterView(s,review,records){
   return `<div class="row between"><div><b>${E(review.harness)}　${E(review.from)} → ${E(review.to)}</b>
     <p class="footnote mt8">旧线束 ${review.oldWires.length} 芯，${n} 芯锁定。原装 ${review.base.counts.conflict} 项冲突，${review.base.counts.pending} 项待确认。</p></div>
     <div class="row">${btn('adapter-read:all','重读全部样板','refresh','sm soft',s.edaBusy?'disabled':'')+btn('adapter-export','选型记录','down','sm')}</div></div>
-    <div class="adapter-target mt"><b>旧线束 B 端针号 → 目标板针号</b><p class="footnote mt8">${E(msg)}</p>${target}</div>
+    <div class="adapter-target mt"><b>旧线束 B 端针号 → 目标板针号</b><p class="footnote mt8">${E(msg)}</p>${target}
+    ${t?.pairs&&t.minChanges&&t.bestCount===1&&t.equivalent?'<div class="mt">'+btn('design-start:system','为本线束自动生成新板','layers','primary',s.edaBusy?'disabled':'')+'</div>':''}</div>
     <div class="adapter-cards mt">${cards}</div>
     <div class="message mt">${icon('chip')} ${E(review.scope)}</div>
     <div class="row between mt"><h3>用自己的两端口转接板</h3><div class="row">

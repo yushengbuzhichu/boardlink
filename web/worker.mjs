@@ -1,4 +1,5 @@
 import {reviewAdapters} from '/src/adapter.mjs';
+import {designRequest} from '/src/synthesis.mjs';
 import {solveHarness} from '/src/system.mjs';
 import {campaign} from '/src/campaign.mjs';
 import {planIsolation,diagnosticSession} from '/src/diagnosis.mjs';
@@ -7,7 +8,8 @@ let session;
 self.onmessage=({data:{key,op,system,config,id,readings,hypothesis}})=>{
   try {
     let value;
-    if(op==='solve')value=solveHarness(system,id);
+    if(op==='design')value=designRequest(system,id);
+    else if(op==='solve')value=solveHarness(system,id);
     else if(op==='adapters')value=reviewAdapters(system,id,config.records);
     else if(op==='fixed')value=fixedPlan(system,config);
     else if(op==='batch')value=campaign(system);

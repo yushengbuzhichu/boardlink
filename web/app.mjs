@@ -18,6 +18,7 @@ import {readSheet} from '/src/schedule.mjs';
 import {patchAssembly} from '/src/bindings.mjs';
 import {verifyOrder,repinOrder,checkReturn} from '/src/repair.mjs';
 import {orderView,orderFile} from './rework.mjs';
+import {designActions} from './design.mjs';
 import {createDraft,draftView,addBoard,savePort,connectDraft} from './builder.mjs';
 
 const $=q=>document.querySelector(q),all=q=>Array.from(document.querySelectorAll(q));
@@ -527,8 +528,11 @@ function editDraft(op,v){
   }
   paintDraft();
 }
+const design=designActions({s,dialog,task,post,modal,render,toast,zoom:r=>zoomRecord=r,
+  apply:chosen=>{selection=chosen;return applyAdapter(0);}});
 async function action(key){
   const [op,v,k]=key.split(':'),rest=key.slice(op.length+1);
+  if(op.startsWith('design-'))return design(op,v);
   if(op==='builder'||op.startsWith('draft-'))return editDraft(op,v);
   switch(op){
     case 'work-order':return createOrder(v);
@@ -721,6 +725,7 @@ async function action(key){
 async function changed(node){
   const [op,index,sub]=node.dataset.control.split(':'),v=node.value;
   switch(op){
+    case 'design-width':return design(op,v);
     case 'draft-source':rememberDraft();s.draft.source=v;s.draft.formName=null;s.draft.selection=[];return paintDraft();
     case 'draft-port':{
       try{savePort(s.draft,modal);}catch(e){node.value=s.draft.currentPort;throw e;}
