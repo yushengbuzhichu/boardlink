@@ -20,6 +20,7 @@ import {patchAssembly} from '/src/bindings.mjs';
 import {verifyOrder,repinOrder,checkReturn} from '/src/repair.mjs';
 import {orderView,orderFile} from './rework.mjs';
 import {designActions} from './design.mjs';
+import {resilienceActions} from './resilience.mjs';
 import {createDraft,draftView,addBoard,savePort,connectDraft} from './builder.mjs';
 
 const $=q=>document.querySelector(q),all=q=>Array.from(document.querySelectorAll(q));
@@ -529,11 +530,13 @@ function editDraft(op,v){
   }
   paintDraft();
 }
+const resilience=resilienceActions({s,dialog,task,modal});
 const design=designActions({s,dialog,task,post,modal,render,toast,zoom:r=>zoomRecord=r,
   apply:chosen=>{selection=chosen;return applyAdapter(0);}});
 async function action(key){
   const [op,v,k]=key.split(':'),rest=key.slice(op.length+1);
   if(op.startsWith('design-'))return design(op,v);
+  if(op.startsWith('res-'))return resilience(op,v);
   if(op==='builder'||op.startsWith('draft-'))return editDraft(op,v);
   switch(op){
     case 'work-order':return createOrder(v);

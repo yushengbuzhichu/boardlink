@@ -10,9 +10,9 @@ import {serveDesign} from './design-service.mjs';
 import {samplePath} from './system-io.mjs';
 import {adapterLibrary,adapterPath,adapterNames,cleanAdapterNetlist,electricalPcbNetlist} from './adapter-io.mjs';
 
-const modules=['netlist','engine','report','samples','rig','system','system-report','campaign','diagnosis','fixed','schedule','bindings','adapter','tree','repair','transfer','synthesis','layout','copper','channel','fabrication','connectors'];
+const modules=['netlist','engine','report','samples','rig','system','system-report','campaign','diagnosis','fixed','schedule','bindings','adapter','tree','repair','transfer','synthesis','layout','copper','channel','fabrication','connectors','resilience','resilience-report'];
 const webFiles=new Map([['/','web/index.html'],['/index.html','web/index.html'],
-  ...['style.css','app.mjs','ui.mjs','diagrams.mjs','worker.mjs','logo.svg','overview.mjs','pair.mjs','lab.mjs','native.mjs','dialogs.mjs','fixed.mjs','builder.mjs','adapter.mjs','rework.mjs','design.mjs'].map(n=>['/'+n,'web/'+n]),
+  ...['style.css','app.mjs','ui.mjs','diagrams.mjs','worker.mjs','logo.svg','overview.mjs','pair.mjs','lab.mjs','native.mjs','dialogs.mjs','fixed.mjs','builder.mjs','adapter.mjs','rework.mjs','design.mjs','resilience.mjs'].map(n=>['/'+n,'web/'+n]),
   ...modules.map(n=>['/src/'+n+'.mjs','src/'+n+'.mjs'])]);
 const mime={html:'text/html',mjs:'text/javascript',css:'text/css',svg:'image/svg+xml',png:'image/png',json:'application/json'};
 const secure={

@@ -135,3 +135,33 @@ export function auditResilience(data,from,to,{budget=12000}={}){
   return {...result,paths,cut:affectedCores,minimumCores:paths.length,criticalCores,criticalCables,
     bundles,replay:{cores,cables}};
 }
+
+/** Replay a specific physical outage on the original graph, including the
+ * two remaining sets of reachable pins when the selected endpoints split. */
+export function replayOutage(data,from,to,kind,objects){
+  const g=connectionGraph(data);
+  requireState(g.vertices.has(from)&&g.vertices.has(to)&&from!==to,'重放需要两个不同的实际针脚');
+  requireState(['cores','cables'].includes(kind)&&Array.isArray(objects)&&objects.length>0&&
+    new Set(objects).size===objects.length,'断开对象类型或数量错误');
+  const cables=new Set(g.wires.map(w=>w.cable)),present=new Set(g.wires.filter(w=>w.b!==null).map(w=>w.id));
+  const selected=new Set(objects);
+  requireState(objects.every(id=>(kind==='cores'?present:cables).has(id)),'找不到要模拟断开的已连接线芯或线束');
+  const off=new Set(g.wires.filter(w=>w.b!==null&&selected.has(kind==='cores'?w.id:w.cable)).map(w=>w.id));
+  const visit=first=>{
+    const prev=new Map([[first,null]]),q=[first];
+    for(let i=0;i<q.length;i++)for(const e of g.adj.get(q[i])){
+      if(prev.has(e.to)||e.type==='wire'&&off.has(e.tag))continue;
+      q.push(e.to);prev.set(e.to,{from:q[i],via:e});
+    }
+    return prev;
+  };
+  const a=visit(from),connected=a.has(to),pins=map=>[...map.keys()].filter(id=>g.vertices.has(id));
+  const route=[];
+  if(connected)for(let x=to;x!==from;){
+    const {from:p,via}=a.get(x);
+    if(via.type==='wire')route.push({id:via.tag,from:p,to:x});
+    x=p;
+  }
+  return {kind,objects:objects.slice(),removed:[...off],connected,route:route.reverse(),
+    ...(connected?{}:{fromSide:pins(a),toSide:pins(visit(to))})};
+}

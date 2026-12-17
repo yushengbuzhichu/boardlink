@@ -111,3 +111,20 @@ test('确定性小型多重图，直接枚举全部断开子集复核断芯与�
     if(r.bundles)assert.equal(r.bundles.exact,true);
   }
 });
+
+import {replayOutage} from '../src/resilience.mjs';
+test('指定断线重放给出绕行端点或断开后的双侧针号，输入不被改写',()=>{
+  const q=rig('redundant'),old=structuredClone(q);
+  const simulate=(kind,...items)=>replayOutage(q,'CTRL/J10.2','DRV/J30.2',kind,items);
+  const a=simulate('cores','H1:2');assert.equal(a.connected,true);
+  assert.deepEqual(a.route.map(w=>w.id),['H1:9','H2:2']);
+  const b=simulate('cores','H1:2','H2:2');
+  assert.deepEqual(b.route.map(w=>w.id),['H1:9','H2:6']);
+  const c=simulate('cables','H1');assert.equal(c.connected,false);
+  assert.equal(c.removed.length,9);assert.deepEqual(c.fromSide,['CTRL/J10.2','CTRL/J10.9']);
+  assert.ok(c.toSide.includes('HUB/J20.9'));assert.ok(c.toSide.every(v=>!c.fromSide.includes(v)));
+  assert.equal(simulate('cores','H1:9','H1:2').connected,false);
+  for(const args of [['cores','H1'],['cables','H1:2'],['contacts','H2'],['cores','H2:6','H2:6'],['cores']])
+    assert.throws(()=>simulate(...args));
+  assert.deepEqual(q,old);
+});

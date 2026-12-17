@@ -4,11 +4,15 @@ import {solveHarness} from '/src/system.mjs';
 import {campaign} from '/src/campaign.mjs';
 import {planIsolation,diagnosticSession} from '/src/diagnosis.mjs';
 import {fixedPlan} from '/src/fixed.mjs';
+import {resilienceReport} from '/src/resilience-report.mjs';
+import {replayOutage} from '/src/resilience.mjs';
 let session;
 self.onmessage=({data:{key,op,system,config,id,readings,hypothesis}})=>{
   try {
     let value;
-    if(op==='design')value=designRequest(system,id);
+    if(op==='resilience')value=resilienceReport(system,config);
+    else if(op==='outage')value=replayOutage(system,config.from,config.to,config.kind,config.objects);
+    else if(op==='design')value=designRequest(system,id);
     else if(op==='solve')value=solveHarness(system,id);
     else if(op==='adapters')value=reviewAdapters(system,id,config.records);
     else if(op==='fixed')value=fixedPlan(system,config);
