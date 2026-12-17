@@ -128,6 +128,16 @@ node scripts/verify-adapter.mjs reports/adapter-live-01/report.json
 
 [三份原生工程与设计边界](stations.md)包含 88 个器件、339 个电气焊盘。将 120 Ω 改为 1 kΩ 时，旧的网名仍然相同，新核对会标出器件变化。另做了错网络、过孔改径、金属化改变、安装孔偏移、遗漏丝印与丢失机械孔的负例。所有负例使用内存副本。
 
+## 从单板 DRC 到干线返工
+
+三份工程分开检查时，即使每份 DRC 都是 0，也看不见两段外接电缆上彼此抵消的反接。[按器件功能脚追踪](https://github.com/yushengbuzhichu/boardlink/commit/66296b3)后，末站与控制柜同向，中间站反向。把线序、封胶和物理双绞关系分别保留下来，[换针方案](https://github.com/yushengbuzhichu/boardlink/commit/0f9ca1c)再用 74,704,896 种小规模排列对照，不让软件靠修改绞对标签消除问题。
+
+[测阻模型](https://github.com/yushengbuzhichu/boardlink/commit/be4589d)最初按各站独立范围筛选。用 61.24 Ω 与 63.05 Ω 构造反例时，两端分别可行，却不能对应同一组实物阻值。[联合复核](https://github.com/yushengbuzhichu/boardlink/commit/f8c881e)增加了共有参数、可行见证与预算耗尽后的未决状态。另用完整双导线电路的有理数方程逐项比对。
+
+[原生定位](https://github.com/yushengbuzhichu/boardlink/commit/9d61342)调试时，编辑器称区域缩放已执行，返回的截图却仍与整板视图相同。改成选中真实器件并缩放，确认目标焊盘在新视口之内，再释放选中状态、标记目标并读回画布。重新测试 U2.6 和 J30.1。随后在[工作台](https://github.com/yushengbuzhichu/boardlink/commit/ff7980a)中分别读取三份独立副本，记录[实际视口、哈希与六项 DRC](evidence/field-live.json)。
+
+[回填与复测](https://github.com/yushengbuzhichu/boardlink/commit/20131d1)修正了复测时丢失原装视图的问题。浏览器测试覆盖返工、撤销、读数矛盾、错表拒收、恢复原装读数、导出及验收工单暂停，另以 26 种宽度复核四个页面状态。详见[七种工况的复现步骤与边界](rs485.md)。
+
 ## 复核开发轨迹
 
 ```sh

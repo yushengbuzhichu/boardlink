@@ -2,6 +2,8 @@
 
 一条 12 V 主干沿设备穿过两处测温点。控制柜有主站，每个测温点使用本地 5 V 电源、独立 MCU 和半双工收发器。中间站需要把电源、公共参考地和差分线继续引向下一站。末站只接入线。下面是三套原创的嘉立创 EDA 专业版目录工程，保留了原理图、元件库、布线 PCB 和装配清单。
 
+在[三站干线检查与返工](rs485.md)里，这三份原理图分别映射到 CTRL、LINE、END。可把三站接成同一条 50 m 干线，复核极性、实际绞对、终端、回流和测阻表。
+
 |站点与原生索引|接口与终端|器件|电气焊盘|走线段|过孔|专业版画布|
 |---|---|---:|---:|---:|---:|---|
 |[主站](../examples/stations/eda/master/BL-field-master.eprj3)|J0 电源、J2 出线、R3|30|113|222|10|[原理图](../examples/stations/evidence/master-schematic.png) · [PCB](../examples/stations/evidence/master-pcb.png)|

@@ -1,0 +1,429 @@
+{
+  "format": "boardlink-field-evidence/1",
+  "source": "三站工作台调用专业版 CLI，独立副本实读",
+  "stations": {
+    "CTRL": {
+      "version": "4.1.128.eafc08c8",
+      "editor": "4.1.128",
+      "mode": "OFFLINE",
+      "sourceUnchanged": true,
+      "consistent": true,
+      "sessionClosed": true,
+      "pages": 1,
+      "projectSha256": "6cad7531cddc6e8461f5b7b7a6aa2e43a22002a272ee87c293fa1c692b332c6e",
+      "afterSha256": "6cad7531cddc6e8461f5b7b7a6aa2e43a22002a272ee87c293fa1c692b332c6e",
+      "netlistSha256": "cdde3f8680b6d09628cfcbf9c51b20a7366b4f877a3cf917286af7fd704f18d3",
+      "offlineMatch": true,
+      "drc": {
+        "schematic": 0,
+        "pcb": 0
+      },
+      "focus": {
+        "ref": "U2",
+        "number": "6",
+        "net": "D1_POS",
+        "schematic": [
+          315,
+          205
+        ],
+        "pcb": [
+          1370,
+          1900
+        ],
+        "viewport": {
+          "left": 931.4211047535213,
+          "right": 1688.0463248239437,
+          "top": 2082.5787852112676,
+          "bottom": 1458.388644366197
+        }
+      }
+    },
+    "LINE": {
+      "version": "4.1.128.eafc08c8",
+      "editor": "4.1.128",
+      "mode": "OFFLINE",
+      "sourceUnchanged": true,
+      "consistent": true,
+      "sessionClosed": true,
+      "pages": 1,
+      "projectSha256": "4d8e392fbabb2c7a7649aac2a52aa322188e7a371ba023a306d9aa46814a9aa8",
+      "afterSha256": "4d8e392fbabb2c7a7649aac2a52aa322188e7a371ba023a306d9aa46814a9aa8",
+      "netlistSha256": "ae777bad5b5a840c35f432a4d280a80ed86543177c864f49e086171f616d5b2b",
+      "offlineMatch": true,
+      "drc": {
+        "schematic": 0,
+        "pcb": 0
+      },
+      "focus": {
+        "ref": "U2",
+        "number": "6",
+        "net": "D1_POS",
+        "schematic": [
+          315,
+          205
+        ],
+        "pcb": [
+          1370,
+          1900
+        ],
+        "viewport": {
+          "left": 931.4211047535213,
+          "right": 1688.0463248239437,
+          "top": 2021.078785211268,
+          "bottom": 1396.8886443661972
+        }
+      }
+    },
+    "END": {
+      "version": "4.1.128.eafc08c8",
+      "editor": "4.1.128",
+      "mode": "OFFLINE",
+      "sourceUnchanged": true,
+      "consistent": true,
+      "sessionClosed": true,
+      "pages": 1,
+      "projectSha256": "d9344a14e7234056f408a6c9202150b7d0828e91e7e77e86f559c0099db80424",
+      "afterSha256": "d9344a14e7234056f408a6c9202150b7d0828e91e7e77e86f559c0099db80424",
+      "netlistSha256": "39047f6b7ced97936a38ec3ab4df2f052079351d3ddeccd3d3c1a5f8ea0cb3a5",
+      "offlineMatch": true,
+      "drc": {
+        "schematic": 0,
+        "pcb": 0
+      },
+      "focus": {
+        "ref": "U2",
+        "number": "6",
+        "net": "D1_POS",
+        "schematic": [
+          315,
+          205
+        ],
+        "pcb": [
+          1370,
+          1900
+        ],
+        "viewport": {
+          "left": 931.4211047535213,
+          "right": 1688.0463248239437,
+          "top": 2082.5787852112676,
+          "bottom": 1458.388644366197
+        }
+      }
+    }
+  },
+  "assembly": "两段反接为线束装配注入。供电和线阻是示例参数，未做实物测量。",
+  "before": [
+    {
+      "id": "CTRL",
+      "metres": 0,
+      "polarity": "straight",
+      "trace": [
+        {
+          "pin": "CTRL/J2.3",
+          "via": null
+        }
+      ]
+    },
+    {
+      "id": "LINE",
+      "metres": 18,
+      "polarity": "reversed",
+      "trace": [
+        {
+          "pin": "CTRL/J2.3",
+          "via": null
+        },
+        {
+          "pin": "LINE/J1.4",
+          "via": {
+            "type": "wire",
+            "tag": "W1:3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "END",
+      "metres": 50,
+      "polarity": "straight",
+      "trace": [
+        {
+          "pin": "CTRL/J2.3",
+          "via": null
+        },
+        {
+          "pin": "LINE/J1.4",
+          "via": {
+            "type": "wire",
+            "tag": "W1:3"
+          }
+        },
+        {
+          "pin": "LINE/J2.4",
+          "via": {
+            "type": "net",
+            "tag": "D0_NEG"
+          }
+        },
+        {
+          "pin": "END/J1.3",
+          "via": {
+            "type": "wire",
+            "tag": "W2:4"
+          }
+        }
+      ]
+    }
+  ],
+  "after": [
+    {
+      "id": "CTRL",
+      "metres": 0,
+      "polarity": "straight",
+      "trace": [
+        {
+          "pin": "CTRL/J2.3",
+          "via": null
+        }
+      ]
+    },
+    {
+      "id": "LINE",
+      "metres": 18,
+      "polarity": "straight",
+      "trace": [
+        {
+          "pin": "CTRL/J2.3",
+          "via": null
+        },
+        {
+          "pin": "LINE/J1.3",
+          "via": {
+            "type": "wire",
+            "tag": "W1:3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "END",
+      "metres": 50,
+      "polarity": "straight",
+      "trace": [
+        {
+          "pin": "CTRL/J2.3",
+          "via": null
+        },
+        {
+          "pin": "LINE/J1.3",
+          "via": {
+            "type": "wire",
+            "tag": "W1:3"
+          }
+        },
+        {
+          "pin": "LINE/J2.3",
+          "via": {
+            "type": "net",
+            "tag": "D1_POS"
+          }
+        },
+        {
+          "pin": "END/J1.3",
+          "via": {
+            "type": "wire",
+            "tag": "W2:3"
+          }
+        }
+      ]
+    }
+  ],
+  "changed": [
+    [
+      {
+        "cable": "W1",
+        "port": "LINE/J1",
+        "side": "B",
+        "core": "3",
+        "from": "4",
+        "to": "3",
+        "pair": "D",
+        "role": "p",
+        "label": "差分正端"
+      },
+      {
+        "cable": "W1",
+        "port": "LINE/J1",
+        "side": "B",
+        "core": "4",
+        "from": "3",
+        "to": "4",
+        "pair": "D",
+        "role": "n",
+        "label": "差分负端"
+      }
+    ],
+    [
+      {
+        "cable": "W2",
+        "port": "END/J1",
+        "side": "B",
+        "core": "3",
+        "from": "4",
+        "to": "3",
+        "pair": "D",
+        "role": "p",
+        "label": "差分正端"
+      },
+      {
+        "cable": "W2",
+        "port": "END/J1",
+        "side": "B",
+        "core": "4",
+        "from": "3",
+        "to": "4",
+        "pair": "D",
+        "role": "n",
+        "label": "差分负端"
+      }
+    ]
+  ],
+  "voltages": [
+    {
+      "id": "LINE/J1.1",
+      "source": "CTRL/BUS12",
+      "positive": "LINE/BUS12",
+      "negative": "LINE/GND",
+      "ref": "CTRL/GND",
+      "ma": 150,
+      "sourcePin": "CTRL/J2.1",
+      "sourceReturn": "CTRL/J2.5",
+      "loadReturn": "LINE/J1.5",
+      "sourceV": [
+        11.4,
+        12.6
+      ],
+      "allowedV": [
+        9,
+        15
+      ],
+      "positiveMv": 161.925156,
+      "returnMv": 161.925156,
+      "drop": {
+        "min": 0,
+        "max": 323.85031200000003
+      },
+      "contributions": [
+        {
+          "id": "LINE/J1.1",
+          "mv": 161.92515600000002
+        },
+        {
+          "id": "END/J1.1",
+          "mv": 161.925156
+        }
+      ],
+      "dropMv": 323.850312,
+      "minV": 11.076149688000001,
+      "maxV": 12.6,
+      "lowMarginMv": 2076.149688000001,
+      "highMarginMv": 2400.0000000000005,
+      "marginMv": 2076.149688000001,
+      "weak": "low",
+      "corner": [
+        "LINE/J1.1",
+        "END/J1.1"
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "END/J1.1",
+      "source": "CTRL/BUS12",
+      "positive": "END/BUS12",
+      "negative": "END/GND",
+      "ref": "CTRL/GND",
+      "ma": 150,
+      "sourcePin": "CTRL/J2.1",
+      "sourceReturn": "CTRL/J2.5",
+      "loadReturn": "END/J1.5",
+      "sourceV": [
+        11.4,
+        12.6
+      ],
+      "allowedV": [
+        9,
+        15
+      ],
+      "positiveMv": 305.333628,
+      "returnMv": 305.333628,
+      "drop": {
+        "min": 0,
+        "max": 610.667256
+      },
+      "contributions": [
+        {
+          "id": "LINE/J1.1",
+          "mv": 161.925156
+        },
+        {
+          "id": "END/J1.1",
+          "mv": 448.7421
+        }
+      ],
+      "dropMv": 610.667256,
+      "minV": 10.789332744000001,
+      "maxV": 12.6,
+      "lowMarginMv": 1789.3327440000012,
+      "highMarginMv": 2400.0000000000005,
+      "marginMv": 1789.3327440000012,
+      "weak": "low",
+      "corner": [
+        "LINE/J1.1",
+        "END/J1.1"
+      ],
+      "status": "pass"
+    }
+  ],
+  "contingencies": [
+    {
+      "id": "W1:1",
+      "status": "pass",
+      "marginMv": 1627.4075880000005
+    },
+    {
+      "id": "W1:2",
+      "status": "pass",
+      "marginMv": 1627.4075880000005
+    },
+    {
+      "id": "W1:5",
+      "status": "pass",
+      "marginMv": 1627.4075880000005
+    },
+    {
+      "id": "W1:6",
+      "status": "pass",
+      "marginMv": 1627.4075880000005
+    },
+    {
+      "id": "W2:1",
+      "status": "pass",
+      "marginMv": 1645.9242720000002
+    },
+    {
+      "id": "W2:2",
+      "status": "pass",
+      "marginMv": 1645.9242720000002
+    },
+    {
+      "id": "W2:5",
+      "status": "pass",
+      "marginMv": 1645.9242720000002
+    },
+    {
+      "id": "W2:6",
+      "status": "pass",
+      "marginMv": 1645.9242720000002
+    }
+  ]
+}

@@ -4,7 +4,13 @@
 
 #嘉立创EDA AI生态热身赛
 
-**驱动板换了版本，手里的四芯线还能用吗？** 板间通把两份原理图网表与实际线序放在一起核对。每个结论都能追溯到两端的连接器、针号、网络和接口声明。
+**三块板各自通过 DRC，接上线束就能正常工作吗？** 板间通从嘉立创 EDA 专业版网表沿真实针号追踪跨板连接。它把板内的网络、板间的线序和用户声明的装配条件放在一起核对，给出能复算的返工方案。
+
+|现场问题|可运行的案例|可以核对的结果|
+|---|---|---|
+|末站极性正确，中间站却反接|[50 m 温度采集干线](docs/rs485.md)|两段交叉互相抵消。定位到 LINE，保留 A 端，调整 B 端 4 个触点|
+|驱动板改版，旧线束两端已封胶|[四板巡检车](docs/routing.md)|生成可编辑的原理图和已布线 PCB，回读两侧网表和 DRC，插回整机后冲突从 3 项降到 0 项|
+|两条回地都通，断一根后电压还够吗|[巡检车与阀组的供电复核](docs/power.md)|按各芯线阻和负载重算，受备料与压接件限制，找出最少换芯方案|
 
 从双板逐芯检查到四板整机复查，核心计算均在本地执行，无需模型密钥。可查看[最初的目标和预期](docs/scope.md)、[开发与调试记录](docs/development.md)和[专业版实测证据](docs/evidence/native-system.json)。
 
@@ -52,8 +58,15 @@ node bin/boardlink.mjs serve --open
 控制柜主站经中间测温点连接末站，电源和数据共用六芯线束。三份原创工程包括 ATmega328P、半双工收发器、温度传感器、本地降压、保护、时钟和 ISP。共 88 个器件、339 个电气焊盘，首尾有终端电阻，中间站用 A、B 两种机械键位区分进出线。
 
 ```sh
+node bin/boardlink.mjs rs485 field --scenario crossed
+node bin/boardlink.mjs rs485 field --scenario crossed --fix --out reports/field-fixed
+node bin/boardlink.mjs rs485 reports/field-fixed/kit.json --read examples/stations/readings/returned-normal.csv
 node scripts/build-stations.mjs --native --read examples/stations --out reports/field-reread
 ```
+
+前三条命令依次检出两次交叉、复核返工副本、核对与副本匹配的模拟回填表，退出码为 2、0、0。工作台「RS-485」可重放[七种工况与断电测阻](docs/rs485.md)，也可从专业版三站实读。最后一条命令要求安装并打开专业版。
+
+![实读 U2 第 6 脚，在原理图和 PCB 同时核对 D1_POS](docs/evidence/field-focus.png)
 
 [查看三份可编辑工程、原理图与 PCB 实读证据](docs/stations.md)。也可去掉 `--read examples/stations` 在新目录从零生成。六项 DRC 和两侧网表已核对，尚未打样或实机通信。
 
