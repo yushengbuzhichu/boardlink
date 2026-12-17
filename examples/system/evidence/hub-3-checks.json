@@ -1,0 +1,133 @@
+{
+  "editor": "4.1.128",
+  "source": {
+    "files": {
+      "BL-hub-3.eprj3": "8c10cc984aa08031aa9ee56dcece195cdb6d61f2bf0a651dfb308df15cf9e7b8",
+      "pcb/PCB1.epcb2": "3020c108845e5b966690b693b81327d9512066b02aab7538f912e02133cabd09",
+      "sch/Interface/Interface.ecfg": "a408baa2d4332722d9658a3c689224294a0373ef402c84f0f1707a60c08e2b38",
+      "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sch/Interface/P1.esch2": "148eda52b896a034318302a172f69310831c10d569fdacacdc6f2842b93c4a6f"
+    },
+    "sha256": "309ec00cb1a1a944c2c9b1451d592b41ac58ac6c2c04bf4f1d63a9cd4b6d83df"
+  },
+  "validated": {
+    "P1.esch2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "PCB1.epcb2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "Interface.ecfg": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    }
+  },
+  "schematicAndPcbMatch": true,
+  "connectors": [
+    {
+      "ref": "J20",
+      "pins": [
+        [
+          "1",
+          "MAIN"
+        ],
+        [
+          "2",
+          "GND"
+        ],
+        [
+          "3",
+          "M_CMD"
+        ],
+        [
+          "4",
+          "M_RSP"
+        ],
+        [
+          "5",
+          "EN"
+        ],
+        [
+          "6",
+          "S_CMD"
+        ],
+        [
+          "7",
+          "S_RSP"
+        ],
+        [
+          "8",
+          "IO_3V3"
+        ]
+      ]
+    },
+    {
+      "ref": "J21",
+      "pins": [
+        [
+          "1",
+          "MAIN"
+        ],
+        [
+          "2",
+          "GND"
+        ],
+        [
+          "3",
+          "M_CMD"
+        ],
+        [
+          "4",
+          "M_RSP"
+        ],
+        [
+          "5",
+          "EN"
+        ],
+        [
+          "6",
+          "GND"
+        ]
+      ]
+    },
+    {
+      "ref": "J22",
+      "pins": [
+        [
+          "1",
+          "MAIN"
+        ],
+        [
+          "2",
+          "GND"
+        ],
+        [
+          "3",
+          "S_CMD"
+        ],
+        [
+          "4",
+          "S_RSP"
+        ],
+        [
+          "5",
+          "IO_3V3"
+        ]
+      ]
+    }
+  ]
+}

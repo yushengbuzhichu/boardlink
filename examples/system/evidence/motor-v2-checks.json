@@ -1,0 +1,100 @@
+{
+  "editor": "4.1.128",
+  "source": {
+    "files": {
+      "BL-motor-v2.eprj3": "95b68d710779d42ebee5af58c5a12e924d639d4e168d9c1e90f3f381ea727804",
+      "pcb/PCB1.epcb2": "f9ec5e8afeb6263c5065e4452030d678590c0b5feb40184d6dd574c1ae500c9d",
+      "sch/Interface/Interface.ecfg": "37707a9093bdd1d016646e7e0b79a2ed87e6bf2c082280c88c4782ca18906010",
+      "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sch/Interface/P1.esch2": "4a30e6a85df64417d40a11565c6a9e567361f051e70e7a3b319ce0c87352ba11"
+    },
+    "sha256": "432d69ee1da47b471ec07e16fd40b0145934305469f44890df2494e14bc0a374"
+  },
+  "validated": {
+    "P1.esch2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "PCB1.epcb2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "Interface.ecfg": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    }
+  },
+  "schematicAndPcbMatch": true,
+  "connectors": [
+    {
+      "ref": "J30",
+      "pins": [
+        [
+          "1",
+          "GND"
+        ],
+        [
+          "2",
+          "VM_IN"
+        ],
+        [
+          "3",
+          "DRV_TX"
+        ],
+        [
+          "4",
+          "DRV_RX"
+        ],
+        [
+          "5",
+          "ENABLE"
+        ],
+        [
+          "6",
+          "GND"
+        ]
+      ]
+    },
+    {
+      "ref": "TP1",
+      "pins": [
+        [
+          "1",
+          "GND"
+        ],
+        [
+          "2",
+          "VM_IN"
+        ],
+        [
+          "3",
+          "DRV_TX"
+        ],
+        [
+          "4",
+          "DRV_RX"
+        ],
+        [
+          "5",
+          "ENABLE"
+        ],
+        [
+          "6",
+          "GND"
+        ]
+      ]
+    }
+  ]
+}
