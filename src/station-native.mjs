@@ -60,7 +60,8 @@ function drawSheet(sheet,layout,devices){
   text('BOARDLINK     /     FIELD 485',45,1180,27,teal);
   text('THREE-STATION TEMPERATURE ACQUISITION      •      12 V TRUNK     /     5 V LOGIC',45,1136,14,ink);
   text(labels[kind],1420,1178,22,ink);
-  text('REV  A      /      01 OF 01      /      DESIGN STUDY',1420,1136,13);
+  const keyTag=parts.filter(p=>['J1','J2'].includes(p.ref)).map(p=>p.ref+'  KEY  '+p.family.at(-1).toUpperCase()).join('    /    ');
+  text(layout.keyCode?'KEY CHANGE    /    '+keyTag:'REV  A      /      01 OF 01      /      DESIGN STUDY',1420,1136,13);
   panel(40,660,620,1100,'01    LOCAL POWER     /     REVERSE BLOCKING');
   panel(40,75,620,640,'02    TWO-WIRE RS-485     /     HALF DUPLEX');
   panel(645,75,1245,1100,'03    MCU     /     CLOCK, RESET & REFERENCE');
@@ -104,9 +105,9 @@ function drawPcb(pcb,b,devices){
   pcbCopper(pcb,tracks,vias);
   for(const p of legend.marks)silk(pcb,p.text,p.x,p.y,p.size);
 }
-export function generateStation(kind){
-  const layout=layoutStation(kind);
-  const project=projectRecords('BL-field-'+kind),libs=[],devices=[],feet=new Map();
+export function generateStation(kind,keys){
+  const layout=layoutStation(kind,keys);
+  const project=projectRecords('BL-field-'+kind+(layout.keyCode?'-keys-'+layout.keyCode:'')),libs=[],devices=[],feet=new Map();
   for(const p of layout.parts){
     const prefix=p.ref.replace(/\d+/g,'');
     const pads=p.pads.map(a=>({...a,x:a.x-p.x,y:a.y-p.y}));

@@ -49,7 +49,7 @@ export function stationLegend(b){
     blocked.push(a);marks.push({text,x,y,size,tag});return true;
   }
   const title=b.kind==='master'?'01  MASTER':b.kind==='relay'?'02  IN LINE':'03  END NODE';
-  for(const [text,x,y,size] of [['BOARDLINK  /  FIELD 485',1390,2970,61],[title,2980,2970,51],['REV A',3550,160,40]]){
+  for(const [text,x,y,size] of [['BOARDLINK  /  FIELD 485',1390,2970,61],[title,2980,2970,51],[b.keyCode?'KEY '+b.keyCode:'REV A',3550,160,40]]){
     if(!stamp(text,x,y,size))throw Error('没有为板名预留足够的安全丝印空间 '+text);
   }
   if(b.kind==='master'){
@@ -57,6 +57,8 @@ export function stationLegend(b){
   }
   for(const p of b.parts.filter(p=>['J1','J2'].includes(p.ref))){
     const dir=p.ref==='J1'?-1:1;
+    if(b.keyCode&&!stamp('KEY '+p.family.at(-1).toUpperCase(),p.x-dir*65,2820,42))
+      throw Error('键位丝印与器件重叠 '+p.ref);
     for(const [i,code] of ['12','12','+','-','0V','0V'].entries()){
       if(!stamp(code,p.x+dir*267,p.pads[i].y,40))throw Error('总线座标注与器件重叠 '+p.ref+' '+code);
     }

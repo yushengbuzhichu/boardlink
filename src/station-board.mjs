@@ -15,9 +15,12 @@ function body(coords,extra=55){
   return [Math.min(...x)-extra,Math.min(...y)-extra,Math.max(...x)+extra,Math.max(...y)+extra];
 }
 export const stationKinds=['master','relay','end'];
-export function stationBoard(kind){
+export function stationBoard(kind,keys={}){
   if(!stationKinds.includes(kind))throw Error('请选择主站、中间采集站或末端采集站');
   const master=kind==='master',mid=kind==='relay',end=kind==='end';
+  const refs=[...(!master?['J1']:[]),...(!end?['J2']:[])];
+  if(!keys||typeof keys!=='object'||Array.isArray(keys)||Object.keys(keys).some(k=>!refs.includes(k)||!['bni-a','bni-b','bni-c'].includes(keys[k])))
+    throw Error('采集站换键仅允许已有六针干线座及 BNI A、B、C 同系列型号');
   const parts=[];
   function part(ref,name,foot,at,nets,pinNames,pattern,box,drill=32,diameter=56,hole=[]){
     const [x,y]=at;
@@ -45,8 +48,8 @@ export function stationBoard(kind){
   }
   const named=['12V','12V','D1(+)','D0(-)','COM','COM'];
   if(master)conn('J0','mkds',350,1550,[B,G],['12V','0V']);
-  if(!master)conn('J1','bni-a',400,2250,taps,named);
-  if(!end)conn('J2','bni-b',3800,2250,taps,named);
+  if(!master)conn('J1',keys.J1??'bni-a',400,2250,taps,named);
+  if(!end)conn('J2',keys.J2??'bni-b',3800,2250,taps,named);
   const mcu=['RESET','RXD','TXD','DIR','RUN','PD4',V,G,'XTAL1','XTAL2','PD5','PD6','PD7','PB0','PB1','PB2','MOSI','MISO','SCK','AVCC','AREF',G,'TEMP','AIN1','AIN2','AIN3','SDA','SCL'];
   const funcs=['PC6 / RESET','PD0 / RXD','PD1 / TXD','PD2 / DE','PD3 / RUN','PD4','VCC','GND','PB6 / XTAL1','PB7 / XTAL2','PD5','PD6','PD7','PB0','PB1','PB2','PB3 / MOSI','PB4 / MISO','PB5 / SCK','AVCC','AREF','GND','PC0 / ADC0','PC1 / ADC1','PC2 / ADC2','PC3 / ADC3','PC4 / SDA','PC5 / SCL'];
   part('U1','ATmega328P-PU','PDIP-28-W300',[2310,1230],mcu,funcs,dip(28),[-200,-700,200,700],36,60);
@@ -100,7 +103,9 @@ export function stationBoard(kind){
   const widths={D1_POS:14,D0_NEG:14,BUS12:28,GND:20,V5:18,AVCC:16,VIN:24,FUSED:24};
   const sequence=['XTAL1','XTAL2','AVCC','AREF','TEMP','DIR','TXD','RXD','VIN','FUSED','BUS12','SCK','MISO','MOSI','RESET','GND','V5'];
   const mounting=[160,4040].flatMap(x=>[160,2990].map(y=>({x,y,drill:126,keepout:145,plated:false})));
-  return {kind,width:4200,height:3150,step:10,clearance:12,parts,widths,sequence,lockedTracks,lockedVias,mounting};
+  const changed=refs.some(ref=>keys[ref]&&keys[ref]!==({J1:'bni-a',J2:'bni-b'})[ref]);
+  const keyCode=refs.map(ref=>parts.find(p=>p.ref===ref).family.at(-1).toUpperCase()).join('');
+  return {kind,...(changed?{keyCode}:{}),width:4200,height:3150,step:10,clearance:12,parts,widths,sequence,lockedTracks,lockedVias,mounting};
 }
 const portions={
   clock:['XTAL1','XTAL2'],power:['VIN','FUSED','BUS12'],analog:['AVCC','AREF','TEMP'],
@@ -123,8 +128,8 @@ function metric(route,sequence){
   const penalty=Math.round(a.copperLengthMil+1.4*supplyMil+520*a.vias+1200*sensitiveVias+7*a.segments);
   return {sequence,penalty,supplyMil,sensitiveVias,vias:a.vias,lengthMil:a.copperLengthMil,segments:a.segments};
 }
-export function layoutStation(kind){
-  const board=stationBoard(kind),trials=[];
+export function layoutStation(kind,keys){
+  const board=stationBoard(kind,keys),trials=[];
   let best;
   for(const sequence of [board.sequence,...alternatives.map(groups=>groups.flatMap(g=>portions[g]))]){
     const route=routeThroughBoard({...board,sequence});

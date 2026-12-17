@@ -72,6 +72,11 @@ export function auditStation({entry,files},b){
     'D3_ATTRIBUTE','PREFERENCE','PANELIZE','NET','POLY','PAD_NET','COMPONENT','ATTR','LINE','VIA','STRING','PAD']);
   need(pcb.items.every(r=>boardAllowed.has(r.type))&&[...all(pcb,'STRING'),...all(pcb,'ATTR')].every(t=>t.data.layerId===3),'存在未经核对的板上图元');
   const nets=all(pcb,'PAD_NET'),seen=new Set(),legend=stationLegend(b);
+  const silk=all(pcb,'STRING').map(({data:t})=>{
+    need(t.angle===0&&!t.mirror&&!t.reverse&&t.origin==='CENTER_MIDDLE','丝印方向异常');
+    return [t.text,t.x,t.y,t.fontSize];
+  });
+  need(same(silk,legend.marks.map(t=>[t.text,t.x,t.y,t.size])),'板名、极性或机械键位丝印与设计不同');
   need(nets.length===pins&&all(pcb,'PAD').length===b.mounting.length,'焊盘或安装孔数不符');
   for(const h of b.mounting)unique(all(pcb,'PAD').filter(r=>unplated(r.data,h)),'安装孔');
   for(const {id,data:c} of all(pcb,'COMPONENT')){
