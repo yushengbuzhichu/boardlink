@@ -197,7 +197,7 @@ export function sheetCSV(plan){
     .map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n';
 }
 
-function splitLine(line){
+export function splitLine(line){
   const fields=[];let v='',quote=false;
   for(let i=0;i<line.length;i++){
     const c=line[i];
