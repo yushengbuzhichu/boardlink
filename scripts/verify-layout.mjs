@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {layoutAdapter} from '../src/layout.mjs';
 import {auditCopper} from '../src/copper.mjs';
+import {checkProcess,routingComparison} from '../src/fabrication.mjs';
 
 function* permutations(a,k=0){
   if(k===a.length){yield a;return;}
@@ -31,12 +32,19 @@ for(let n=2;n<=16;n++){
       yield a;
     }
   }
-  const row={pins:n,set:n<=8?'all':'stress',cases:0,noVias:0,maxVias:0,minGapMil:Infinity};
+  const row={pins:n,set:n<=8?'all':'stress',cases:0,noVias:0,maxVias:0,minGapMil:Infinity,oldVias:0,newVias:0,matchedBound:0};
   for(const order of n<=8?permutations(a):stress()){
     // Use maximum width for worst-case clearance, minimum width for continuity.
     for(const traceWidth of [28,12]){
       const layout=layoutAdapter(order,{traceWidth});
       const result=auditCopper(layout,order);
+      checkProcess(layout,result);
+      if(traceWidth===28){
+        const reference=layoutAdapter(order,{traceWidth,reference:true});
+        const compare=routingComparison(layout,reference);
+        row.oldVias+=reference.vias.length;row.newVias+=result.viaCount;
+        if(result.viaCount===compare.channelLowerBound)row.matchedBound++;
+      }
       assert.equal(result.connected,n);
       assert.equal(result.viaCount>0,descendingTriple(order));
       row.minGapMil=Math.min(row.minGapMil,result.clearanceMil);

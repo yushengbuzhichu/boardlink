@@ -4,6 +4,7 @@ import {makeDevice,makeFootprint,schematicPart,wire,sheetText,sheetBox,pcbPart,p
 import {layoutAdapter} from './layout.mjs';
 import {auditCopper} from './copper.mjs';
 import {auditNative} from './audit-native.mjs';
+import {processProfile,routingComparison} from './fabrication.mjs';
 
 function schematic(sheet,layout,parts,code){
   const {order,routes}=layout,n=order.length,dy=20*(n-1);
@@ -30,24 +31,25 @@ function schematic(sheet,layout,parts,code){
 function board(pcb,layout,parts,code){
   const {width:w,height:h,tracks,vias,routes,components}=layout;
   pcbFrame(pcb,w,h,routes.map(t=>t.net));
-  components.forEach((p,i)=>pcbPart(pcb,parts[i],p,i+1,{x:p.x,y:h-139,fontSize:38}));
+  components.forEach((p,i)=>pcbPart(pcb,parts[i],p,i+1,{x:p.x,y:h-139,fontSize:42}));
   pcbCopper(pcb,tracks,vias);
   silk(pcb,'BOARDLINK',w/2,h-76,48);
-  silk(pcb,code,w/2,h-149,32);
+  silk(pcb,code,w/2,h-149,40);
   for(const [i,c] of components.entries()){
-    silk(pcb,i?'OUT':'IN',c.x,111,38);
-    silk(pcb,'1',c.x+(i?79:-79),c.pads[0].y,34);
-    silk(pcb,String(c.pads.length),c.x+(i?79:-79),c.pads.at(-1).y,30);
+    silk(pcb,i?'OUT':'IN',c.x,111,42);
+    silk(pcb,'1',c.x+(i?85:-85),c.pads[0].y,40);
+    silk(pcb,String(c.pads.length),c.x+(i?85:-85),c.pads.at(-1).y,40);
   }
-  silk(pcb,routes.length+'P    /    2.54',w/2,111,32);
+  silk(pcb,routes.length+'P / 2.54',w/2,111,40);
 }
 
 /** The project contains no external project metadata or net names. The small
  * design code identifies the contact order and trace width, not an account. */
 export function generateAdapter(order,options){
-  const layout=layoutAdapter(order,options),audit=auditCopper(layout,order);
+  const layout=layoutAdapter(order,{traceWidth:options?.traceWidth}),audit=auditCopper(layout,order);
+  const comparison=routingComparison(layout,layoutAdapter(order,{traceWidth:layout.traceWidth,reference:true}));
   const n=layout.order.length;
-  const code=digest(JSON.stringify([layout.order,layout.traceWidth])).slice(0,8).toUpperCase();
+  const code=digest(JSON.stringify([processProfile.id,layout.order,layout.traceWidth,layout.tracks,layout.vias])).slice(0,8).toUpperCase();
   const project=projectRecords('BL-ADP-'+n+'P-'+code),libs=[];
   const radius=(n-1)*50+45;
   const pads=layout.components[0].pads.map(p=>({number:p.number,x:0,y:(p.number-1)*100-(n-1)*50,diameter:p.diameter,drill:p.drill}));
@@ -63,5 +65,5 @@ export function generateAdapter(order,options){
   board(project.circuit,layout,parts,code);
   const bundle=project.finish(libs),written=auditNative(bundle,order,layout.traceWidth);
   if(JSON.stringify(audit)!==JSON.stringify(written.copper))throw Error('写出前后的铜箔复查结果不同');
-  return {...bundle,layout,audit,code,written};
+  return {...bundle,layout,audit,code,written,comparison};
 }

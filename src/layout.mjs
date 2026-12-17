@@ -1,3 +1,5 @@
+import {optimizeChannel} from './channel.mjs';
+
 /** Two-layer through-hole interposer. Distances are in mil, seen from the top.
  * The input is a permutation of physical contact numbers, never wire indices.
  */
@@ -16,7 +18,7 @@ const netName=(a,b)=>'L'+String(a).padStart(2,'0')+'_R'+String(b).padStart(2,'0'
 const length=t=>Math.hypot(t.x2-t.x1,t.y2-t.y1);
 const round=n=>Math.round(n*1000)/1000;
 
-function bands(routes){
+function bands(routes,reference){
   // Split only at boundaries that no target crosses. Reuse the same corridor
   // on independent bands. This preserves via-free bands next to dense ones.
   const groups=[];
@@ -37,34 +39,22 @@ function bands(routes){
         x.layer=k+1;
       }
       const channel=tails.length>2;
-      const columns=[];
-      if(channel){
-        const moved=list.filter(t=>t.from!==t.to).map(t=>({
-          t,low:Math.min(t.start,t.end-PITCH/2),high:Math.max(t.start,t.end-PITCH/2)
-        })).sort((p,q)=>p.low-q.low||p.high-q.high||p.t.from-q.t.from);
-        // Intervals have half-pitch resolution; non-overlapping intervals can
-        // share their bottom-layer x coordinate while keeping the via rings apart.
-        for(const {t,low,high} of moved){
-          let i=columns.findIndex(end=>end<low);
-          if(i===-1)i=columns.length;
-          columns[i]=high;t.column=i;
-        }
-        for(const t of list)t.layer=1;
-      }
-      const span=channel?360+(columns.length-1)*64:220+Math.max(...list.map(t=>Math.abs(t.start-t.end)));
-      groups.push({first:list[0].from,last,method:channel?'channel':'ordered',span,columns:columns.length});
+      const stats=channel?optimizeChannel(list,{reference}):{columns:0};
+      if(channel)for(const t of list)t.layer=t.column===undefined||t.viaIn?1:2;
+      const span=channel?360+(stats.columns-1)*64:220+Math.max(...list.map(t=>Math.abs(t.start-t.end)));
+      groups.push({first:list[0].from,last,method:channel?'channel':'ordered',span,...stats});
     }
   }
   return groups;
 }
 
-export function layoutAdapter(request,{traceWidth=20}={}){
+export function layoutAdapter(request,{traceWidth=20,reference=false}={}){
   const order=pinOrder(request);
   if(!Number.isInteger(traceWidth)||traceWidth<12||traceWidth>28)throw Error('本封装的线宽范围为 12 至 28 mil 整数');
   const n=order.length;
   const height=500+PITCH*(n-1),pinY=k=>height-250-PITCH*(k-1);
   const routes=order.map((to,i)=>({from:i+1,to,net:netName(i+1,to),start:pinY(i+1),end:pinY(to)}));
-  const zones=bands(routes),span=Math.max(540,...zones.map(g=>g.span));
+  const zones=bands(routes,reference),span=Math.max(540,...zones.map(g=>g.span));
   const left=140,right=left+span,width=span+280;
   const components=['J51','J52'].map((ref,i)=>({ref,x:i?right:left,y:height/2,angle:180,pitch:PITCH,
     pads:order.map((_,j)=>({number:j+1,x:i?right:left,y:pinY(j+1),diameter:60,drill:40,
@@ -85,15 +75,20 @@ export function layoutAdapter(request,{traceWidth=20}={}){
     }else{
       const zone=zones.find(z=>z.first<=t.from&&t.from<=z.last);
       const x=left+130+(span-zone.span)/2+64*column,y=end-PITCH/2;
-      line(1,left,start,x,start);
-      line(2,x,start,x,y);
-      for(const row of [start,y])vias.push({net,x,y:row,diameter:34,drill:16});
-      line(1,x,y,right-150,y);
-      line(1,right-150,y,right-100,end);
-      line(1,right-100,end,right,end);
+      const dir=Math.sign(y-start),cut=Math.min(30,Math.abs(y-start)/2);
+      const a=t.viaIn?0:cut,b=t.viaOut?0:cut,out=t.viaOut?1:2;
+      line(layer,left,start,x-a,start);
+      if(a)line(2,x-a,start,x,start+dir*a);
+      else vias.push({net,x,y:start,diameter:34,drill:16});
+      line(2,x,start+dir*a,x,y-dir*b);
+      if(b)line(2,x,y-dir*b,x+b,y);
+      else vias.push({net,x,y,diameter:34,drill:16});
+      line(out,x+b,y,right-150,y);
+      line(out,right-150,y,right-100,end);
+      line(out,right-100,end,right,end);
     }
     t.lengthMil=round(tracks.slice(before).reduce((a,b)=>a+length(b),0));
-    t.viaCount=column===undefined?0:2;
+    t.viaCount=column===undefined?0:Number(t.viaIn)+Number(t.viaOut);
   }
   const metrics={nets:n,segments:tracks.length,vias:vias.length,
     lengthMm:round(tracks.reduce((s,t)=>s+length(t),0)*.0254),widthMm:round(width*.0254),heightMm:round(height*.0254)};

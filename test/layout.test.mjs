@@ -15,13 +15,14 @@ test('不同相邻换位可完全分层，直通网不加过孔，针一同向',
 test('逆序段与普通段独立布线，任一过孔或铜段丢失都中止',()=>{
   const base=layoutAdapter([3,2,1,5,4,8,7,6]);
   assert.deepEqual(base.zones.map(z=>z.method),['channel','ordered','channel']);
-  assert.equal(auditCopper(base).viaCount,8);
+  assert.equal(auditCopper(base).viaCount,2);
+  assert.equal(auditCopper(layoutAdapter(base.order,{reference:true})).viaCount,8);
   for(const key of ['tracks','vias'])for(let i=0;i<base[key].length;i++){
     const l=structuredClone(base);l[key].splice(i,1);
     assert.throws(()=>auditCopper(l),/断|端点/);
   }
   for(const mutate of [
-    b=>b.vias[0].x++,b=>b.vias[0].drill=33,b=>b.tracks[0].layer=2,
+    b=>b.vias[0].x++,b=>b.vias[0].drill=33,b=>b.tracks[0].layer=3-b.tracks[0].layer,
     b=>b.tracks[0].x1=0,b=>b.tracks[1].net=b.tracks.at(-1).net,
     b=>b.components[1].pads[2].y++,b=>b.components[1].angle=0,
     b=>b.tracks.push({...b.tracks[0],x1:51,y1:100,x2:62,y2:100})

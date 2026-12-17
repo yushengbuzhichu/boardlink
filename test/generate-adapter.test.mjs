@@ -44,7 +44,7 @@ test('不信任内存统计，记录级故障注入可识别错层、漏孔、�
   const order=[4,3,2,1],b=generateAdapter(order);
   for(const [key,trigger,change] of [
     ['pcb','"type":"VIA"',()=>null],
-    ['pcb','"type":"LINE"',v=>v.layerId=2],
+    ['pcb','"type":"LINE"',v=>v.layerId=3-v.layerId],
     ['pcb','"type":"PAD_NET"',v=>v.padNet='WRONG'],
     ['pcb','"type":"COMPONENT"',v=>v.attrs['Channel ID']='OTHER'],
     ['pcb','"type":"STRING"',v=>v.layerId=1],

@@ -1,6 +1,7 @@
 import {decode} from './native-records.mjs';
 import {auditCopper} from './copper.mjs';
 import {pinOrder} from './layout.mjs';
+import {checkProcess} from './fabrication.mjs';
 
 const must=(ok,msg)=>{if(!ok)throw Error('生成工程复查失败 · '+msg);};
 const all=(doc,type)=>doc.items.filter(r=>r.type===type);
@@ -106,6 +107,9 @@ export function auditNative({files,entry},request,traceWidth){
     must(v.viaType==='NORMAL'&&v.ruleName==='','仅支持贯穿双层的普通过孔');
     return {x:v.centerX,y:v.centerY,net:v.netName,diameter:v.viaDiameter,drill:v.holeDiameter};
   });
-  const copper=auditCopper({components,tracks,vias,width,height,unit:'mil',traceWidth},order);
-  return {pins:links.size,schematicWires:all(sch,'WIRE').length,tracks:tracks.length,copper};
+  const boardGeometry={components,tracks,vias,width,height,unit:'mil',traceWidth};
+  const copper=auditCopper(boardGeometry,order);
+  const marks=[...all(pcb,'STRING'),...all(pcb,'ATTR').filter(a=>a.data.valueVisible)].map(r=>r.data);
+  const process=checkProcess(boardGeometry,copper,marks);
+  return {pins:links.size,schematicWires:all(sch,'WIRE').length,tracks:tracks.length,copper,process};
 }
