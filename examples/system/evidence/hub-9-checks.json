@@ -1,0 +1,103 @@
+{
+  "proof": {
+    "version": "4.1.128.eafc08c8",
+    "mode": "OFFLINE",
+    "editor": "4.1.128",
+    "pages": 1,
+    "consistent": true,
+    "sessionClosed": true,
+    "before": {
+      "files": {
+        "BL-hub-9.eprj3": "5ca1d8e727ddb7cf60af4c1fce2e3674510c7e40c4fb73d31f7ca2e8fae3c009",
+        "pcb/PCB1.epcb2": "5b4a8daf77acb92274f88e6ed0659d13840683260463608315b56fe688ddbef6",
+        "sch/Interface/Interface.ecfg": "96cc405c8c7a8d4b03baaea316c9d907ed0a799bc923e2274ff6312d2c4d3d15",
+        "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sch/Interface/P1.esch2": "c2f0e43d6bd0e13b69fba1f6a80fd0966ce6667f033f653d8054c5aab511fecc"
+      },
+      "sha256": "19bd2fb9d24b61601d1388946fb752b65f2c7acf0a80d7c0b76d41690b5f1d2e"
+    },
+    "after": {
+      "files": {
+        "BL-hub-9.eprj3": "5ca1d8e727ddb7cf60af4c1fce2e3674510c7e40c4fb73d31f7ca2e8fae3c009",
+        "pcb/PCB1.epcb2": "5b4a8daf77acb92274f88e6ed0659d13840683260463608315b56fe688ddbef6",
+        "sch/Interface/Interface.ecfg": "96cc405c8c7a8d4b03baaea316c9d907ed0a799bc923e2274ff6312d2c4d3d15",
+        "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sch/Interface/P1.esch2": "c2f0e43d6bd0e13b69fba1f6a80fd0966ce6667f033f653d8054c5aab511fecc"
+      },
+      "sha256": "19bd2fb9d24b61601d1388946fb752b65f2c7acf0a80d7c0b76d41690b5f1d2e"
+    },
+    "sourceUnchanged": true
+  },
+  "format": {
+    "P1.esch2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "Interface.ecfg": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "PCB1.epcb2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    }
+  },
+  "schematic": {
+    "count": 0,
+    "passed": true
+  },
+  "pcb": {
+    "count": 0,
+    "passed": true
+  },
+  "matching": true,
+  "source": {
+    "files": {
+      "BL-hub-9.eprj3": "5ca1d8e727ddb7cf60af4c1fce2e3674510c7e40c4fb73d31f7ca2e8fae3c009",
+      "pcb/PCB1.epcb2": "5b4a8daf77acb92274f88e6ed0659d13840683260463608315b56fe688ddbef6",
+      "sch/Interface/Interface.ecfg": "96cc405c8c7a8d4b03baaea316c9d907ed0a799bc923e2274ff6312d2c4d3d15",
+      "sch/Interface/Interface.evar": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sch/Interface/P1.esch2": "c2f0e43d6bd0e13b69fba1f6a80fd0966ce6667f033f653d8054c5aab511fecc"
+    },
+    "sha256": "19bd2fb9d24b61601d1388946fb752b65f2c7acf0a80d7c0b76d41690b5f1d2e"
+  },
+  "validated": {
+    "P1.esch2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "Interface.ecfg": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    },
+    "PCB1.epcb2": {
+      "error": 0,
+      "warning": 0,
+      "info": 1,
+      "byCode": {
+        "REF_UNVERIFIABLE": 1
+      }
+    }
+  },
+  "netlistSha256": "91528ab970034f85d843919e51d01ce6ea80323c286796916b21506c76befed1"
+}

@@ -1,0 +1,87 @@
+{
+  "version": "2.0.0",
+  "components": [
+    {
+      "designator": "J10",
+      "pins": [
+        {
+          "number": "1",
+          "net": "BUS_5V"
+        },
+        {
+          "number": "2",
+          "net": "GND"
+        },
+        {
+          "number": "3",
+          "net": "M_TX"
+        },
+        {
+          "number": "4",
+          "net": "M_RX"
+        },
+        {
+          "number": "5",
+          "net": "M_EN"
+        },
+        {
+          "number": "6",
+          "net": "S_TX"
+        },
+        {
+          "number": "7",
+          "net": "S_RX"
+        },
+        {
+          "number": "8",
+          "net": "AUX_3V3"
+        },
+        {
+          "number": "9",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "designator": "TP1",
+      "pins": [
+        {
+          "number": "1",
+          "net": "BUS_5V"
+        },
+        {
+          "number": "2",
+          "net": "GND"
+        },
+        {
+          "number": "3",
+          "net": "M_TX"
+        },
+        {
+          "number": "4",
+          "net": "M_RX"
+        },
+        {
+          "number": "5",
+          "net": "M_EN"
+        },
+        {
+          "number": "6",
+          "net": "S_TX"
+        },
+        {
+          "number": "7",
+          "net": "S_RX"
+        },
+        {
+          "number": "8",
+          "net": "AUX_3V3"
+        },
+        {
+          "number": "9",
+          "net": "GND"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,579 @@
+{
+  "name": "BL-control-9",
+  "sheet": {
+    "schematic": "Interface",
+    "name": "P1"
+  },
+  "board": {
+    "width": 1080,
+    "height": 1360,
+    "layers": 2
+  },
+  "parts": [
+    {
+      "id": "TP1",
+      "symbol": {
+        "name": "TEST_9P",
+        "designator": "TP",
+        "pitch": 40,
+        "raw": true,
+        "graphics": [
+          {
+            "type": "RECT",
+            "body": {
+              "dotX1": -25,
+              "dotX2": 25,
+              "dotY1": -180,
+              "dotY2": 180
+            }
+          }
+        ],
+        "pins": [
+          {
+            "num": 1,
+            "name": "P1",
+            "x": 40,
+            "y": 160,
+            "rotation": 180,
+            "length": 15
+          },
+          {
+            "num": 2,
+            "name": "P2",
+            "x": 40,
+            "y": 120,
+            "rotation": 180,
+            "length": 15
+          },
+          {
+            "num": 3,
+            "name": "P3",
+            "x": 40,
+            "y": 80,
+            "rotation": 180,
+            "length": 15
+          },
+          {
+            "num": 4,
+            "name": "P4",
+            "x": 40,
+            "y": 40,
+            "rotation": 180,
+            "length": 15
+          },
+          {
+            "num": 5,
+            "name": "P5",
+            "x": 40,
+            "y": 0,
+            "rotation": 180,
+            "length": 15
+          },
+          {
+            "num": 6,
+            "name": "P6",
+            "x": 40,
+            "y": -40,
+            "rotation": 180,
+            "length": 15
+          },
+          {
+            "num": 7,
+            "name": "P7",
+            "x": 40,
+            "y": -80,
+            "rotation": 180,
+            "length": 15
+          },
+          {
+            "num": 8,
+            "name": "P8",
+            "x": 40,
+            "y": -120,
+            "rotation": 180,
+            "length": 15
+          },
+          {
+            "num": 9,
+            "name": "P9",
+            "x": 40,
+            "y": -160,
+            "rotation": 180,
+            "length": 15
+          }
+        ]
+      },
+      "footprint": {
+        "auto": "HDR9",
+        "pitch": 100,
+        "hole": 40
+      },
+      "pins": {
+        "1": "BUS_5V",
+        "2": "GND",
+        "3": "M_TX",
+        "4": "M_RX",
+        "5": "M_EN",
+        "6": "S_TX",
+        "7": "S_RX",
+        "8": "AUX_3V3",
+        "9": "GND"
+      }
+    },
+    {
+      "id": "J10",
+      "symbol": {
+        "name": "PORT_9P",
+        "designator": "J",
+        "pitch": 40,
+        "raw": true,
+        "graphics": [
+          {
+            "type": "RECT",
+            "body": {
+              "dotX1": -25,
+              "dotX2": 25,
+              "dotY1": -180,
+              "dotY2": 180
+            }
+          }
+        ],
+        "pins": [
+          {
+            "num": 1,
+            "name": "P1",
+            "x": -40,
+            "y": 160,
+            "rotation": 0,
+            "length": 15
+          },
+          {
+            "num": 2,
+            "name": "P2",
+            "x": -40,
+            "y": 120,
+            "rotation": 0,
+            "length": 15
+          },
+          {
+            "num": 3,
+            "name": "P3",
+            "x": -40,
+            "y": 80,
+            "rotation": 0,
+            "length": 15
+          },
+          {
+            "num": 4,
+            "name": "P4",
+            "x": -40,
+            "y": 40,
+            "rotation": 0,
+            "length": 15
+          },
+          {
+            "num": 5,
+            "name": "P5",
+            "x": -40,
+            "y": 0,
+            "rotation": 0,
+            "length": 15
+          },
+          {
+            "num": 6,
+            "name": "P6",
+            "x": -40,
+            "y": -40,
+            "rotation": 0,
+            "length": 15
+          },
+          {
+            "num": 7,
+            "name": "P7",
+            "x": -40,
+            "y": -80,
+            "rotation": 0,
+            "length": 15
+          },
+          {
+            "num": 8,
+            "name": "P8",
+            "x": -40,
+            "y": -120,
+            "rotation": 0,
+            "length": 15
+          },
+          {
+            "num": 9,
+            "name": "P9",
+            "x": -40,
+            "y": -160,
+            "rotation": 0,
+            "length": 15
+          }
+        ]
+      },
+      "footprint": {
+        "auto": "HDR9",
+        "pitch": 100,
+        "hole": 40
+      },
+      "pins": {
+        "1": "BUS_5V",
+        "2": "GND",
+        "3": "M_TX",
+        "4": "M_RX",
+        "5": "M_EN",
+        "6": "S_TX",
+        "7": "S_RX",
+        "8": "AUX_3V3",
+        "9": "GND"
+      }
+    }
+  ],
+  "sch": {
+    "place": {
+      "TP1": [
+        360,
+        530,
+        0
+      ],
+      "J10": [
+        800,
+        530,
+        0
+      ]
+    },
+    "wires": [
+      {
+        "net": "BUS_5V",
+        "points": [
+          [
+            400,
+            690
+          ],
+          [
+            760,
+            690
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            400,
+            650
+          ],
+          [
+            760,
+            650
+          ]
+        ]
+      },
+      {
+        "net": "M_TX",
+        "points": [
+          [
+            400,
+            610
+          ],
+          [
+            760,
+            610
+          ]
+        ]
+      },
+      {
+        "net": "M_RX",
+        "points": [
+          [
+            400,
+            570
+          ],
+          [
+            760,
+            570
+          ]
+        ]
+      },
+      {
+        "net": "M_EN",
+        "points": [
+          [
+            400,
+            530
+          ],
+          [
+            760,
+            530
+          ]
+        ]
+      },
+      {
+        "net": "S_TX",
+        "points": [
+          [
+            400,
+            490
+          ],
+          [
+            760,
+            490
+          ]
+        ]
+      },
+      {
+        "net": "S_RX",
+        "points": [
+          [
+            400,
+            450
+          ],
+          [
+            760,
+            450
+          ]
+        ]
+      },
+      {
+        "net": "AUX_3V3",
+        "points": [
+          [
+            400,
+            410
+          ],
+          [
+            760,
+            410
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            400,
+            370
+          ],
+          [
+            580,
+            370
+          ],
+          [
+            760,
+            370
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "points": [
+          [
+            580,
+            370
+          ],
+          [
+            580,
+            320
+          ]
+        ]
+      }
+    ],
+    "flags": [
+      {
+        "net": "GND",
+        "at": [
+          580,
+          320
+        ],
+        "kind": "down"
+      }
+    ]
+  },
+  "pcb": {
+    "place": {
+      "TP1": [
+        160,
+        680,
+        180
+      ],
+      "J10": [
+        920,
+        680,
+        180
+      ]
+    },
+    "tracks": [
+      {
+        "net": "BUS_5V",
+        "layer": 1,
+        "width": 24,
+        "points": [
+          [
+            160,
+            1080
+          ],
+          [
+            920,
+            1080
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 24,
+        "points": [
+          [
+            160,
+            980
+          ],
+          [
+            920,
+            980
+          ]
+        ]
+      },
+      {
+        "net": "M_TX",
+        "layer": 1,
+        "width": 12,
+        "points": [
+          [
+            160,
+            880
+          ],
+          [
+            920,
+            880
+          ]
+        ]
+      },
+      {
+        "net": "M_RX",
+        "layer": 1,
+        "width": 12,
+        "points": [
+          [
+            160,
+            780
+          ],
+          [
+            920,
+            780
+          ]
+        ]
+      },
+      {
+        "net": "M_EN",
+        "layer": 1,
+        "width": 12,
+        "points": [
+          [
+            160,
+            680
+          ],
+          [
+            920,
+            680
+          ]
+        ]
+      },
+      {
+        "net": "S_TX",
+        "layer": 1,
+        "width": 12,
+        "points": [
+          [
+            160,
+            580
+          ],
+          [
+            920,
+            580
+          ]
+        ]
+      },
+      {
+        "net": "S_RX",
+        "layer": 1,
+        "width": 12,
+        "points": [
+          [
+            160,
+            480
+          ],
+          [
+            920,
+            480
+          ]
+        ]
+      },
+      {
+        "net": "AUX_3V3",
+        "layer": 1,
+        "width": 24,
+        "points": [
+          [
+            160,
+            380
+          ],
+          [
+            920,
+            380
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 1,
+        "width": 24,
+        "points": [
+          [
+            160,
+            280
+          ],
+          [
+            920,
+            280
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "layer": 2,
+        "width": 24,
+        "points": [
+          [
+            160,
+            980
+          ],
+          [
+            89,
+            980
+          ],
+          [
+            51,
+            942
+          ],
+          [
+            51,
+            318
+          ],
+          [
+            89,
+            280
+          ],
+          [
+            160,
+            280
+          ]
+        ]
+      }
+    ]
+  },
+  "powers": {
+    "GND": "down"
+  }
+}

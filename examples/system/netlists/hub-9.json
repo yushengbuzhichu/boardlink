@@ -1,0 +1,100 @@
+{
+  "version": "2.0.0",
+  "components": [
+    {
+      "designator": "J20",
+      "pins": [
+        {
+          "number": "1",
+          "net": "MAIN"
+        },
+        {
+          "number": "2",
+          "net": "GND"
+        },
+        {
+          "number": "3",
+          "net": "M_CMD"
+        },
+        {
+          "number": "4",
+          "net": "M_RSP"
+        },
+        {
+          "number": "5",
+          "net": "EN"
+        },
+        {
+          "number": "6",
+          "net": "S_CMD"
+        },
+        {
+          "number": "7",
+          "net": "S_RSP"
+        },
+        {
+          "number": "8",
+          "net": "IO_3V3"
+        },
+        {
+          "number": "9",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "designator": "J21",
+      "pins": [
+        {
+          "number": "1",
+          "net": "MAIN"
+        },
+        {
+          "number": "2",
+          "net": "GND"
+        },
+        {
+          "number": "3",
+          "net": "M_CMD"
+        },
+        {
+          "number": "4",
+          "net": "M_RSP"
+        },
+        {
+          "number": "5",
+          "net": "EN"
+        },
+        {
+          "number": "6",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "designator": "J22",
+      "pins": [
+        {
+          "number": "1",
+          "net": "MAIN"
+        },
+        {
+          "number": "2",
+          "net": "GND"
+        },
+        {
+          "number": "3",
+          "net": "S_CMD"
+        },
+        {
+          "number": "4",
+          "net": "S_RSP"
+        },
+        {
+          "number": "5",
+          "net": "IO_3V3"
+        }
+      ]
+    }
+  ]
+}
