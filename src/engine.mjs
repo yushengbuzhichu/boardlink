@@ -3,11 +3,12 @@ import { record, clean } from './netlist.mjs';
 export const STATUS = Object.freeze({pass:'通过',pending:'待确认',conflict:'冲突'});
 export const ROLES = Object.freeze({
   unknown:'未声明', supply:'电源输出', load:'电源输入', gnd:'地',
-  tx:'UART TX', rx:'UART RX', out:'信号输出', in:'信号输入', nc:'禁止连接'
+  tx:'UART TX', rx:'UART RX', out:'信号输出', in:'信号输入', 'diff+':'差分正端', 'diff-':'差分负端', nc:'禁止连接'
 });
 export const SCHEMA = 'boardlink/1';
 const power = new Set(['supply','load']);
 const signal = new Set(['tx','rx','out','in']);
+export const differential=role=>role==='diff+'||role==='diff-';
 const output = new Set(['supply','tx','out']);
 const label = p => p.ref + '.' + p.number;
 const volts = v => v ? (v[0] === v[1] ? String(v[0]) : v.join('–')) + ' V' : '未声明';
@@ -31,6 +32,7 @@ export function normalizeBoard(data) {
         !voltage.every(Number.isFinite) || voltage[0]>voltage[1])) {
       throw new Error(key+' 电压必须是 [下限, 上限]，下限不得高于上限');
     }
+    if(differential(role)&&voltage!==null)throw new Error(key+' 差分正负端只校验极性，不能沿用单端电压声明');
     let logic;
     if (pin.logic!=null) {
       if (!signal.has(role) || !record(pin.logic)) throw new Error(key+' 仅信号针允许设置逻辑阈值');
@@ -116,6 +118,11 @@ export function judge(a,b) {
       fail('SIGNAL_GROUND','信号针接地，请核对接线'), ...issues];
   }
   if (power.has(x)!==power.has(y)) return [fail('POWER_SIGNAL','电源针误接信号针，接口类型不匹配'),...issues];
+  if(differential(x)||differential(y)){
+    if(!differential(x)||!differential(y))return [fail('PAIR_MIXED','差分端与单端信号混接'),...issues];
+    if(x!==y)return [fail('PAIR_REVERSED','差分正端与负端接反，请按收发器真值表核对'),...issues];
+    return issues.length?issues:[ok('PAIR_LEG','两侧极性一致，仍须复核成对关系、终端和总线拓扑')];
+  }
   if (x===y) {
     const codes={tx:'TX_TX',rx:'RX_RX',supply:'SUPPLY_SUPPLY',load:'LOAD_LOAD',out:'OUT_OUT',in:'IN_IN'};
     const tips={tx:'双方同时发送',rx:'两端都在接收，缺少发送端',supply:'两个电源输出不可直接并接',

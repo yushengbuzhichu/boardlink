@@ -1,8 +1,8 @@
 import {clean,record} from './netlist.mjs';
-import {normalizeBoard,judge} from './engine.mjs';
+import {normalizeBoard,judge,differential} from './engine.mjs';
 
 export const SYSTEM_SCHEMA='boardlink-system/1';
-const flags = ['supply','load','gnd','tx','rx','out','in','nc','unknown','passive'];
+const flags = ['supply','load','gnd','tx','rx','out','in','nc','unknown','passive','diff+','diff-'];
 const isSignal=p=>['tx','rx','in','out'].includes(p.role);
 const signalOut=p=>['tx','out'].includes(p.role);
 const signalIn=p=>['rx','in'].includes(p.role);
@@ -172,6 +172,17 @@ function analyze(system,brief=false,g=circuit(system)) {
       if(g.attached.has(p.id)&&(!p.net||p.role==='unknown'))pending('INCOMPLETE','网络或功能缺失',p.id+' 需要补充声明',p);
     }
     if(!active.length)continue;
+    const legs=pins.filter(p=>differential(p.role));
+    if(legs.length){
+      const first=legs[0],wrong=legs.find(p=>p.role!==first.role);
+      const mixed=pins.find(p=>polarity(p)||isSignal(p)||p.role==='gnd');
+      if(mixed)add('PAIR_MIXED','差分线与其他电气功能混接',first.id+' 与 '+mixed.id+' 在同一网络上',first,mixed);
+      if(wrong)add('PAIR_REVERSED','差分正负端接反',first.id+' 至 '+wrong.id+' 的极性不一致，请按收发器真值表核对',first,wrong);
+      const anchor=legs.find(p=>p.service),other=legs.find(p=>p.service&&p.service!==anchor?.service);
+      if(other)add('SERVICE_MISMATCH','差分通道串接',anchor.service+' 与 '+other.service+' 属于不同通道',anchor,other);
+      if(!wrong&&!mixed&&new Set(legs.map(p=>p.unit)).size<2)
+        pending('PAIR_ENDPOINT','差分端点待确认','同极性网络只到达一个已声明的板卡，无法确认远端',first);
+    }
     if(sources.length && grounds.length){
       const src=sources[0],target=grounds.find(p=>p.unit===src.unit)??grounds[0];
       add('POWER_SHORT','电源与地形成通路',src.net+' 经线束和板内同网连接到 '+target.net+'，请断电核对回线',src,target);

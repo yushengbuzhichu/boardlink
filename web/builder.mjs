@@ -41,7 +41,7 @@ function idFor(base,keys){let k=1;while(keys.includes(base+k))k++;return base+k;
 function bar(d){
   const info=d.system,unknown=info.boards.flatMap(b=>b.ports.flatMap(p=>p.pins)).filter(pin=>
     pin.role==='unknown'||!pin.net||pin.role==='supply'&&pin.maxMa==null||pin.role==='load'&&pin.drawMa==null||
-    !['passive','nc','gnd'].includes(pin.role)&&!pin.voltage).length;
+    !['passive','nc','gnd','diff+','diff-'].includes(pin.role)&&!pin.voltage).length;
   return `<div class="row between mb"><div class="tabs">${Object.entries({boards:'1　添加板卡',pins:'2　声明接口',cables:'3　连接线束',review:'4　整机复查'}).map(([k,n])=>`<button data-act="draft-tab:${k}" class="${d.step===k?'on':''}">${n}</button>`).join('')}</div>
     <div class="row tight"><span class="tag">${info.boards.length} 板</span><span class="tag">${cablesOf(info).length} 束</span><span class="tag ${unknown?'pending':'pass'}">${unknown} 针缺声明或网名</span></div></div>`;
 }
