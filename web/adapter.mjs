@@ -11,7 +11,8 @@ export function adapterView(s,review,records){
   const t=review.target,n=review.oldWires.filter(w=>w.locked).length;
   const target=t?.pairs?`<div class="flows mt8">${t.pairs.map(p=>`<div class="flow ${p.from===p.to?'':'changed'}"><b>${E(p.from)} → ${E(p.to)}</b></div>`).join('')}</div>`:'';
   const source=Object.fromEntries(s.data.local.map(o=>[o.id,o.label]));
-  const msg=t?.pairs?'穷举 '+t.checked+' 种目标映射，'+t.feasible+' 种可行。最少改变 '+t.minChanges+' 对，最优 '+t.bestCount+' 组。下方显示其中一组。':
+  const msg=t?.pairs?'合并重复的连通状态，覆盖 '+t.checked+' 种映射，'+t.feasible+' 种可行。最少改变 '+t.minChanges+' 对，最优 '+t.bestCount+' 组。'+
+    (t.equivalent?'可行方案电气连通等效。':'不同方案连接了不同的信号或供电网络，需先核对线芯 '+t.uncertain.join(' / ')+'。'):
     review.designNote??'未找到能消除全部冲突与待确认的换序。请同时核对负载、其他线束和接口定义。';
   const cards=review.candidates.map((c,i)=>{
     const a=records[i],record=s.adapterViews[c.id]??offline(c.id,s);

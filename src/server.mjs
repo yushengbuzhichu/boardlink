@@ -9,7 +9,7 @@ import {readNetlist} from './netlist.mjs';
 import {samplePath} from './system-io.mjs';
 import {adapterLibrary,adapterPath,adapterNames,cleanAdapterNetlist} from './adapter-io.mjs';
 
-const modules=['netlist','engine','report','samples','rig','system','system-report','campaign','diagnosis','fixed','schedule','bindings','adapter','tree','repair'];
+const modules=['netlist','engine','report','samples','rig','system','system-report','campaign','diagnosis','fixed','schedule','bindings','adapter','tree','repair','transfer'];
 const webFiles=new Map([['/','web/index.html'],['/index.html','web/index.html'],
   ...['style.css','app.mjs','ui.mjs','diagrams.mjs','worker.mjs','logo.svg','overview.mjs','pair.mjs','lab.mjs','native.mjs','dialogs.mjs','fixed.mjs','builder.mjs','adapter.mjs','rework.mjs'].map(n=>['/'+n,'web/'+n]),
   ...modules.map(n=>['/src/'+n+'.mjs','src/'+n+'.mjs'])]);

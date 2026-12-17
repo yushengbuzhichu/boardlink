@@ -1,5 +1,6 @@
 import {readNetlist,clean,natural} from './netlist.mjs';
-import {inspectSystem,normalizeSystem,solveHarness} from './system.mjs';
+import {inspectSystem,normalizeSystem} from './system.mjs';
+import {solveTransfer} from './transfer.mjs';
 
 const mapPart=c=>[c.ref,c.pins.map(p=>[p.number,p.net])];
 /** Extract the adapter's actual transfer from two independently read netlists.
@@ -71,6 +72,15 @@ export function insertAdapter(data,harness,record){
   });
   return {project,current,board:id,mating:link,adapter:m.id,oldTarget:target,order:m.order,paths,lockedPreserved:true};
 }
+export function adapterTarget(data,harness){
+  const system=normalizeSystem(data),h=system.harnesses.find(x=>x.id===harness);
+  const result=solveTransfer(system,harness);
+  // The interface is indexed by the old B-end pins, not by A-end order.
+  const pairs=result.plan?.map((w,i)=>({from:h.wires[i].b,to:w.b})).sort((a,b)=>natural.compare(a.from,b.from));
+  return {pairs,checked:result.coveredOrders,feasible:result.feasible,minChanges:result.minMoves,bestCount:result.bestCount,
+    method:result.method,states:result.states,groups:result.groups,equivalent:result.equivalent,
+    uncertain:result.uncertain.map(i=>h.wires[i].id)};
+}
 export function reviewAdapters(data,harness,records,{design=true}={}){
   const system=normalizeSystem(data),base=inspectSystem(system);
   const h=system.harnesses.find(h=>h.id===harness);
@@ -88,15 +98,8 @@ export function reviewAdapters(data,harness,records,{design=true}={}){
   });
   let target=null,designNote;
   if(design){
-    if(h.wires.length<=8&&h.wires.every(w=>w.b!==null)){
-      const hypothetical=structuredClone(system);
-      const selected=hypothetical.harnesses.find(x=>x.id===harness);
-      for(const w of selected.wires)w.locked=false;
-      const result=solveHarness(hypothetical,harness);
-      // The interface is indexed by the old B-end pins, not by A-end order.
-      const pairs=result.plan?.map((w,i)=>({from:h.wires[i].b,to:w.b})).sort((a,b)=>natural.compare(a.from,b.from));
-      target={pairs,checked:result.checked,feasible:result.feasible,minChanges:result.minMoves,bestCount:result.bestCount};
-    }else designNote='合成目标映射要求无缺芯且最多 8 芯，现有样板仍可逐一验证。';
+    try{target=adapterTarget(system,harness);}
+    catch(e){designNote=e.message+'。现有样板仍可逐一验证。';}
   }
   const passed=candidates.filter(c=>c.status==='pass');
   return {format:'boardlink-adapter-review/1',title:system.title,harness,from:h.from,to:h.to,oldWires:h.wires,
@@ -107,7 +110,7 @@ export function adapterSummary(review){
   const {target}=review;
   return [review.title+'　·　'+review.harness+' 保留原线束　'+review.from+' → '+review.to,
     '原装 '+review.base.counts.conflict+' 项冲突，'+review.base.counts.pending+' 项待确认',
-    target?'目标映射遍历 '+target.checked+' 种，'+target.feasible+' 种可行'+
+    target?'连通分区求解覆盖 '+target.checked+' 种映射，'+target.feasible+' 种可行'+
       (target.pairs?'，候选 '+target.pairs.map(x=>x.from+'→'+x.to).join(' / '):'，没有满足声明的无源换序'):review.designNote,
     ...review.candidates.map(c=>c.name+'　'+(c.reason?'排除 · '+c.reason:
       (c.status==='pass'?'通过':c.status==='conflict'?'冲突':'待确认')+' · '+c.order.map(x=>x.to).join(',')+
