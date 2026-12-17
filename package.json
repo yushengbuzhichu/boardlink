@@ -1,0 +1,15 @@
+{
+  "name": "boardlink-eda",
+  "version": "1.0.0",
+  "description": "板间通 · 嘉立创 EDA 多板互联与线束检查工具",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "bin": { "boardlink": "bin/boardlink.mjs" },
+  "scripts": {
+    "start": "node bin/boardlink.mjs serve",
+    "test": "node --test",
+    "verify": "node scripts/verify.mjs"
+  },
+  "engines": { "node": ">=22" }
+}
