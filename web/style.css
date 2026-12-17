@@ -404,3 +404,10 @@ body:has(dialog[open]){overflow:hidden}
 .design-rules{padding:10px 14px;border:1px solid var(--line);border-radius:9px;background:#f6f9fa}
 .design-rules summary{font-size:13px;font-weight:600;color:var(--green)}
 .design-rules[open]{padding-bottom:14px}
+
+.terminal-guard.keyed{color:#036357;font-weight:600}
+.keyed-tag{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--muted)}
+.keyed-tag b{border-radius:5px;padding:3px 7px;color:#02564c;background:#d6f1eb}
+.keying-options{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;font-size:12px}
+.keying-options small{font-size:12px;color:var(--muted);line-height:1.55}
+.design-legend span.bore-key:before{box-sizing:border-box;width:10px;height:10px;background:#102735;border:2px solid #39b8ac;border-radius:50%}

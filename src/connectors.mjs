@@ -163,3 +163,33 @@ export function connectorCSV(specs){
   }
   return '\uFEFF'+rows.map(row=>row.map(quote).join(',')).join('\r\n')+'\r\n';
 }
+
+/** Suggest, never apply. For a supplied harness, J51 is fixed. Keep the
+ * selected contact, wire constraints and orientation on each side. Only
+ * same-series, distinct keys qualify as a documented mismatch barrier. */
+export function keyingOptions(pair,{fixedInput=true}={}){
+  const [a,b]=pair;
+  if(!a||!b||a.count!==b.count)throw Error('防错座选型需要同针数的两端');
+  const all=connectorOptions(a.count).filter(t=>t.key);
+  const alternatives=[];
+  for(const group of new Set(all.map(t=>t.group))){
+    const options=all.filter(t=>t.group===group);
+    const fits=(t,option)=>{
+      const {awg,od,contact}=t.choice;
+      return option.contacts.some(c=>(!contact||contact===c.part)&&matchesWire(c,awg,od));
+    };
+    const candidates=[];
+    for(const x of options)for(const y of options){
+      if(x.id===y.id||fixedInput&&x.id!==a.family||!fits(a,x)||!fits(b,y))continue;
+      const count=Number(x.id!==a.family)+Number(y.id!==b.family);
+      const choices={J51:{...a.choice,family:x.id},J52:{...b.choice,family:y.id}};
+      const specs=selectConnectors(a.count,choices);
+      candidates.push({group,choices:choicesOf(specs),specs,count,id:x.id+'_'+y.id,
+        changes:specs.filter((t,i)=>t.family!==pair[i].family).map(t=>t.ref)});
+    }
+    candidates.sort((u,v)=>u.count-v.count||Number(u.changes.includes('J51'))-Number(v.changes.includes('J51')));
+    const best=candidates[0];
+    if(best?.count)alternatives.push(best);
+  }
+  return alternatives.sort((a,b)=>a.count-b.count);
+}

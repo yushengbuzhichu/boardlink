@@ -101,3 +101,25 @@ test('只有空号、无网、非金属化且与实际焊盘一一对应的 PCB 
   data.components.J51.pinInfoMap[''].net='LIVE';
   assert.throws(()=>electricalPcbNetlist(JSON.stringify(data),pads),/定位孔/);
 });
+
+import {keyingOptions} from '../src/connectors.mjs';
+test('异键建议按改动端数排序，保留封胶输入、已选压接件、线材与原方向',()=>{
+  const blank=selectConnectors(6);
+  assert.deepEqual(keyingOptions(blank),[]);
+  const [newPair]=keyingOptions(blank,{fixedInput:false});
+  assert.equal(newPair.id,'bni-a_bni-b');assert.equal(newPair.count,2);
+  assert.equal(keyingOptions(selectConnectors(8),{fixedInput:false}).length,0);
+  const b={family:'bni-c',pin1:'bottom',awg:22,od:1.5,contact:'SBNI-01T-P0.5'};
+  const base=selectConnectors(6,{J51:b,J52:b});
+  const [plan]=keyingOptions(base);
+  assert.deepEqual(plan.changes,['J52']);assert.deepEqual(plan.choices.J51,b);
+  assert.deepEqual(plan.choices.J52,{...b,family:'bni-a'});assert.equal(plan.count,1);
+  assert.equal(matingReview(plan.specs).status,'keyed');assert.equal(matingReview(base).status,'interchangeable');
+  assert.deepEqual(keyingOptions(plan.specs),[]);
+  const wrong=selectConnectors(3,{J51:b,J52:{family:'ph',contact:'SPH-002T-P0.5S'}});
+  assert.deepEqual(keyingOptions(wrong),[]);assert.deepEqual(keyingOptions(wrong,{fixedInput:false}),[]);
+  const wires=selectConnectors(3,{J51:{family:'xh',awg:24,od:1.1},J52:'header'});
+  assert.deepEqual(keyingOptions(wires,{fixedInput:false}),[]);
+  const two=keyingOptions(selectConnectors(2,{J52:'psi-c'}),{fixedInput:false});
+  assert.deepEqual(two.map(x=>[x.group,x.count]),[['PSI',1],['BNI',2]]);
+});

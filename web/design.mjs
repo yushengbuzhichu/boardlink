@@ -5,7 +5,7 @@ import {checkProcess,routingComparison} from '/src/fabrication.mjs';
 import {designScope} from '/src/synthesis.mjs';
 import {reviewAdapters} from '/src/adapter.mjs';
 import {nativeViews} from './native.mjs';
-import {connectorOptions,terminal,legendOffset,outlineOf,matingReview,wireNote} from '/src/connectors.mjs';
+import {connectorOptions,terminal,legendOffset,outlineOf,matingReview,wireNote,keyingOptions} from '/src/connectors.mjs';
 
 function copperView(job){
   const {layout:b,layer,net}=job,{width:w,height:h}=b;
@@ -22,6 +22,10 @@ function copperView(job){
     return `<rect x="${c.x+x0}" y="${y(c.y+y1)}" width="${x1-x0}" height="${y1-y0}" rx="8" fill="none" stroke="#9abfba" stroke-width="3" stroke-dasharray="12 7"/>
     <circle cx="${c.x}" cy="${y(c.pads[0].y)}" r="${c.spec.diameter/2+8}" fill="none" stroke="#fbda7e" stroke-width="4"/>`;
   }).join('');
+  const bores=b.components.flatMap(c=>c.mechanical.map(p=>`<g class="design-bore" role="img" aria-label="${c.ref} 非金属化定位孔 ${c.spec.mechanical.drill} mm">
+    <title>${c.ref} · 定位柱孔 Ø ${c.spec.mechanical.drill} mm，无镀铜、无网络</title>
+    <circle cx="${p.x}" cy="${y(p.y)}" r="${p.drill/2}" fill="#081e27" stroke="#64e3d5" stroke-width="3.5"/>
+    <path d="M ${p.x-11} ${y(p.y)} h22 M ${p.x} ${y(p.y)-11} v22" stroke="#64e3d5" stroke-width="3.5"/></g>`)).join('');
   const [a,bx]=b.components;
   return `<svg viewBox="-15 -15 ${w+30} ${h+30}" class="design-pcb" aria-label="铜层布线预览" role="group">
     <rect width="${w}" height="${h}" fill="#123c43" stroke="#71b8a7" stroke-width="5" rx="3"/>
@@ -29,12 +33,24 @@ function copperView(job){
     <g font-family="Consolas,monospace" text-anchor="middle" fill="#f1f8f7">
     ${shells}<text x="${a.x}" y="138" font-size="48">J51</text><text x="${bx.x}" y="138" font-size="48">J52</text>
     <text x="${w/2}" y="126" font-size="42" fill="#98d8c8">${b.order.length}P</text>
-    ${b.vias.map(v=>pad(v,false)).join('')}${pads}<text x="${a.x}" y="${h-92}" font-size="39">${a.spec.short}</text><text x="${bx.x}" y="${h-92}" font-size="39">${bx.spec.short}</text>
+    ${b.vias.map(v=>pad(v,false)).join('')}${pads}${bores}<text x="${a.x}" y="${h-92}" font-size="39">${a.spec.short}</text><text x="${bx.x}" y="${h-92}" font-size="39">${bx.spec.short}</text>
     <text x="${w/2}" y="${h-92}" font-size="34">BOARDLINK</text></g></svg>`;
 }
 function mapRows(job){
   return job.layout.routes.map(t=>`<button type="button" data-act="design-net:${t.from}" class="design-track${job.net===t.from?' selected':''}" aria-pressed="${job.net===t.from}">
     <b>${t.from} <span>→</span> ${t.to}</b><span>${(t.lengthMil*.0254).toFixed(2)} mm</span><span>${t.viaCount?'双层 · '+t.viaCount+' 孔':t.layer===1?'顶层':'底层'}</span></button>`).join('');
+}
+function keyingAdvice(job,pair,protection){
+  const fixedInput=job.mode!=='manual';
+  const options=keyingOptions(pair,{fixedInput});
+  const n=pair[0].count;
+  const supported=[...new Set(connectorOptions(n).map(c=>c.group).filter(Boolean))];
+  const advice=protection.status==='keyed'?'':options.length?`<div class="keying-options">
+    <span>${fixedInput?'保留 J51，建议更换 J52':'新装防错座方案'}</span>
+    ${options.map(v=>btn('design-keyed:'+v.id,'预览 '+v.group+' '+v.specs.map(t=>t.key).join(' / ')+' 键 · 换 '+v.count+' 端','lock','sm soft')).join('')}
+    <small>保留针序、朝向和已选线材，换座时还需更换对应线壳。</small></div>`:
+    supported.length?`<p class="footnote mt8">本针数支持 ${supported.join('、')} 异键。${fixedInput&&!pair[0].group?'请先核实旧线壳，在 J51 手动选择现有键位。':'现有压接件、尺寸或固定端限制下无可用建议。'}</p>`:'';
+  return `<p class="terminal-guard ${protection.status}" role="status">${icon(protection.status==='interchangeable'?'warn':'shield',15)}${E(protection.text)}</p>${advice}`;
 }
 function connectorChoices(job){
   const n=job.layout.order.length,pair=job.layout.components.map(c=>c.spec);
@@ -47,22 +63,23 @@ function connectorChoices(job){
     const wire=t.kind==='crimp'?`<details class="terminal-wire" data-ref="${ref}"><summary>线端压接件 · ${E(choice.contact??(t.contacts.length+' 种可选'))}</summary>
       <div class="wire-form">${numeric('awg','AWG',10,40,1)}${numeric('od','外径 / mm',.01,10,.01)}
       ${field('contact','压接件',contacts,choice.contact??'')}</div>
-      <div class="footnote">${t.contacts.filter(c=>!choice.contact||c.part===choice.contact).map(c=>E(c.part+' · AWG '+c.awgMin+'–'+c.awgMax+' · 外径 '+c.odMin+'–'+c.odMax+' mm')).join('<br>')}</div>
+      <div class="footnote">${t.contacts.filter(c=>!choice.contact||c.part===choice.contact).map(c=>E(c.part+' · AWG '+(c.gauges?c.gauges.join(' / '):c.awgMin+'–'+c.awgMax)+' · 外径 '+c.odMin+'–'+c.odMax+' mm')).join('<br>')}</div>
       <p class="footnote">${E(wireNote(t))}。每端按同一线材筛选。</p></details>`:'';
     return `<section class="terminal-card"><div class="row between"><b>${ref} · ${i?'目标板端':'线束端'}</b>
       ${t.source?'<a class="terminal-source" target="_blank" rel="noreferrer" href="'+E(t.source)+'">厂家图纸 ↗</a>':''}</div>
       <div class="terminal-controls">${field('family','板端系列',options,t.family)}${field('pin1','针 1 方向',{top:'朝上 ↑',bottom:'朝下 ↓'},t.pin1)}</div>
       <div class="terminal-model">${E(t.model)} <span>→</span> ${E(t.mate)}</div>
-      <p class="footnote">孔径 ${t.holeMm} mm · ${E(t.defense)}</p>${wire}</section>`;
+      <p class="footnote">电气孔 Ø ${t.holeMm} mm${t.mechanical?' · 定位孔 Ø '+t.mechanical.drill+' mm':''} · ${E(t.defense)}</p>
+      ${t.key?`<div class="keyed-tag"><b>${t.key} 键</b> ${E(t.color)}${t.retainer?'　可选保持器 '+E(t.retainer):''}</div>`:''}${wire}</section>`;
   }).join('');
   const protection=matingReview(pair);
-  return `<div class="terminal-grid">${cards}</div><p class="terminal-guard ${protection.status}" role="status">${icon('shield',15)}${E(protection.text)}</p>`;
+  return `<div class="terminal-grid">${cards}</div>${keyingAdvice(job,pair,protection)}`;
 }
 function ruleNote(m,compare,p){
   const text=compare.baseline.vias?'过孔 '+compare.baseline.vias+' → '+m.vias+'，平面线长减少 '+compare.savedMm+' mm。':'可直接分层，本例无需换层过孔。';
   return `<details class="design-rules mt8"><summary>${E(text)} 查看布线规则</summary>
     <div class="footnote mt8">基准采用同一针序、相同板框和线宽，每条需要绕行的跨层通道使用两个过孔。当前走线仅在同层受阻时换层。${compare.states?'已比较 '+compare.states+' 个通道子集状态。':''}</div>
-    <div class="footnote mt8">双层 FR-4 · 1 oz · 锣边 / 最小异网铜间距 ${p.gapMil} mil，最小孔壁间距 ${p.drillGapMil} mil，最小插件焊环 ${p.pthRingMil} mil，铜到板边 ${p.edgeMil} mil。${p.silk?'最小丝印字号 '+p.silk.minFontMil+' mil。':''}</div>
+    <div class="footnote mt8">双层 FR-4 · 1 oz · 锣边 / 最小异网铜间距 ${p.gapMil} mil，最小孔壁间距 ${p.drillGapMil} mil，最小插件焊环 ${p.pthRingMil} mil，铜到板边 ${p.edgeMil} mil。${p.mechanicalHoles?'非金属化定位孔 '+p.mechanicalHoles+' 个，距铜至少 '+p.holeToCopperMil+' mil。':''}${p.silk?'最小丝印字号 '+p.silk.minFontMil+' mil。':''}</div>
     <div class="footnote mt8">仅按低速直连转接板复核。当前没有连续参考平面，不可据此判断高速、差分、阻抗、温升或载流合格。</div>
   </details>`;
 }
@@ -77,7 +94,7 @@ function resultView(job){
    <div class="design-brief mt"><div><b>${m.widthMm} × ${m.heightMm} mm</b><small>成板外形</small></div><div><b>${m.segments} 段 · ${m.vias} 过孔</b><small>两层走线</small></div>
    <div><b>${r.written.pins} 个针脚</b><small>文件级复查</small></div><div><b>${r.written.copper.clearanceMil} mil</b><small>最小异网铜间距</small></div></div>
    <div class="terminal-summary mt8">${Object.values(r.connectors).map(t=>'<div><b>'+E(t.ref+' · '+t.model)+'</b>　'+E(t.mate)+' · '+t.pitchMm+' mm · 针 1 '+(t.pin1==='top'?'朝上':'朝下')+(t.choice.contact?' · '+E(t.choice.contact):'')+'</div>').join('')}
-    <p class="footnote">${E(r.mating.text)} ${v?'专业版已复核 '+r.connectorPads.length+' 个电气焊盘。':''}选料表见 connectors.csv。</p></div>
+    <p class="footnote">${E(r.mating.text)} ${v?'专业版已复核 '+r.connectorPads.length+' 个电气焊盘'+(r.locatingPads?.length?'及 '+r.locatingPads.length+' 个非金属化定位孔':'')+'。':''}选料表见 connectors.csv。</p></div>
    ${ruleNote(m,r.comparison,r.written.process)}
    ${v?'<h3 class="mt">专业版实际画布</h3>'+nativeViews(job.record):''}
    <p class="footnote mt">${E(designScope)}</p>
@@ -93,7 +110,7 @@ function view(job){
     ${connectorChoices(job)}
     <div class="design-layout mt"><section class="design-left"><div class="row between"><b>铜层预览</b><div class="row tight">${layerButton(0,'双层')+layerButton(1,'顶层')+layerButton(2,'底层')}</div></div>
     <div class="design-stage">${copperView(job)}</div>
-    <div class="design-legend"><span>顶层</span><span>底层</span><span>通孔焊盘</span><small>俯视 · 金环标出针 1 · 虚线为外壳预留</small></div></section>
+    <div class="design-legend"><span>顶层</span><span>底层</span><span>通孔焊盘</span>${audit.mechanicalHoles?'<span class="bore-key">定位孔 × '+audit.mechanicalHoles+'</span>':''}<small>俯视 · 金环标出针 1 · 虚线为外壳预留</small></div></section>
     <section class="design-right"><div class="design-brief"><div><b>${m.widthMm} × ${m.heightMm}</b><small>板宽 × 板高 / mm</small></div><div><b>${m.lengthMm} mm</b><small>铜线平面总长</small></div>
     <div><b>${m.segments} 段 · ${m.vias} 孔</b><small>自动走线</small></div><div><b>${audit.clearanceMil} mil</b><small>最小异网铜间距</small></div></div>
     <div class="row between mt"><h3>J51 → J52</h3>${btn('design-net:0','显示全部','eye','sm ghost')}</div>
@@ -128,7 +145,10 @@ export function designActions(ctx){
     const previous=job.connectorChoices[ref],next={...previous};
     if(key==='family'){
       next.family=value;
-      delete next.contact;delete next.od;delete next.awg;
+      const spec=job.layout.connectorSpecs[ref],changed=terminal(ref,job.layout.order.length,value);
+      if(changed.mate!==spec.mate&&(!spec.group||spec.group!==changed.group)){
+        delete next.contact;delete next.od;delete next.awg;
+      }
     }else if(value==='')delete next[key];
     else next[key]=key==='awg'||key==='od'?Number(value):value;
     const code='design-connector:'+ref+':'+key;
@@ -215,6 +235,12 @@ export function designActions(ctx){
       const field=modal.querySelector('[data-control="design-width"]');
       try{return layout(manualOrder(),Number(field.value),job.connectorChoices);}
       catch(e){field.value=String(job.layout.traceWidth);throw e;}
+    }
+    if(op==='design-keyed'){
+      if(String(manualOrder())!==String(job.layout.order))throw Error('请先点击重新布线，确认当前针数');
+      const plan=keyingOptions(job.layout.components.map(c=>c.spec),{fixedInput:job.mode!=='manual'}).find(o=>o.id===v);
+      if(!plan)throw Error('当前选择已变化，请重新核对键位建议');
+      return layout(job.layout.order,job.layout.traceWidth,plan.choices);
     }
     if(op==='design-connector')return updateConnector(v);
     if(op==='design-build')return build(v==='draft');
