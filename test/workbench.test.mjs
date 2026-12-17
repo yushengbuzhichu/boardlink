@@ -47,6 +47,10 @@ test('Web 与命令行共享同一套模块，双板、整机与转接板的离�
     const expected=JSON.parse(await readFile(join(root,'examples/system/power',key+'.json'),'utf8'));
     assert.deepEqual(data.power[key],expected);
   }
+  for(const key of ['system','power','stock']){
+    const expected=JSON.parse(await readFile(join(root,'examples/field/pump-'+key+'.json'),'utf8'));
+    assert.deepEqual(data.power.pump[key],expected);
+  }
   const ids=[...Object.keys(data.rig.netlists),...Object.keys(data.lib.netlists),...data.adapters.map(a=>a.id)];
   assert.equal(ids.length,14);
   const busStations=Object.fromEntries(Object.entries(data.bus.stationIds).map(([unit,key])=>[key,data.bus.kit.netlists[unit]]));
@@ -64,7 +68,7 @@ test('Web 与命令行共享同一套模块，双板、整机与转接板的离�
     }
   }
   for(const file of ['engine','system','campaign','diagnosis','report','rig','samples','netlist','system-report','adapter','tree',
-    'dc','power-wire','power','power-plan','power-review','power-html','resilience','resilience-report','rs485','rs485-review','rs485-html','rs485-joint',
+    'dc','power-wire','contact-current','power','power-plan','power-review','power-html','resilience','resilience-report','rs485','rs485-review','rs485-html','rs485-joint',
     'keying-plan','keying-sites','keying-field','keying-replay','keying','keying-report']){
     const p='/src/'+file+'.mjs',res=await get(p);
     assert.equal(res.status,200);assert.equal(await res.text(),await readFile(join(root,p),'utf8'));

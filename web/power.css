@@ -66,6 +66,9 @@
 .pwr-form .pwr-table td{padding:6px 7px}
 .pwr-form .pwr-table th{padding:7px;font-size:12px}
 .pwr-form .pwr-table select{min-width:170px}
+.pwr-form .pwr-table .pwr-seat-select{width:470px;max-width:none}
+.pwr-contacts td.bad{background:#fff5ef}
+.pwr-contacts .bad,.pwr-contacts .footnote{overflow-wrap:anywhere}
 .pwr-checks{gap:6px;flex-wrap:wrap;margin:9px 0}
 .pwr-chip{cursor:pointer;border-radius:6px;padding:6px 9px;border:1px solid #d2dfe5;color:var(--muted);font:13px var(--mono)}
 .pwr-chip:has(input:checked){color:#086455;background:var(--tint);border-color:#7dcaba}

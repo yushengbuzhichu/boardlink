@@ -91,7 +91,8 @@ export async function serve({port=0,open=false,work,projects=[]}={}){
   const field=JSON.parse(await readFile(join(root,'examples/field/sps30.json'),'utf8'));
   const panel={};
   for(const key of ['system','keys'])panel[key]=JSON.parse(await readFile(join(root,'examples/field/panel-'+key+'.json'),'utf8'));
-  const power={};
+  const power={pump:{}};
+  for(const key of ['system','power','stock'])power.pump[key]=JSON.parse(await readFile(join(root,'examples/field/pump-'+key+'.json'),'utf8'));
   for(const key of ['rover','stock'])power[key]=JSON.parse(await readFile(join(root,'examples/system/power',key+'.json'),'utf8'));
   const sources=new Map(),{kit}=await loadBus('field');
   const stationIds={CTRL:'field-master',LINE:'field-relay',END:'field-end'};

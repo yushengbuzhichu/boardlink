@@ -1,6 +1,6 @@
 {
   "schema": "boardlink-power/1",
-  "title": "循环泵演示 · 触点按额定值 70% 设计，未做实物测量",
+  "title": "循环泵演示 · 24 V、1.8 A，未做实物测量",
   "returns": {
     "CTRL/J1.1": "CTRL/J1.5",
     "PUMP/J2.1": "PUMP/J2.5"

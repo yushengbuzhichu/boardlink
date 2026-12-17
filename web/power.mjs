@@ -4,11 +4,11 @@ import {assembleRig,boardIds} from '/src/rig.mjs';
 import {patchAssembly} from '/src/bindings.mjs';
 import {powerHTML} from '/src/power-html.mjs';
 import {powerVerdict as verdict,powerProblem,powerCases,casePassed,caseLabel,trialName,trialRole,
-  mv,powerCSV,currentCSV,wirePlanCSV} from '/src/power-review.mjs';
-import {canScan,powerTemplate,parameterView,readParameterView,fileView,listenUpload,readPowerFile} from './power-forms.mjs';
+  mv,powerCSV,currentCSV,contactCSV,wirePlanCSV} from '/src/power-review.mjs';
+import {canScan,powerTemplate,parameterView,readParameterView,terminalView,readTerminalView,fileView,listenUpload,readPowerFile} from './power-forms.mjs';
 import {saveFile} from './dialogs.mjs';
 
-const viewNames={redundant:'九芯双回地 · 演示',v1:'八芯单回地 · 演示',current:'使用整机检查中的装配'};
+const viewNames={redundant:'九芯双回地 · 演示',pump:'循环泵 · 断芯与触点',v1:'八芯单回地 · 演示',current:'使用整机检查中的装配'};
 const json=v=>JSON.stringify(v,null,2)+'\n';
 const tone=(n,goal=0)=>n==null?'':n+1e-7>=goal?'good':'bad';
 const status=v=>v?'pass':'conflict';
@@ -23,7 +23,7 @@ const effective=j=>({...j,profile:j.report?.profile??j.profile});
 const active=(j,r=j.report)=>powerCases(r)[j.focus]??r.nominal;
 
 function heading(s,j){
-  const r=j.report,source=j.proofs?'专业版实读 '+Object.keys(j.proofs).length+' 份工程':j.mode==='current'?'当前装配':'工程网表回放';
+  const r=j.report,source=j.proofs?'专业版实读 '+Object.keys(j.proofs).length+' 份工程':j.mode==='current'?'当前装配':j.mode==='pump'?'装配声明示例':j.origin??'工程网表回放';
   const demo=j.mode!=='current';
   return `<div class="heading pwr-head"><div><span class="eyebrow">线束供电　/　${E(source)}</span>
     <div class="row tight"><h1>压降与回流</h1>${r&&!j.busy?badge(r.status,r.state==='blocked'?'电气拦截':(r.applied?'改线后':'当前目标')+' · '+verdict[r.status]):''}</div></div>
@@ -33,37 +33,42 @@ function heading(s,j){
     ${btn('pwr-export','导出','down','primary',enabled(j,!r))}</div></div>
     <div class="pwr-context"><span>${icon('chip',15)} ${E(j.system.title)}　·　${j.system.boards.length} 板</span>
     <span>${E(j.profile?.title??'未导入线束参数')}${demo?'　·　不改变整机检查页装配':''}</span>
-    <div class="row tight">${j.mode==='station'?btn('goto:rs485','回到总线','back','sm ghost'):''}${btn('pwr-json:profile','供电配置','file','sm ghost',enabled(j,r?.state==='blocked'))}
+    <div class="row tight">${j.mode==='station'?btn('goto:rs485','回到总线','back','sm ghost'):''}${j.mode==='keys'?btn('goto:keying','回到端子防呆','back','sm ghost'):''}${r?.state==='evaluated'?btn('pwr-rate',r.contactScope?'触点选型':'启用触点核对','shield','sm soft',enabled(j)):''}${btn('pwr-json:profile','供电配置','file','sm ghost',enabled(j,r?.state==='blocked'))}
     ${btn('pwr-json:stock','备料清单','edit','sm ghost',enabled(j,!r||r.state==='blocked'))}</div></div>`;
 }
 function summary(r){
   const cases=targetCases(r),passed=cases.filter(casePassed),continuous=cases.filter(c=>c.state==='solved');
   const min=continuous.length===cases.length?Math.min(...cases.map(t=>t.marginMv)):null;
   const l=lowest(r.nominal),loss=r.nominal.lossMw;
+  const points=cases.map(t=>t.contactReview?.weakest).filter(Boolean);
+  const worst=points.length===cases.length?points.reduce((a,b)=>a.marginMa<=b.marginMa?a:b):null;
+  const review=cases.some(t=>t.contactReview?.parallel.some(g=>g.review));
   return `<div class="stats pwr-stats">
     ${stat('正常工况 · 最低裕量负载',l?mv(l.minV,4)+' V':'回路断开',l?l.id+'　下限 '+l.allowedV[0]+' V':'暂不复算',status(!!l&&l.lowMarginMv+1e-7>=(r.goal?.reserveMv??0)))}
     ${stat('目标中最小电压裕量',min===null?'有断路':mv(min)+' mV','储备要求 ≥ '+(r.goal?.reserveMv??0)+' mV',status(min!==null&&min+1e-7>=(r.goal?.reserveMv??0)))}
     ${stat('达标工况',passed.length+' / '+cases.length,'正常与指定故障分别检查',r.status)}
-    ${stat('正常工况 · 满载线损',loss==null?'—':mv(loss)+' mW',r.nominal.unrated?.length?r.nominal.unrated.length+' 条支路未设限流':'含端接与固定插合损耗')}</div>`;
+    ${r.contactScope?stat('目标中最小触点余量',worst?mv(worst.marginMa)+' mA':'有断路',
+      !worst?'缺少完整分流结果':review?'并联总流须专项复核':worst.pin+' · '+worst.core,
+      !worst?'pending':status(worst.marginMa>=-1e-7&&!review)):stat('正常工况 · 满载线损',loss==null?'—':mv(loss)+' mW',r.nominal.unrated?.length?r.nominal.unrated.length+' 条支路未设限流':'含端接与固定插合损耗')}</div>`;
 }
 function trialList(j){
   const r=j.report,all=powerCases(r),before=r.before?powerCases(r.before):null;
   function test(t,i){
     const label=t.open.length?trialName(t):'正常运行',pass=casePassed(t);
-    const value=x=>x.state==='open'?'断路':mv(x.marginMv);
+    const value=x=>x.state==='open'?'断路':r.contactScope?mv(x.contactReview?.weakest?.marginMa):mv(x.marginMv);
     return `<button type="button" data-act="pwr-test:${i}" class="pwr-trial ${j.focus===i?'active':''} ${pass?'success':'failure'}" aria-pressed="${j.focus===i}">
       <span>${icon(pass?'check':'warn',15)}<b>${E(label)}</b></span>
       ${before?'<span class="digits muted">'+value(before[i])+'</span>':''}<span class="digits ${pass?'good':'bad'}">${value(t)}</span>${icon('chev',15)}</button>`;
   }
   const list=all.map((t,i)=>({t,i})),targets=list.filter(x=>x.t.required!==false),more=list.filter(x=>x.t.required===false);
-  const group=a=>a.map(({t,i})=>test(t,i)).join('');
+  const group=a=>a.map(({t,i})=>test(t,i)).join(''),unit=r.contactScope?'mA':'mV';
   return `<section class="panel pwr-tests ${before?'pwr-compare':''}">${section('断线试验','选择一行查看电压与分流',btn('pwr-params','设置目标','gear','sm'))}
-    <div class="pwr-trial pwr-caption"><span>验收工况</span>${before?'<span>改前 mV</span>':''}<span>${before?'改后':'裕量'} mV</span><span></span></div>
+    <div class="pwr-trial pwr-caption"><span>${r.contactScope?'触点余量':'验收工况'}</span>${before?'<span>改前 '+unit+'</span>':''}<span>${before?'改后':'裕量'} ${unit}</span><span></span></div>
     <div class="pwr-targets">${group(targets)}</div>
     ${more.length?`<details class="pwr-more" ${j.more||active(j).required===false?'open':''}><summary>额外排查 · ${more.length} 根，${more.filter(x=>!casePassed(x.t)).length} 项未通过</summary>
       <p class="footnote">每根单独断开，不计入目标。</p>${group(more)}</details>`:''}
     ${r.scan?'':'<p class="footnote mt8">可选线芯超过 128 根，仅计算指定断开目标。</p>'}
-    <p class="footnote mt8">数值为最低负载电压裕量。标红也可能是单芯电流或逻辑电平超限。</p></section>`;
+    <p class="footnote mt8">${r.contactScope?'数值为触点最小余量。红色图标表示任一检查未通过，电压裕量见负载图。':'数值为最低负载电压裕量。标红也可能是单芯电流或逻辑电平超限。'}</p></section>`;
 }
 function loadChart(j,t){
   const r=j.report,cap=trialRole(t)+' · '+trialName(t),tag=casePassed(t);
@@ -122,6 +127,24 @@ function planCard(j){
     </details><p class="footnote mt8">${E(p.scope)}</p></section>`;
 }
 
+function terminalList(j,t){
+  const r=j.report,a=t.contactReview;
+  if(!a)return '';
+  const old=new Map((r.before?active(j,r.before).contactReview?.contacts??[]:[]).map(x=>[x.pin,x]));
+  const display=x=>'<td class="'+tone(x)+'"><b>'+mv(x)+'</b></td>';
+  const rows=a.contacts.map(c=>`<tr><td><b>${E(c.pin)}</b></td><td>${E(c.core)}</td><td>${E(c.model)}</td>
+      <td>${c.awg} / ${c.odMm}</td><td>${mv(c.peakMa)}</td><td>${c.ratedMa}</td><td>${c.usePct}%</td><td>${mv(c.limitMa)}</td>
+      ${r.before?display(old.get(c.pin)?.marginMa):''}${display(c.marginMa)}</tr>`).join('');
+  const sources=[...new Map(a.contacts.map(c=>[c.group,c.source]))].map(([g,u])=>
+    '<a href="'+E(u)+'" target="_blank" rel="noopener noreferrer">JST '+E(g)+' 规格书 · 第 1 页</a>').join('　');
+  const group=a.parallel.map(g=>`<p class="${g.review?'bad':'footnote'}">${E(g.cores.join(' + '))}　合计峰值 ${mv(g.peakMa)} mA，
+    组内最低单触点表值 ${g.ratedMa} mA。${g.review?'须专项复核均流与裕量。':'未超过该表值。'}</p>`).join('');
+  return `<section class="panel pwr-split pwr-contacts">${section('两端触点电流 · '+trialName(t),
+    '峰值、表值、设计上限和余量均以 mA 计。使用比例由用户设定。',badge(status(!a.issues.length),a.issues.length?a.issues.length+' 项须处理':'触点核对通过'))}
+    ${simple(['实际针脚','线芯','声明板座','AWG / 外径 mm','峰值','表值','使用比例','上限',...(r.before?['改前余量']:[]),'当前余量'],rows)}
+    <div class="mt8">${group}</div><p class="footnote mt8">${E(r.contactScope)}　${sources}</p></section>`;
+}
+
 function conductorList(j,t){
   if(t.state!=='solved')return '';
   const n=j.report.nominal;
@@ -158,7 +181,7 @@ export function powerPage(s){
     <div class="row">${btn('pwr-json:profile','导入供电配置','up')}${btn('pwr-params','填写线束参数','gear','primary')}</div></section>`;
   return `<div class="pwr-page">${title}${summary(r)}
     <div class="pwr-grid">${loadChart(j,active(j))}${trialList(j)}</div>
-    ${planCard(j)}${conductorList(j,active(j))}
+    ${planCard(j)}${terminalList(j,active(j))}${conductorList(j,active(j))}
     <p class="footnote mt">${E(r.scope)}</p></div>`;
 }
 
@@ -168,6 +191,7 @@ function exportsFor(j){
     ['system.json','装配快照',()=>json(j.system)],['loads.csv','各工况负载电压',()=>powerCSV(r)]];
   if(r.state==='evaluated'){
     output.push(['profile.json','当前供电配置',()=>json(r.profile)],['currents.csv','逐芯分流与损耗',()=>currentCSV(r)]);
+    if(r.contactScope)output.push(['terminal-current.csv','两端触点电流',()=>contactCSV(r)]);
     if(j.stock)output.push(['stock.json','备料清单',()=>json(j.stock)]);
     if(r.plan?.exact&&r.plan?.feasible&&r.plan?.changes?.length)
       output.push(['wire-changes.csv','换线工单',()=>wirePlanCSV(r.plan)]);
@@ -178,6 +202,11 @@ function exportsFor(j){
   return output.map(([id,label,text])=>({id,label,text}));
 }
 function initial(s,mode){
+  if(mode==='pump'){
+    const {system,power:profile,stock}=structuredClone(s.data.power.pump);
+    return {mode,system,profile,stock,links:{},focus:0,more:false,open:[],report:null,
+      planning:false,fix:false,busy:false,scan:true,ready:true};
+  }
   const current=mode==='current',key=current?s.rigVariant:mode;
   const system=current?s.sys:assembleRig(s.data.rig,key);
   const links=current&&s.importRig?s.bindings??{}:boardIds(key);
@@ -207,6 +236,11 @@ export function powerActions(ctx){
       if(request!==epoch||j!==s.power)return;
       if(inDialog&&(!modal.open||!button?.isConnected)){j.busy=false;return;}
       if(next.proofs)report.nativeProofs=next.proofs;
+      if(update.restoreTrial){
+        const key=t=>JSON.stringify([t.required??null,t.open]);
+        next.focus=Math.max(0,powerCases(report).findIndex(t=>key(t)===key(update.restoreTrial)));
+        delete next.restoreTrial;
+      }
       if(!powerCases(report)[next.focus])next.focus=0;
       Object.assign(next,{report,busy:false,ready:true,note:'',fix:!!report.applied});
       j.busy=false;remember(next);
@@ -264,7 +298,17 @@ export function powerActions(ctx){
     if(op==='pwr-params')return dialog('供电复核 · 线束参数与断线目标',parameterView(effective(j)),true);
     if(op==='pwr-save'){
       const values=readParameterView(effective(j),modal);
-      return run(j,{...values,focus:0,planning:false,fix:false},true);
+      return run(j,{...values,focus:0,planning:false,fix:false,...(r?{restoreTrial:active(j)}:{})},true);
+    }
+    if(op==='pwr-rate'){
+      if(r?.state!=='evaluated'||!r.nominal.branches)throw Error('需要已计算的正常供电回路');
+      return dialog('两端触点 · 板座选型与电流上限',terminalView(effective(j)),true);
+    }
+    if(op==='pwr-rate-save'||op==='pwr-unrate'){
+      if(op==='pwr-unrate'&&j.boundModels)throw Error('当前选型已绑定，请回到端子防呆调整');
+      const profile=op==='pwr-unrate'?structuredClone(effective(j).profile):readTerminalView(effective(j),modal);
+      if(op==='pwr-unrate')delete profile.terminals;
+      return run(j,{profile,planning:false,fix:false},true);
     }
     if(op==='pwr-json'){
       dialog(v==='stock'?'候选线材和两端压接件':'供电配置与信号阈值',fileView(effective(j),v),true);

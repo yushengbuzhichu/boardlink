@@ -11,6 +11,7 @@
 |同壳插头误入相邻板座|[共地控制柜与三站检修](docs/keying.md)|重放单插和互换，找到跨线束短路路径。换中间站 J2 和配套线壳，生成并回读改版工程|
 |末站极性正确，中间站却反接|[50 m 温度采集干线](docs/rs485.md)|两段交叉互相抵消。定位到 LINE，保留 A 端，调整 B 端 4 个触点|
 |驱动板改版，旧线束两端已封胶|[四板巡检车](docs/routing.md)|生成可编辑的原理图和已布线 PCB，回读两侧网表和 DRC，插回整机后冲突从 3 项降到 0 项|
+|断芯后仍有足够电压，端子是否超限|[24 V 循环泵声明示例](docs/power.md)|按板座总孔数与实际线规查表。四根改为 AWG 22 后，目标触点最小余量从 −400 变为 +300 mA|
 |两条回地都通，断一根后电压还够吗|[巡检车与阀组的供电复核](docs/power.md)|按各芯线阻和负载重算，受备料与压接件限制，找出最少换芯方案|
 
 从双板逐芯检查到四板整机复查，核心计算均在本地执行，无需模型密钥。可查看[最初的目标和预期](docs/scope.md)、[开发与调试记录](docs/development.md)和[专业版实测证据](docs/evidence/native-system.json)。
@@ -50,6 +51,7 @@ node bin/boardlink.mjs serve --open
 |`node bin/boardlink.mjs system locked --solve H2`|锁定首芯后，120 种候选均无解|
 |`node bin/boardlink.mjs system v1 --batch --diagnose`|72 个变体和 126 种单故障状态，遮挡转接板后穷举 64 种拆接配置|
 |`node bin/boardlink.mjs probe v1 --distance 3 --read examples/system/measurements/simulated-one-error.csv`|184 次固定测量，找到 H2 第 6 芯断开并建议复测第 17 行|
+|`node scripts/verify-contact-current.mjs`|用独立分流方程复核循环泵 81 种组合、405 个工况和 2,592 条触点数据|
 |`node --test`|在没有专业版的环境下复测本地解析、求解、诊断与报表|
 
 退出码 0 表示通过，1 表示操作失败，2 表示发现冲突，3 表示待确认。可用 `--out 新目录` 导出配置、CSV 和可打印 HTML 报告。双板与整机均可加 `--native` 读取配套样板。工程是可编辑、已布线的接口验证板，未装配通电。通过仅说明已声明规则得到满足。
