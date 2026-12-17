@@ -31,6 +31,10 @@ const usage = [
   '  probe v1 --distance 3 --read 文件   复核填写后的 CSV 或 01? 读数',
   '  adapter locked --harness H2        比对无源转接板，保留旧线束端子',
   '    [--use bridge-6] [--native] [--out 新目录]  只允许应用复查通过的样板',
+  '  design sealed --harness H2 --out 新目录   自动合成、布线、原生回读并复查整机',
+  '  design C04 --out 新目录             双板自动生成转接工程并复核',
+  '  design pins --order 4,3,2,1 --out 新目录  指定无源映射，无关联装配',
+  '    [--trace 20] [--native] [--draft]     原生复核默认开启，草稿退出码 3',
   '  repair v2 --harness H2 --out 新目录  生成修正配置、退针步骤和复测表',
   '  repair C04 --out 新目录             双板或外部双板清单自动改线',
   '  retest 工单.json --read 复测.csv    核对逐点读数，拒绝错表或漏测放行',
@@ -46,7 +50,7 @@ async function main() {
     pin:{type:'string'},solve:{type:'string'},batch:{type:'boolean'},diagnose:{type:'boolean'},
     hidden:{type:'string'},forbid:{type:'string'},project:{type:'string',multiple:true},
     distance:{type:'string'},read:{type:'string'},intact:{type:'boolean'},
-    harness:{type:'string'},use:{type:'string'},
+    harness:{type:'string'},use:{type:'string'},trace:{type:'string'},draft:{type:'boolean'},
     schematic:{type:'string'},work:{type:'string'},out:{type:'string',short:'o'}
   }});
   if (v.version) {console.log(RELEASE);return;}
@@ -58,6 +62,7 @@ async function main() {
     system:['json','work','native','fix','solve','batch','diagnose','hidden','forbid','out'],
     probe:['json','work','native','hidden','forbid','intact','distance','read','out'],
     adapter:['json','work','native','harness','use','out'],
+    design:['json','work','native','harness','out','order','trace','draft'],
     repair:['json','work','native','harness','out'],retest:['json','read','out'],
     focus:['pin','out','work','schematic']
   };
@@ -76,6 +81,10 @@ async function main() {
     await serve({port:Number(v.port??0),open:v.open,work:v.work,projects:v.project});return;
   }
   if (!arg) throw new Error('缺少示例编号或文件，请运行 --help');
+  if(cmd==='design'){
+    const {runDesign}=await import('../src/design-io.mjs');
+    return runDesign(arg,v);
+  }
   if(cmd==='repair'||cmd==='retest'){
     const {runRepair,runRetest}=await import('../src/repair-io.mjs');
     return (cmd==='repair'?runRepair:runRetest)(arg,v);

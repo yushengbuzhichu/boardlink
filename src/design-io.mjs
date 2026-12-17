@@ -1,0 +1,135 @@
+import {mkdir,writeFile} from 'node:fs/promises';
+import {join,resolve,dirname} from 'node:path';
+import {generateAdapter} from './generate-adapter.mjs';
+import {writeNative} from './native-records.mjs';
+import {designRequest,designScope,verifyInsertion} from './synthesis.mjs';
+import {checkWritten,verifyGenerated} from './verify-generated.mjs';
+import {repairInput} from './repair-io.mjs';
+import {reviewAdapters} from './adapter.mjs';
+import {systemHTML,systemCSV,auditSystem} from './system-report.mjs';
+import {pinOrder} from './layout.mjs';
+import {digest} from './eda.mjs';
+import {escapeHTML as E} from './report.mjs';
+
+const json=v=>JSON.stringify(v,null,2)+'\n';
+const summ=v=>v.counts??v.totals;
+function imageFile(uri){
+  const m=/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(uri);
+  if(!m)throw Error('专业版画布格式异常');
+  return {extension:m[1],bytes:Buffer.from(m[2],'base64')};
+}
+export function designInputs({project,harness,order,traceWidth=20}){
+  if(!Number.isInteger(traceWidth)||traceWidth<12||traceWidth>28)throw Error('请指定 12 至 28 mil 的整数线宽');
+  if(Boolean(project)===Boolean(order))throw Error('请选择从故障求解或按给定针序生成');
+  if(!project&&harness)throw Error('手工针序不能指定线束');
+  const request=project?designRequest(project,harness):null;
+  return {request,generated:generateAdapter(request?.order??pinOrder(order),{traceWidth})};
+}
+
+/** Generate into a fresh folder. Return only files made by this invocation.
+ * No recursive directory scans for export, no mutation of existing projects.
+ */
+export async function buildDesign(out,options){
+  const {request,generated:g}=designInputs(options);
+  const root=resolve(out),files=Object.create(null);
+  await mkdir(dirname(root),{recursive:true});
+  try{await mkdir(root);}catch(e){
+    if(e.code==='EEXIST')throw Error('输出目录已存在，请另选新目录，原文件不会被覆盖');
+    throw e;
+  }
+  const index=await writeNative(join(root,'project'),g);
+  for(const [name,text] of Object.entries(g.files))files['project/'+name]=text;
+  const put=async(name,content)=>{
+    const data=typeof content==='string'||Buffer.isBuffer(content)?content:json(content);
+    const file=join(root,name);await mkdir(dirname(file),{recursive:true});
+    await writeFile(file,data,{flag:'wx'});files[name]=data;
+  };
+  await put('layout.json',g.layout);
+  await put('pin-map.csv','\uFEFFJ51,J52,NET,TRACE_MIL,LENGTH_MM,VIAS\r\n'+g.layout.routes.map(r=>
+    [r.from,r.to,r.net,g.layout.traceWidth,(r.lengthMil*.0254).toFixed(3),r.viaCount].join(',')).join('\r\n')+'\r\n');
+  if(request)await put('input.json',request.original);
+  const report={format:'boardlink-design/1',status:options.draft?'draft':'verified',code:g.code,
+    entry:'project/'+g.entry,order:g.layout.order,metrics:g.layout.metrics,traceWidth:g.layout.traceWidth,scope:designScope,
+    mode:request?'automatic':'given',...(request?{title:request.title,harness:request.harness,from:request.from,to:request.to,
+      search:request.search,before:request.before,inputSha256:digest(JSON.stringify(request.original))}:{})};
+  if(options.proofs&&Object.keys(options.proofs).length)report.sourceProofs=options.proofs;
+  let applied,images,record;
+  try{
+    if(options.draft){
+      const result=await checkWritten(index,g);
+      report.projectSha256=result.snapshot.sha256;report.written=result.written;
+    }else{
+      const v=await verifyGenerated(index,g,{work:options.work});
+      record=v.record;images=v.images;
+      Object.assign(report,{formatChecks:v.format,checks:record.checks,native:v.proof,written:v.written,
+        projectSha256:v.snapshot.sha256,observed:v.order,screens:{}});
+      for(const [name,uri] of Object.entries(images)){
+        const img=imageFile(uri),file='native/'+name+'.'+img.extension;
+        report.screens[name]=file;
+        await put(file,img.bytes);await put('native/'+name+'.json',record[name]);
+      }
+      if(request){
+        applied=verifyInsertion(request,record);
+        report.after={status:applied.current.status,counts:summ(applied.current)};
+        report.kind=applied.kind;
+        await put('assembly/paths.json',applied.paths);
+        if(applied.kind==='system'){
+          const review=reviewAdapters(request.original,request.harness,[record],{design:false});
+          const audit={...auditSystem(applied.project),before:auditSystem(request.original).current,adapter:{...review,applied}};
+          await put('assembly/system.json',applied.project);
+          await put('assembly/report.html',systemHTML(audit));await put('assembly/wiring.csv',systemCSV(audit));
+        }else{
+          await put('assembly/effective.json',applied.effective);
+          await put('assembly/evaluation.json',applied.current);
+        }
+      }
+    }
+  }catch(e){
+    await put('UNVERIFIED.txt','专业版验证或整机复算未完成。保留草稿用于排查，不得视为通过。\n');
+    throw e;
+  }
+  await put('review.json',report);
+  await put('index.html',designHTML(report,g.layout));
+  await put('SHA256SUMS',Object.keys(files).sort().map(name=>digest(files[name])+'  '+name+'\n').join(''));
+  return {report,layout:g.layout,record,applied,images,files,index};
+}
+
+export function designHTML(r,layout){
+  const m=r.metrics,draft=r.status==='draft';
+  const caption=draft?'工程草稿 · 尚未在专业版验证':r.after?'专业版与装配复核通过':'专业版复核通过 · 未关联整机';
+  const pics=draft?'':Object.entries(r.screens).map(([k,src])=>'<figure><figcaption>嘉立创 EDA 专业版　'+
+    (k==='pcb'?'双层 PCB':'原理图')+'</figcaption><img alt="'+E(k)+'" src="'+E(src)+'"></figure>').join('');
+  const counts=r.before?'<p>'+E(r.harness)+'　'+E(r.from)+' → '+E(r.to)+'　原装 '+r.before.counts.conflict+
+    ' 项冲突，'+r.before.counts.pending+' 项待确认。'+(r.after?'插入后 '+r.after.counts.conflict+' 项冲突，'+r.after.counts.pending+
+    ' 项待确认。旧线束保持原装。':'未采用此草稿。')+'</p>':'<p>按指定针序生成，尚未检查与任何外部装配的相容性。</p>';
+  return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'">
+<title>板间通 · ${E(r.code)} 转接板</title><style>body{margin:30px auto;max-width:1080px;padding:0 24px;font:15px/1.65 "Microsoft YaHei",sans-serif;color:#183843}header{border-top:6px solid #08796c;color:#08796c;padding-top:12px;font-weight:bold}h1{font-size:26px;margin:12px 0}h2{font-size:19px}section{background:#edf6f6;padding:14px 18px;margin:12px 0}.caution{background:#fff6df;padding:12px}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #c5d6db;text-align:left;padding:6px}a{color:#046856}figure{margin:22px 0;break-inside:avoid}img{max-width:100%}code{overflow-wrap:anywhere}tr{break-inside:avoid}@media print{body{margin:0;font-size:11px}} </style>
+<header>BOARDLINK　/　自动转接板　　${E(r.code)}</header><h1>${E(r.title??'手动指定针序')}　·　${caption}</h1>
+${counts}<section>${m.nets} 芯　·　${m.widthMm} × ${m.heightMm} mm　·　${r.traceWidth} mil 线宽　·　${m.segments} 段铜线　·　${m.vias} 个过孔　·　平面线长合计 ${m.lengthMm} mm<br>
+文件复查　${r.written.pins} 个针脚　·　最小异网铜间距 ${r.written.copper.clearanceMil} mil　·　最小铜到板边 ${r.written.copper.edgeMil} mil
+${draft?'':'<br>专业版 '+E(r.native.editor)+'　原理图违规 '+r.checks.schematic.count+' 项　·　PCB 违规 '+r.checks.pcb.count+' 项　·　两份网表逐针一致'}</section>
+<p class="caution">${E(r.scope)} 本记录没有验证实物。打开工程时请保留 project 整个目录。</p>
+<p>工程入口　<code>${E(r.entry)}</code>　<a href="pin-map.csv">针序表</a>　<a href="review.json">核验记录</a>　${r.kind==='system'?'<a href="assembly/report.html">整机路径与复算</a>':r.kind==='pair'?'<a href="assembly/paths.json">穿过转接板的实际路径</a>':''}</p>
+<h2>从旧线束端 J51 到目标板端 J52</h2><table><thead><tr><th>输入</th><th>输出</th><th>网络</th><th>平面线长</th><th>过孔</th></tr></thead><tbody>${layout.routes.map(t=>'<tr><td>'+t.from+'</td><td>'+t.to+'</td><td>'+E(t.net)+'</td><td>'+(t.lengthMil*.0254).toFixed(2)+' mm</td><td>'+t.viaCount+'</td></tr>').join('')}</tbody></table>
+${pics}<p>工程摘要 SHA-256　<code>${E(r.projectSha256)}</code></p></html>`;
+}
+
+export async function runDesign(key,opts){
+  if(!opts.out)throw Error('请用 --out 指定一个全新的工程输出目录');
+  if(opts.draft&&opts.native)throw Error('--draft 与 --native 不能同时使用');
+  if(key==='pins'&&!opts.order||key!=='pins'&&opts.order!==undefined)throw Error('仅 design pins 使用 --order 指定完整针序');
+  if(key==='pins'&&(opts.harness||opts.native))throw Error('手工针序没有原装线束或来源工程');
+  const source=key==='pins'?{order:opts.order.split(',').map(s=>s.trim())}:await repairInput(key,opts);
+  const {report:r}=await buildDesign(opts.out,{...source,work:opts.work,harness:opts.harness,draft:opts.draft,
+    traceWidth:opts.trace===undefined?20:Number(opts.trace)});
+  if(opts.json)console.log(json(r).trimEnd());
+  else{
+    console.log('自动转接板 '+r.code+'　输入 1 至 '+r.order.length+' → '+r.order.join(','));
+    console.log(r.entry+'　'+r.metrics.widthMm+' × '+r.metrics.heightMm+' mm　'+r.metrics.segments+' 段线，'+r.metrics.vias+' 个过孔。');
+    console.log(opts.draft?'只完成文件级复查，草稿未经过专业版验证。':'专业版原理图和 PCB 两份网表逐针匹配，两项设计规则检查均为 0。');
+    if(r.after)console.log('保留旧线束，插入后冲突 '+r.before.counts.conflict+' → '+r.after.counts.conflict+'，待确认 '+r.after.counts.pending+'。');
+    console.log(r.scope+' 请打开输出目录里的 index.html。');
+  }
+  if(opts.draft)process.exitCode=3;
+}
