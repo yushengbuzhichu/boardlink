@@ -140,6 +140,9 @@ function route(graph,start,end) {
   }
   return path.reverse();
 }
+/** Fresh graph for independent physical fault analysis. Net labels have
+ * board scope. Mating contacts and removable cores remain distinguishable. */
+export function connectionGraph(data){return circuit(normalizeSystem(data));}
 export function traceSystem(data,start,end) {
   const g=circuit(normalizeSystem(data));
   if(!g.vertices.has(start)||!g.vertices.has(end))throw new Error('追踪针脚不存在');
