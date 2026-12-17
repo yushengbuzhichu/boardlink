@@ -69,9 +69,10 @@ export async function buildDesign(out,options){
     }else{
       const v=await verifyGenerated(index,g,{work:options.work});
       record=v.record;images=v.images;
-      Object.assign(report,{formatChecks:v.format,checks:record.checks,native:v.proof,written:v.written,connectorPads:v.connectorPads,
+      Object.assign(report,{formatChecks:v.format,checks:record.checks,native:v.proof,written:v.written,connectorPads:v.connectorPads,locatingPads:v.locatingPads,
         projectSha256:v.snapshot.sha256,observed:v.order,screens:{}});
-      if(v.connectorPads)await put('native/connector-pads.json',v.connectorPads);
+      await put('native/connector-pads.json',v.connectorPads);
+      if(v.locatingPads.length)await put('native/locating-holes.json',v.locatingPads);
       for(const [name,uri] of Object.entries(images)){
         const img=imageFile(uri),file='native/'+name+'.'+img.extension;
         report.screens[name]=file;
@@ -109,7 +110,8 @@ export function designHTML(r,layout){
     <td>${t.source?'<a href="'+E(t.source)+'">'+E(t.model)+'</a>':E(t.model)}${t.item?'<br>'+E(t.item):''}<br>${t.pitchMm} mm 节距，孔径 ${t.holeMm} mm</td>
     <td>${E(t.mate)}${t.choice.contact?'<br>'+E(t.choice.contact)+' × '+t.count:''}
     ${t.choice.awg?'<br>AWG '+t.choice.awg:''}${t.choice.od?'　外径 '+t.choice.od+' mm':''}<br>${E(wireNote(t))}</td>
-    <td>${E(t.defense)}</td></tr>`).join('');
+    <td>${E(t.defense)}${t.key?'<br>'+t.key+' 键 · '+E(t.color):''}${t.mechanical?'<br>非金属化定位孔 Ø '+t.mechanical.drill+' mm':''}
+    ${t.retainer?'<br>可选保持器 '+E(t.retainer):''}</td></tr>`).join('');
   const caption=draft?'工程草稿 · 尚未在专业版验证':r.after?'专业版与装配复核通过':'专业版复核通过 · 未关联整机';
   const pics=draft?'':Object.entries(r.screens).map(([k,src])=>'<figure><figcaption>嘉立创 EDA 专业版　'+
     (k==='pcb'?'双层 PCB':'原理图')+'</figcaption><img alt="'+E(k)+'" src="'+E(src)+'"></figure>').join('');
@@ -125,7 +127,7 @@ ${counts}<section>${m.nets} 芯　·　${m.widthMm} × ${m.heightMm} mm　·　$
 ${draft?'':'<br>专业版 '+E(r.native.editor)+'　原理图违规 '+r.checks.schematic.count+' 项　·　PCB 违规 '+r.checks.pcb.count+' 项　·　两份网表逐针一致'}</section>
 <h2>端子选型与物理防呆</h2><p>${E(r.mating.text)} <a href="connectors.csv">下载两端选料表</a></p>
 <table><thead><tr><th>位号与方向</th><th>板端与设计尺寸</th><th>线端与压接件</th><th>防呆范围</th></tr></thead><tbody>${connectorRows}</tbody></table>
-<p>${draft?'已在工程文件中复查端子几何，尚无专业版实读结果。':'专业版已逐个复核 <a href="native/connector-pads.json">'+r.connectorPads.length+' 个电气焊盘</a>的坐标、孔径、外径、孔壁金属化和网络。'}本结果未验证外部插头能否插合。请核对所用板端后缀、插拔空间、成品孔公差及连接方向。</p>
+<p>${draft?'已在工程文件中复查端子几何，尚无专业版实读结果。':'专业版已逐个复核 <a href="native/connector-pads.json">'+r.connectorPads.length+' 个电气焊盘</a>的坐标、孔径、外径、孔壁金属化和网络。'}${p.mechanicalHoles?'另有 '+p.mechanicalHoles+' 个非金属化定位孔，孔壁距铜至少 '+p.holeToCopperMil+' mil。'+(draft?'':'<a href="native/locating-holes.json">查看定位孔实读</a>'):''}本结果未验证外部插头能否插合。请核对所用板端后缀、插拔空间、成品孔公差及连接方向。</p>
 <h2>布局布线对照</h2>
 <p>同一针序、板框和线宽，以每个需要绕行的通道两次换层为基准。过孔 ${c.baseline.vias} → ${m.vias}，平面线长 ${c.baseline.lengthMm} → ${m.lengthMm} mm。${c.states?'通道排序比较了 '+c.states+' 个子集状态。':'本例可直接分层。'} 线长不含过孔的垂直距离。</p>
 <p>按双层 FR-4、1 oz、锣边预检。最小孔壁间距 ${p.drillGapMil} mil，插件焊环 ${p.pthRingMil} mil，${p.viaRingMil?'过孔焊环 '+p.viaRingMil+' mil，':''}同层 45° 转弯 ${p.bends45} 处，最小丝印字号 ${p.silk.minFontMil} mil。字符距焊盘用包围框估算。<a href="fabrication.json">检查参数与结果</a>　<a href="https://www.jlc.com/portal/vtechnology.html">嘉立创工艺能力</a></p>

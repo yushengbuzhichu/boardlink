@@ -6,7 +6,7 @@ import {auditCopper} from '../src/copper.mjs';
 import {checkProcess,routingComparison} from '../src/fabrication.mjs';
 
 test('只枚举手册已收录的板端型号，区分 XH 两针孔与常规孔及不同节距',()=>{
-  assert.equal(connectorCatalog.length,7);
+  assert.equal(connectorCatalog.length,14);
   for(const [family,n,model,mate,pitch,hole,article] of [
     ['xa',6,'B06B-XASK-1','XAP-06V-1',2.5,.95],['ph',6,'B6B-PH-K-S','PHR-6',2,.75],['xh',2,'B2B-XH-A','XHP-2',2.5,1],
     ['xh',16,'B16B-XH-A','XHP-16',2.5,.95],['vh',10,'B10P-VH','VHR-10N',3.96,1.7],

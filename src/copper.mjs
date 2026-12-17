@@ -1,5 +1,5 @@
 import {pinOrder} from './layout.mjs';
-import {selectConnectors,padOffset,outlineOf} from './connectors.mjs';
+import {selectConnectors,padOffset,outlineOf,locatingHoles} from './connectors.mjs';
 
 const need=(ok,message)=>{if(!ok)throw Error(message);};
 const positive=n=>Number.isFinite(n)&&n>0;
@@ -28,7 +28,7 @@ export function auditCopper(board,expected=board.order){
   need(board.unit==='mil'&&positive(width)&&positive(height)&&width<=5000&&height<=5000,'板框或坐标单位无效');
   need(Number.isInteger(traceWidth)&&traceWidth>=12&&traceWidth<=28,'线宽不在验证范围');
   need(components?.length===2&&Array.isArray(tracks)&&tracks.length<=n*12&&Array.isArray(vias)&&vias.length<=n*4,'转接板几何数量异常');
-  const objects=[],ends=new Map(),byNet=new Map();
+  const objects=[],mechanical=[],ends=new Map(),byNet=new Map();
   let edge=Infinity;
   const add=(s,tag,mask,radius)=>{
     const {x1,y1,x2,y2,net}=s;
@@ -61,6 +61,15 @@ export function auditCopper(board,expected=board.order){
     const {ref}=spec;
     const c=components.find(c=>c.ref===ref);
     need(c?.pads?.length===n&&c.angle===spec.angle&&c.pitch===spec.pitch&&Number.isFinite(c.x)&&Number.isFinite(c.y),'连接器数量、角度或节距异常');
+    const fixed=locatingHoles(spec,c.x,c.y),actual=c.mechanical??[];
+    need(Array.isArray(actual)&&actual.length===fixed.length,ref+' 非金属化定位孔数不符');
+    for(const [k,h] of actual.entries()){
+      const target=fixed[k];
+      need(h&&h.plated===false&&h.net===undefined&&h.x===target.x&&h.y===target.y&&h.drill===target.drill,
+        ref+' 定位孔位置、孔径、镀层或网络不符');
+      need(Math.min(h.x,width-h.x,h.y,height-h.y)-h.drill/2>=20,ref+' 定位孔离板边不足 20 mil');
+      mechanical.push(h);
+    }
     const [,bottom,side,top]=outlineOf(spec);
     need(Math.min(c.x-side,width-c.x-side,c.y+bottom,height-c.y-top)>=12,ref+' 外壳超出板边预留范围');
     return order.map((_,i)=>{
@@ -80,6 +89,13 @@ export function auditCopper(board,expected=board.order){
   }
   vias.forEach((v,i)=>hole(v,'过孔 '+(i+1),true));
   need(byNet.size===n,'发现未指定的额外铜网');
+  // Mechanical holes pass through both copper layers and have no net.
+  // Evaluate them against every object including the closest same-pin track.
+  let holeGap=Infinity;
+  for(const h of mechanical)for(const o of objects){
+    holeGap=Math.min(holeGap,dpoint(h.x,h.y,o)-o.radius-h.drill/2);
+    need(holeGap>=12,'非金属化定位孔距铜不足 12 mil · '+o.tag);
+  }
   let gap=Infinity,closest;
   // Compare every pair sharing copper. Skip a pair only if its bounding boxes
   // already prove it cannot improve the current minimum.
@@ -118,5 +134,6 @@ export function auditCopper(board,expected=board.order){
     need(seen.has(last.index)&&seen.size===byNet.get(first.net).length,first.net+' 存在断路或孤立铜段');
   }
   return {connected:n,clearanceMil:Number(gap.toFixed(4)),edgeMil:edge,closest,
+    ...(mechanical.length?{mechanicalHoles:mechanical.length,holeToCopperMil:Number(holeGap.toFixed(4))}:{}),
     copperObjects:objects.length,viaCount:vias.length,passed:true};
 }

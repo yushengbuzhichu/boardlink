@@ -19,6 +19,28 @@ export function adapterLibrary(){
       checks:{schematic:a.schematic,pcb:a.pcb},live:false};
   });
 }
+// The native PCB netlist includes one empty entry per footprint with a
+// locating bore. Remove only one-to-one matches supported by observed
+// unplated, round, copper-free holes. Schematic input stays strict.
+export function electricalPcbNetlist(text,pads){
+  if(!Array.isArray(pads))throw Error('缺少定位孔对应的专业版焊盘记录');
+  const bodies=pads.filter(p=>p.number===''||p.plated===false);
+  if(!bodies.length)return cleanAdapterNetlist(text);
+  const data=parseJSON(text,'PCB 网表');
+  const seen=new Set();
+  for(const h of bodies){
+    const [kind,d]=h.hole??[],[s,w,v]=h.shape??[];
+    const matches=Object.values(data.components??{}).filter(c=>c?.props?.Designator===h.ref);
+    const map=matches[0]?.pinInfoMap,p=map?.[''];
+    if(!h.ref||seen.has(h.ref)||matches.length!==1||h.net!==''||h.number!==''||h.plated!==false||h.layer!==12||
+        ![h.x,h.y,d,w,v].every(Number.isFinite)||d<=0||kind!=='ROUND'||s!=='ELLIPSE'||Math.abs(d-w)>.2||
+        Math.abs(d-v)>.2||!p||p.number!==''||p.name!==''||p.net!==''||p.netName)
+      throw Error('无法在 PCB 网表和专业版实读中唯一确认无网络的非金属化定位孔');
+    seen.add(h.ref);
+    delete map[''];
+  }
+  return cleanAdapterNetlist(data);
+}
 export function cleanAdapterNetlist(text){
   const parsed=readNetlist(text);
   if(parsed.warnings.length)throw Error('转接板网表有未标注或缺少针号的器件');

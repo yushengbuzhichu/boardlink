@@ -8,7 +8,7 @@ import {doctor,readProject,digest,snapshot} from './eda.mjs';
 import {readNetlist} from './netlist.mjs';
 import {serveDesign} from './design-service.mjs';
 import {samplePath} from './system-io.mjs';
-import {adapterLibrary,adapterPath,adapterNames,cleanAdapterNetlist} from './adapter-io.mjs';
+import {adapterLibrary,adapterPath,adapterNames,cleanAdapterNetlist,electricalPcbNetlist} from './adapter-io.mjs';
 
 const modules=['netlist','engine','report','samples','rig','system','system-report','campaign','diagnosis','fixed','schedule','bindings','adapter','tree','repair','transfer','synthesis','layout','copper','channel','fabrication','connectors'];
 const webFiles=new Map([['/','web/index.html'],['/index.html','web/index.html'],
@@ -126,7 +126,7 @@ export async function serve({port=0,open=false,work,projects=[]}={}){
         if([ref,number,expectedNet,schematic].some(v=>v!==undefined&&(typeof v!=='string'||v.length>512)))throw Error('参数格式错误');
         if((ref&&!number)||(number&&!ref))throw Error('位号和针号需同时提供');
         if(input.adapter&&!Object.hasOwn(adapterNames,id)&&!id.startsWith('local-'))throw Error('请指定转接板工程');
-        const views=input.view||input.adapter?{ref,number,expectedNet,drc:true,pcbNetlist:input.adapter===true}:undefined;
+        const views=input.view||input.adapter?{ref,number,expectedNet,drc:true,pcbNetlist:input.adapter===true,connectorPads:input.adapter===true}:undefined;
         const r=await readProject(sources.get(id),{work,schematic,views});
         const netlist=readNetlist(r.text);
         const filtered={version:netlist.version,components:netlist.components.map(c=>({designator:c.ref,pins:c.pins.map(p=>({number:p.number,net:p.net}))}))};
@@ -134,9 +134,9 @@ export async function serve({port=0,open=false,work,projects=[]}={}){
         let adapter;
         if(input.adapter){
           if(!r.views?.pcb?.netlist)throw Error('此工程没有唯一可读的 PCB 网表');
-          const pcb=cleanAdapterNetlist(r.views.pcb.netlist);
+          const pcb=electricalPcbNetlist(r.views.pcb.netlist,r.views.pcb.pads);
           // Keep native library metadata, file information and raw properties off the wire.
-          delete r.views.pcb.netlist;
+          delete r.views.pcb.netlist;delete r.views.pcb.pads;
           adapter={id,name:adapterNames[id]??local.find(x=>x.id===id).label,schematic:cleanAdapterNetlist(r.text),pcb,
             sha256:digest(r.text),projectSha256:before.sha256,live:true,
             checks:{schematic:r.views.schematic.check,pcb:r.views.pcb.check}};

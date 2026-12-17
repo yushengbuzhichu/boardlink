@@ -1,5 +1,5 @@
 import {optimizeChannel} from './channel.mjs';
-import {selectConnectors,choicesOf,rowOf,padOffset,legendOffset} from './connectors.mjs';
+import {selectConnectors,choicesOf,rowOf,padOffset,legendOffset,locatingHoles} from './connectors.mjs';
 
 /** Two-layer through-hole interposer. Distances are in mil, seen from the top.
  * The input is a permutation of physical contact numbers, never wire indices.
@@ -69,7 +69,7 @@ export function layoutAdapter(request,{traceWidth=20,reference=false,connectors}
   const left=margin[0]+fan[0],right=left+span,width=right+fan[1]+margin[1];
   const components=pair.map((spec,i)=>{
     const x=i?width-margin[i]:margin[i],y=height/2;
-    return {ref:spec.ref,x,y,angle:spec.angle,pitch:spec.pitch,spec,
+    return {ref:spec.ref,x,y,angle:spec.angle,pitch:spec.pitch,spec,mechanical:locatingHoles(spec,x,y),
       pads:order.map((_,j)=>({number:j+1,x,y:y+(spec.angle===180?-1:1)*padOffset(spec,j+1),
         diameter:spec.diameter,drill:spec.drill,net:i?netName(order.indexOf(j+1)+1,j+1):netName(j+1,order[j])}))};
   });

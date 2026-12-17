@@ -2,7 +2,7 @@ import {digest} from './eda.mjs';
 import {projectRecords} from './native-records.mjs';
 import {makeDevice,makeFootprint,schematicPart,wire,sheetText,sheetBox,pcbPart,pcbFrame,pcbCopper,silk} from './native-parts.mjs';
 import {layoutAdapter} from './layout.mjs';
-import {padOffset,outlineOf,legendOffset} from './connectors.mjs';
+import {padOffset,outlineOf,legendOffset,locatingHoles} from './connectors.mjs';
 import {auditCopper} from './copper.mjs';
 import {auditNative} from './audit-native.mjs';
 import {processProfile,routingComparison} from './fabrication.mjs';
@@ -58,7 +58,7 @@ export function generateAdapter(order,options){
   const parts=layout.components.map(({spec,pads},i)=>{
     if(!footprints.has(spec.footprint)){
       const pattern=pads.map(p=>({number:p.number,x:0,y:padOffset(spec,p.number),diameter:p.diameter,drill:p.drill}));
-      const fp=makeFootprint(project,spec.footprint,pattern,outlineOf(spec));
+      const fp=makeFootprint(project,spec.footprint,pattern,outlineOf(spec),'J',locatingHoles(spec,0,0,0));
       footprints.set(fp.name,fp);libs.push(fp.doc);
     }
     const footprint=footprints.get(spec.footprint);

@@ -14,7 +14,9 @@ const ring=p=>(p.diameter-p.drill)/2;
 
 export function checkProcess(b,audit,markings){
   const r=processProfile;
-  const pads=b.components.flatMap(c=>c.pads),holes=[...pads,...b.vias],vias=b.vias;
+  const pegs=b.components.flatMap(c=>c.mechanical??[]);
+  const pads=b.components.flatMap(c=>c.pads),holes=[...pads,...b.vias,...pegs],vias=b.vias;
+  requireRule(pegs.length===(audit.mechanicalHoles??0)&&(!pegs.length||audit.holeToCopperMil>=r.minGap),'机械孔数量或到铜距离不符');
   const track=minOf(b.tracks,t=>t.width),viaRing=minOf(vias,ring),pthRing=minOf(pads,ring),viaDrill=minOf(vias,v=>v.drill);
   requireRule(audit.passed&&track>=r.minTrack&&audit.clearanceMil>=r.minGap&&audit.edgeMil>=r.minEdge,'走线宽度、间距或板边余量不足');
   requireRule(pthRing>=r.minPthRing,'插件焊盘单边焊环不足');
@@ -44,6 +46,7 @@ export function checkProcess(b,audit,markings){
   }
   const result={profile:r.id,trackMil:track,gapMil:audit.clearanceMil,edgeMil:audit.edgeMil,
     pthRingMil:pthRing,viaRingMil:viaRing,viaDrillMil:viaDrill,drillGapMil:rounded(drillGap),bends45:bends};
+  if(pegs.length)Object.assign(result,{mechanicalHoles:pegs.length,holeToCopperMil:audit.holeToCopperMil});
   if(markings){
     requireRule(markings.length>=9,'缺少丝印标识');
     let gap=Infinity;
@@ -56,12 +59,12 @@ export function checkProcess(b,audit,markings){
       // conservative estimate for these ASCII labels, not a Gerber check.
       const rx=(text.length*m.fontSize+m.strokeWidth)/2,ry=(m.fontSize+m.strokeWidth)/2;
       requireRule(Math.min(m.x-rx,b.width-m.x-rx,m.y-ry,b.height-m.y-ry)>=10,'字符估计范围越过板边');
-      for(const p of pads){
+      for(const p of [...pads,...pegs]){
         const dx=Math.max(0,Math.abs(m.x-p.x)-rx),dy=Math.max(0,Math.abs(m.y-p.y)-ry);
-        gap=Math.min(gap,Math.hypot(dx,dy)-p.diameter/2);
+        gap=Math.min(gap,Math.hypot(dx,dy)-(p.diameter??p.drill)/2);
       }
     }
-    requireRule(gap>=r.minSilkGap,'字符估计范围离露铜焊盘过近');
+    requireRule(gap>=r.minSilkGap,'字符估计范围离露铜焊盘或定位孔过近');
     result.silk={labels:markings.length,minFontMil:height,minStrokeMil:stroke,estimatedPadGapMil:rounded(gap)};
   }
   return result;

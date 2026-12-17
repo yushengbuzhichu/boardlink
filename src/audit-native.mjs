@@ -102,14 +102,23 @@ export function auditNative({files,entry},request,traceWidth,connectors){
     const [x0,y0,x1,y1]=outlineOf(spec),outline=only(all(fp,'POLY'),'端子外形').data;
     must(outline.layerId===48&&same(outline.path,[x0,y0,'L',x1,y0,x1,y1,x0,y1,x0,y0]),'封装外形与选择的端子不同');
     const sign=c.angle===180?-1:1;
-    const pads=all(fp,'PAD').map(({id:pid,data:v})=>{
+    const records=all(fp,'PAD');
+    must(new Set(records.map(p=>p.id)).size===records.length,'封装焊盘 ID 重复');
+    const mechanical=records.filter(r=>r.data.plated===false).map(({id:pid,data:v})=>{
+      must(v.num===''&&v.netName===''&&v.layerId===12&&v.hole.holeType==='ROUND'&&v.hole.width===v.hole.height&&
+        v.defaultPad.padType==='ELLIPSE'&&v.defaultPad.width===v.hole.width&&v.defaultPad.height===v.hole.height&&
+        v.specialPad.length===0&&v.padOffsetX===0&&v.padOffsetY===0&&
+        !padNets.some(p=>p.key[1]===id&&p.key[3]===pid),'定位孔须为无编号、无网络、无铜环的非金属化圆孔');
+      return {x:c.x+sign*v.centerX,y:c.y+sign*v.centerY,drill:v.hole.width,plated:false};
+    });
+    const pads=records.filter(r=>r.data.plated!==false).map(({id:pid,data:v})=>{
       const {net}=only(padNets.filter(a=>same(a.key,['PAD_NET',id,v.num,pid])),'焊盘网络');
       must(net&&net===links.get(ref+'.'+v.num),'原理图引脚与 PCB 焊盘网络不同');
-      must(v.plated&&v.layerId===12&&v.hole.holeType==='ROUND'&&v.hole.width===v.hole.height&&v.defaultPad.padType==='ELLIPSE'&&
+      must(v.plated===true&&v.layerId===12&&v.hole.holeType==='ROUND'&&v.hole.width===v.hole.height&&v.defaultPad.padType==='ELLIPSE'&&
         v.defaultPad.width===v.defaultPad.height&&!v.specialPad.length&&v.padOffsetX===0&&v.padOffsetY===0,'仅支持同心圆形金属化通孔');
       return {number:Number(v.num),net,x:c.x+sign*v.centerX,y:c.y+sign*v.centerY,diameter:v.defaultPad.width,drill:v.hole.width};
     });
-    return {ref,x:c.x,y:c.y,pitch:spec.pitch,angle:c.angle,pads};
+    return {ref,x:c.x,y:c.y,pitch:spec.pitch,angle:c.angle,pads,mechanical};
   });
   const tracks=all(pcb,'LINE').map(({data:t})=>({layer:t.layerId,x1:t.startX,y1:t.startY,x2:t.endX,y2:t.endY,net:t.netName,width:t.width}));
   const vias=all(pcb,'VIA').map(({data:v})=>{

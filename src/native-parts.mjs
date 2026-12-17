@@ -12,16 +12,19 @@ const stroke={strokeColor:null,strokeStyle:null,fillColor:null,strokeWidth:null,
 const attr={x:null,y:null,rotation:null,color:null,fontFamily:null,fontSize:null,fontWeight:null,italic:null,underline:null,
   align:null,value:null,keyVisible:null,valueVisible:null,fillColor:null,yAxisDirection:'up'};
 
-export function makeFootprint(project,name,pads,outline,prefix='J'){
+export function makeFootprint(project,name,pads,outline,prefix='J',mechanical=[]){
   const doc=project.document('FOOTPRINT',uid(),{title:name,description:'',tags:[],source:project.source()});
   const {add}=doc,[x0,y0,x1,y1]=outline;
   add('POLY',{groupId:0,netName:'',layerId:48,width:2,path:[x0,y0,'L',x1,y0,x1,y1,x0,y1,x0,y0],
     locked:false,zIndex:1,polyType:'NORMAL'},'e0');
-  const contacts=pads.map(({number,x,y,diameter,drill},i)=>{
+  // In Pro 4.1 a round NPTH inside a footprint is an unnumbered, unplated
+  // PAD with its outer diameter equal to its bore. It has no PAD_NET record.
+  const all=[...pads,...mechanical.map(h=>({...h,diameter:h.drill,number:''}))];
+  const contacts=all.map(({number,x,y,diameter,drill},i)=>{
     const id='e'+(i+1);
     add('PAD',{groupId:0,netName:'',layerId:12,num:String(number),centerX:x,centerY:y,padAngle:0,
       hole:{holeType:'ROUND',width:drill,height:drill},defaultPad:{padType:'ELLIPSE',width:diameter,height:diameter},
-      specialPad:[],padOffsetX:0,padOffsetY:0,relativeAngle:90,plated:true,padType:'NORMAL',
+      specialPad:[],padOffsetX:0,padOffsetY:0,relativeAngle:90,plated:i<pads.length,padType:'NORMAL',
       topSolderExpansion:null,bottomSolderExpansion:null,topPasteExpansion:null,bottomPasteExpansion:null,
       locked:false,zIndex:i+2,connectMode:null,spokeSpace:null,spokeWidth:null,spokeAngle:null,padLen:0},id);
     return {id,number:String(number)};
@@ -29,10 +32,10 @@ export function makeFootprint(project,name,pads,outline,prefix='J'){
   const attrs={};
   for(const [key,value] of [['Footprint',name],['Designator',prefix]]){
     attrs[key]=add('ATTR',{groupId:0,parentId:'',layerId:3,x:null,y:null,key,value,keyVisible:false,valueVisible:false,
-      ...font,fontSize:67.5,origin:'LEFT_BOTTOM',locked:false,zIndex:pads.length+2+Object.keys(attrs).length});
+      ...font,fontSize:67.5,origin:'LEFT_BOTTOM',locked:false,zIndex:all.length+2+Object.keys(attrs).length});
   }
   add('NET',emptyNet,JSON.stringify(['NET','']));
-  return {name,doc,attrs,contacts};
+  return {name,doc,attrs,contacts:contacts.slice(0,pads.length)};
 }
 
 export function makeDevice(project,footprint,name,pins,box,prefix='J'){
