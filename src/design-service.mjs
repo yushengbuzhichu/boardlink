@@ -7,10 +7,11 @@ import {record} from './netlist.mjs';
 import {digest} from './eda.mjs';
 
 export async function serveDesign(input,{work,sources,local}){
-  if(!record(input)||Object.keys(input).some(k=>!['project','harness','order','traceWidth','draft'].includes(k))||
+  if(!record(input)||Object.keys(input).some(k=>!['project','harness','order','traceWidth','draft','connectors'].includes(k))||
       typeof input.draft!=='boolean'||input.project!==undefined&&!record(input.project)||
       input.harness!==undefined&&(typeof input.harness!=='string'||input.harness.length>60)||
-      input.order!==undefined&&!Array.isArray(input.order))throw Error('生成参数无效，不接受工程路径或命令');
+      input.order!==undefined&&!Array.isArray(input.order)||input.connectors!==undefined&&!record(input.connectors))
+    throw Error('生成参数无效，不接受工程路径或命令');
   const dir=resolve(work??join(tmpdir(),'boardlink'));
   const folder=join(dir,'design-'+randomBytes(12).toString('hex'));
   const result=await buildDesign(folder,{...input,work:dir});

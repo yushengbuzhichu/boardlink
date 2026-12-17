@@ -2,6 +2,7 @@ import {digest} from './eda.mjs';
 import {projectRecords} from './native-records.mjs';
 import {makeDevice,makeFootprint,schematicPart,wire,sheetText,sheetBox,pcbPart,pcbFrame,pcbCopper,silk} from './native-parts.mjs';
 import {layoutAdapter} from './layout.mjs';
+import {padOffset,outlineOf,legendOffset} from './connectors.mjs';
 import {auditCopper} from './copper.mjs';
 import {auditNative} from './audit-native.mjs';
 import {processProfile,routingComparison} from './fabrication.mjs';
@@ -13,7 +14,8 @@ function schematic(sheet,layout,parts,code){
   sheetBox(sheet,90,90,970,h);
   const text=(s,x,y,size,c)=>sheetText(sheet,s,x,y,size,c);
   text('BOARDLINK    /    PIN ADAPTER     '+code,126,h-43,21,'#0E6864');
-  text('TWO LAYERS     /     2.54 mm PITCH     /     '+n+' CIRCUITS     /     '+layout.traceWidth+' mil TRACE     /     '+layout.vias.length+' VIAS',126,h-80,12);
+  const [a,b]=layout.components.map(c=>c.spec);
+  text('J51  '+a.model+'   /   '+a.pitchMm+' mm     TO     J52  '+b.model+'   /   '+b.pitchMm+' mm      |      '+layout.traceWidth+' mil   /   '+layout.vias.length+' VIAS',126,h-80,12);
   text('A    /    LEGACY CABLE',126,top+117,13,'#0E6864');
   text('B    /    REVISED BOARD',728,top+117,13,'#0E6864');
   text('INPUT  1 - '+n+'       /       OUTPUT  '+order.join('   '),126,166,n>12?12:15,'#0E6864');
@@ -37,33 +39,37 @@ function board(pcb,layout,parts,code){
   silk(pcb,code,w/2,h-149,40);
   for(const [i,c] of components.entries()){
     silk(pcb,i?'OUT':'IN',c.x,111,42);
-    silk(pcb,'1',c.x+(i?85:-85),c.pads[0].y,40);
-    silk(pcb,String(c.pads.length),c.x+(i?85:-85),c.pads.at(-1).y,40);
+    const x=c.x+(i?1:-1)*legendOffset(c.spec);
+    silk(pcb,'1',x,c.pads[0].y,40);
+    silk(pcb,String(c.pads.length),x,c.pads.at(-1).y,40);
   }
-  silk(pcb,routes.length+'P / 2.54',w/2,111,40);
+  silk(pcb,components.map(c=>c.spec.short).join('/'),w/2,111,40);
 }
 
 /** The project contains no external project metadata or net names. The small
- * design code identifies the contact order and trace width, not an account. */
+ * design code binds both connector choices, the signal map and the copper. */
 export function generateAdapter(order,options){
-  const layout=layoutAdapter(order,{traceWidth:options?.traceWidth}),audit=auditCopper(layout,order);
-  const comparison=routingComparison(layout,layoutAdapter(order,{traceWidth:layout.traceWidth,reference:true}));
+  const layout=layoutAdapter(order,{traceWidth:options?.traceWidth,connectors:options?.connectors}),audit=auditCopper(layout,order);
+  const comparison=routingComparison(layout,layoutAdapter(order,{traceWidth:layout.traceWidth,connectors:layout.connectors,reference:true}));
   const n=layout.order.length;
-  const code=digest(JSON.stringify([processProfile.id,layout.order,layout.traceWidth,layout.tracks,layout.vias])).slice(0,8).toUpperCase();
+  const code=digest(JSON.stringify([processProfile.id,layout.order,layout.traceWidth,layout.connectors,layout.tracks,layout.vias])).slice(0,8).toUpperCase();
   const project=projectRecords('BL-ADP-'+n+'P-'+code),libs=[];
-  const radius=(n-1)*50+45;
-  const pads=layout.components[0].pads.map(p=>({number:p.number,x:0,y:(p.number-1)*100-(n-1)*50,diameter:p.diameter,drill:p.drill}));
-  const footprint=makeFootprint(project,'BL-HDR-'+n+'P-P2.54',pads,[-45,-radius,45,radius]);
-  libs.push(footprint.doc);
-  const parts=['LEGACY','TARGET'].map((label,i)=>{
+  const footprints=new Map();
+  const parts=layout.components.map(({spec,pads},i)=>{
+    if(!footprints.has(spec.footprint)){
+      const pattern=pads.map(p=>({number:p.number,x:0,y:padOffset(spec,p.number),diameter:p.diameter,drill:p.drill}));
+      const fp=makeFootprint(project,spec.footprint,pattern,outlineOf(spec));
+      footprints.set(fp.name,fp);libs.push(fp.doc);
+    }
+    const footprint=footprints.get(spec.footprint);
     const pins=pads.map((p,j)=>({number:p.number,name:'P'+p.number,side:i?'left':'right',y:20*(n-1)-40*j}));
-    const d=makeDevice(project,footprint,label+'_'+n+'P',pins,[-30,-20*n,30,20*n]);
+    const d=makeDevice(project,footprint,spec.model,pins,[-30,-20*n,30,20*n]);
     libs.push(d.symbol,d.device);
     return d;
   });
   schematic(project.sheets[0],layout,parts,code);
   board(project.circuit,layout,parts,code);
-  const bundle=project.finish(libs),written=auditNative(bundle,order,layout.traceWidth);
+  const bundle=project.finish(libs),written=auditNative(bundle,order,layout.traceWidth,layout.connectors);
   if(JSON.stringify(audit)!==JSON.stringify(written.copper))throw Error('写出前后的铜箔复查结果不同');
   return {...bundle,layout,audit,code,written,comparison};
 }

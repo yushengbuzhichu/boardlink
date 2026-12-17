@@ -3,7 +3,7 @@ import {inspectSystem,normalizeSystem} from './system.mjs';
 import {adapterTarget,inspectAdapter,insertAdapter} from './adapter.mjs';
 import {pinOrder} from './layout.mjs';
 
-export const designScope='两排 2.54 mm 单列通孔连接器，针 1 同向，自顶层观察。仅解决无源一对一换序，机械配合、插头朝向、料号、载流、温升、回流和信号完整性需工程复核。';
+export const designScope='两端单列通孔端子，针 1 方向由选型指定，自顶层观察。仅解决无源一对一换序，机械配合、插头朝向、料号、键位、载流、温升、回流和信号完整性需工程复核。';
 const counts=current=>current.counts??current.totals;
 const identity=keys=>keys.every((k,i)=>k===i+1);
 function complete(a,b,wires){

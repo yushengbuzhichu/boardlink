@@ -1,4 +1,5 @@
 import {optimizeChannel} from './channel.mjs';
+import {selectConnectors,choicesOf,rowOf,padOffset,legendOffset} from './connectors.mjs';
 
 /** Two-layer through-hole interposer. Distances are in mil, seen from the top.
  * The input is a permutation of physical contact numbers, never wire indices.
@@ -48,31 +49,53 @@ function bands(routes,reference){
   return groups;
 }
 
-export function layoutAdapter(request,{traceWidth=20,reference=false}={}){
+export function layoutAdapter(request,{traceWidth=20,reference=false,connectors}={}){
   const order=pinOrder(request);
   if(!Number.isInteger(traceWidth)||traceWidth<12||traceWidth>28)throw Error('本封装的线宽范围为 12 至 28 mil 整数');
-  const n=order.length;
-  const height=500+PITCH*(n-1),pinY=k=>height-250-PITCH*(k-1);
-  const routes=order.map((to,i)=>({from:i+1,to,net:netName(i+1,to),start:pinY(i+1),end:pinY(to)}));
-  const zones=bands(routes,reference),span=Math.max(540,...zones.map(g=>g.span));
-  const left=140,right=left+span,width=span+280;
-  const components=['J51','J52'].map((ref,i)=>({ref,x:i?right:left,y:height/2,angle:180,pitch:PITCH,
-    pads:order.map((_,j)=>({number:j+1,x:i?right:left,y:pinY(j+1),diameter:60,drill:40,
-      net:routes[i?order.indexOf(j+1):j].net}))}));
+  const n=order.length,pair=selectConnectors(n,connectors),[a,b]=pair;
+  // Keep the channel on a 100 mil lattice. Each connector has independent
+  // monotone 45° fan-out, sharing the layer of the adjacent channel segment.
+  const radius=(n-1)*PITCH/2;
+  const margin=pair.map(c=>Math.max(140,legendOffset(c)+55));
+  const reach=pair.map(c=>padOffset(c,n));
+  const fan=reach.map(d=>d===radius?0:Math.ceil(Math.abs(d-radius))+144);
+  const height=2*Math.ceil(Math.max(250+radius,...pair.map((c,i)=>reach[i]+Math.max(250,c.end+194))));
+  const pinY=row=>height/2+radius-PITCH*(row-1);
+  const physical=order.map((_,i)=>{
+    const from=i+1,pin=rowOf(a,from),target=order[pin-1],to=rowOf(b,target);
+    return {from,to,pin,target,net:netName(pin,target),start:pinY(from),end:pinY(to)};
+  });
+  const zones=bands(physical,reference),span=Math.max(540,...zones.map(g=>g.span));
+  const left=margin[0]+fan[0],right=left+span,width=right+fan[1]+margin[1];
+  const components=pair.map((spec,i)=>{
+    const x=i?width-margin[i]:margin[i],y=height/2;
+    return {ref:spec.ref,x,y,angle:spec.angle,pitch:spec.pitch,spec,
+      pads:order.map((_,j)=>({number:j+1,x,y:y+(spec.angle===180?-1:1)*padOffset(spec,j+1),
+        diameter:spec.diameter,drill:spec.drill,net:i?netName(order.indexOf(j+1)+1,j+1):netName(j+1,order[j])}))};
+  });
   const tracks=[],vias=[];
-  for(const t of routes){
+  for(const t of physical){
     const {net,start,end,layer,column}=t;
-    const line=(layer,x1,y1,x2,y2)=>{
-      if(x1!==x2||y1!==y2)tracks.push({net,layer,width:traceWidth,x1,y1,x2,y2});
-    };
     const before=tracks.length;
+    const line=(layer,x1,y1,x2,y2)=>{
+      if(x1===x2&&y1===y2)return;
+      const prev=tracks.at(-1);
+      if(tracks.length>before&&prev.layer===layer&&prev.x2===x1&&prev.y2===y1&&
+          y1===y2&&prev.y1===y1&&x1<x2&&prev.x1<x1){prev.x2=x2;return;}
+      tracks.push({net,layer,width:traceWidth,x1,y1,x2,y2});
+    };
+    const approach=(layer,x1,y1,x2,y2)=>{
+      const dx=Math.abs(y2-y1),mid=(x1+x2)/2;
+      if(!dx)return line(layer,x1,y1,x2,y2);
+      line(layer,x1,y1,mid-dx/2,y1);
+      line(layer,mid-dx/2,y1,mid+dx/2,y2);
+      line(layer,mid+dx/2,y2,x2,y2);
+    };
+    const p=components[0].pads[t.pin-1],q=components[1].pads[t.target-1];
+    approach(layer,p.x,p.y,left,start);
     if(start===end)line(layer,left,start,right,end);
-    else if(column===undefined){
-      const dx=Math.abs(start-end),x=(width-dx)/2;
-      line(layer,left,start,x,start);
-      line(layer,x,start,x+dx,end);
-      line(layer,x+dx,end,right,end);
-    }else{
+    else if(column===undefined)approach(layer,left,start,right,end);
+    else{
       const zone=zones.find(z=>z.first<=t.from&&t.from<=z.last);
       const x=left+130+(span-zone.span)/2+64*column,y=end-PITCH/2;
       const dir=Math.sign(y-start),cut=Math.min(30,Math.abs(y-start)/2);
@@ -87,10 +110,14 @@ export function layoutAdapter(request,{traceWidth=20,reference=false}={}){
       line(out,right-150,y,right-100,end);
       line(out,right-100,end,right,end);
     }
+    approach(tracks.at(-1).layer,right,end,q.x,q.y);
     t.lengthMil=round(tracks.slice(before).reduce((a,b)=>a+length(b),0));
     t.viaCount=column===undefined?0:Number(t.viaIn)+Number(t.viaOut);
   }
+  const routes=physical.map(({pin,target,from,to,...r})=>({from:pin,to:target,rowIn:from,rowOut:to,...r})).sort((a,b)=>a.from-b.from);
   const metrics={nets:n,segments:tracks.length,vias:vias.length,
     lengthMm:round(tracks.reduce((s,t)=>s+length(t),0)*.0254),widthMm:round(width*.0254),heightMm:round(height*.0254)};
-  return {format:'boardlink-layout/1',order,unit:'mil',width,height,traceWidth,components,zones,routes,tracks,vias,metrics};
+  return {format:'boardlink-layout/1',order,unit:'mil',width,height,traceWidth,connectors:choicesOf(pair),
+    connectorSpecs:Object.fromEntries(pair.map(t=>[t.ref,t])),
+    components,zones,routes,tracks,vias,metrics};
 }

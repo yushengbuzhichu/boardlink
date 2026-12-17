@@ -34,6 +34,9 @@ const usage = [
   '  design sealed --harness H2 --out 新目录   自动合成、布线、原生回读并复查整机',
   '  design C04 --out 新目录             双板自动生成转接工程并复核',
   '  design pins --order 4,3,2,1 --out 新目录  指定无源映射，无关联装配',
+  '    [--j51 ph:top] [--j52 xh:bottom]  两端端子系列和针 1 方向',
+  '    线端示例 --j51 xa:top,awg=24,od=1.2,contact=SXA-001T-P0.6',
+  '  connectors 6 [--json]             按针数列出可选板端和线壳',
   '    [--trace 20] [--native] [--draft]     原生复核默认开启，草稿退出码 3',
   '  repair v2 --harness H2 --out 新目录  生成修正配置、退针步骤和复测表',
   '  repair C04 --out 新目录             双板或外部双板清单自动改线',
@@ -50,19 +53,19 @@ async function main() {
     pin:{type:'string'},solve:{type:'string'},batch:{type:'boolean'},diagnose:{type:'boolean'},
     hidden:{type:'string'},forbid:{type:'string'},project:{type:'string',multiple:true},
     distance:{type:'string'},read:{type:'string'},intact:{type:'boolean'},
-    harness:{type:'string'},use:{type:'string'},trace:{type:'string'},draft:{type:'boolean'},
+    harness:{type:'string'},use:{type:'string'},trace:{type:'string'},j51:{type:'string'},j52:{type:'string'},draft:{type:'boolean'},
     schematic:{type:'string'},work:{type:'string'},out:{type:'string',short:'o'}
   }});
   if (v.version) {console.log(RELEASE);return;}
   if (!cmd||v.help||cmd==='help') {console.log(usage);return;}
   if (rest.length) throw new Error('存在多余参数');
   const commands={
-    list:['json'],doctor:['json'],pins:['schematic','work','json'],extract:['schematic','work','out'],
+    connectors:['json'],list:['json'],doctor:['json'],pins:['schematic','work','json'],extract:['schematic','work','out'],
     demo:['json','work','native','fix','order','out'],check:['json','work','fix','order','out'],serve:['port','open','work','project'],
     system:['json','work','native','fix','solve','batch','diagnose','hidden','forbid','out'],
     probe:['json','work','native','hidden','forbid','intact','distance','read','out'],
     adapter:['json','work','native','harness','use','out'],
-    design:['json','work','native','harness','out','order','trace','draft'],
+    design:['json','work','native','harness','out','order','trace','j51','j52','draft'],
     repair:['json','work','native','harness','out'],retest:['json','read','out'],
     focus:['pin','out','work','schematic']
   };
@@ -81,6 +84,14 @@ async function main() {
     await serve({port:Number(v.port??0),open:v.open,work:v.work,projects:v.project});return;
   }
   if (!arg) throw new Error('缺少示例编号或文件，请运行 --help');
+  if(cmd==='connectors'){
+    if(!/^([2-9]|1[0-6])$/.test(arg))throw Error('请输入 2 至 16 的整数针数');
+    const {connectorOptions,terminal}=await import('../src/connectors.mjs');
+    const list=connectorOptions(Number(arg)).map(t=>terminal('J51',Number(arg),t.id));
+    if(v.json)print(list);
+    else for(const t of list)console.log(t.family+'　'+t.model+' → '+t.mate+'　'+t.pitchMm+' mm　'+t.defense);
+    return;
+  }
   if(cmd==='design'){
     const {runDesign}=await import('../src/design-io.mjs');
     return runDesign(arg,v);

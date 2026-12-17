@@ -1,4 +1,5 @@
 import {pinOrder} from './layout.mjs';
+import {selectConnectors,padOffset,outlineOf} from './connectors.mjs';
 
 const need=(ok,message)=>{if(!ok)throw Error(message);};
 const positive=n=>Number.isFinite(n)&&n>0;
@@ -18,11 +19,12 @@ export function segmentDistance(a,b){
 
 /** Verify actual copper rather than declared routing summaries. Circular pads
  * and vias touch both layers. Lines are round-ended capsules. This audit is
- * deliberately specific to the 100 mil passive interposer footprint family.
+ * limited to the listed single-row through-hole families.
  */
 export function auditCopper(board,expected=board.order){
   const order=pinOrder(expected),n=order.length;
   const {components,tracks,vias,width,height,traceWidth}=board;
+  const pair=selectConnectors(n,board.connectors);
   need(board.unit==='mil'&&positive(width)&&positive(height)&&width<=5000&&height<=5000,'板框或坐标单位无效');
   need(Number.isInteger(traceWidth)&&traceWidth>=12&&traceWidth<=28,'线宽不在验证范围');
   need(components?.length===2&&Array.isArray(tracks)&&tracks.length<=n*12&&Array.isArray(vias)&&vias.length<=n*4,'转接板几何数量异常');
@@ -47,24 +49,27 @@ export function auditCopper(board,expected=board.order){
     if(!ends.has(key))ends.set(key,[]);
     ends.get(key).push(obj.index);
   }
-  const hole=(p,tag,via)=>{
+  const hole=(p,tag,via,spec)=>{
     need(positive(p.drill)&&positive(p.diameter)&&p.diameter-p.drill>=16,tag+' 孔径或环宽不足');
     if(via)need(p.diameter===34&&p.drill===16,tag+' 过孔尺寸不同');
-    else need(p.diameter===60&&p.drill===40,tag+' 封装孔径不同');
+    else need(p.diameter===spec.diameter&&p.drill===spec.drill,tag+' 封装孔径不同');
     const obj=add({x1:p.x,x2:p.x,y1:p.y,y2:p.y,net:p.net},tag,3,p.diameter/2);
     end(p.x,p.y,1,obj);end(p.x,p.y,2,obj);
     return obj;
   };
-  const heads=['J51','J52'].map(ref=>{
+  const heads=pair.map(spec=>{
+    const {ref}=spec;
     const c=components.find(c=>c.ref===ref);
-    need(c?.pads?.length===n&&c.angle===180&&c.pitch===100&&Number.isFinite(c.x)&&Number.isFinite(c.y),'连接器数量、角度或节距异常');
+    need(c?.pads?.length===n&&c.angle===spec.angle&&c.pitch===spec.pitch&&Number.isFinite(c.x)&&Number.isFinite(c.y),'连接器数量、角度或节距异常');
+    const [,bottom,side,top]=outlineOf(spec);
+    need(Math.min(c.x-side,width-c.x-side,c.y+bottom,height-c.y-top)>=12,ref+' 外壳超出板边预留范围');
     return order.map((_,i)=>{
       const p=c.pads.find(p=>p.number===i+1),tag=ref+'.'+(i+1);
-      need(p&&p.x===c.x&&p.y===c.y+50*(n-1-2*i),tag+' 焊盘落点偏离封装');
-      return hole(p,tag,false);
+      need(p&&p.x===c.x&&p.y===c.y+(spec.angle===180?-1:1)*padOffset(spec,i+1),tag+' 焊盘落点偏离封装');
+      return hole(p,tag,false,spec);
     });
   });
-  need(heads[0][0].x1+200<=heads[1][0].x1&&heads[0][0].y1===heads[1][0].y1,'连接器之间需保留空间，且针 1 同向');
+  need(heads[0][0].x1+pair[0].side+pair[1].side+60<=heads[1][0].x1,'两端外壳之间需预留装配空间');
   need(byNet.size===n&&new Set(heads[0].map(h=>h.net)).size===n,'输入端焊盘网络未一一隔离');
   for(const [i,pin] of order.entries())need(heads[0][i].net===heads[1][pin-1].net,'铜网与指定输入输出映射不符');
   for(const [i,t] of tracks.entries()){

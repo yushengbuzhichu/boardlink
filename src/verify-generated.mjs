@@ -3,6 +3,7 @@ import {dirname,join,basename} from 'node:path';
 import {digest,executable,invokeCLI,readProject,snapshot} from './eda.mjs';
 import {cleanAdapterNetlist} from './adapter-io.mjs';
 import {inspectAdapter} from './adapter.mjs';
+import {selectConnectors} from './connectors.mjs';
 import {auditNative} from './audit-native.mjs';
 
 const need=(ok,message)=>{if(!ok)throw Error(message);};
@@ -16,8 +17,29 @@ export async function checkWritten(index,generated){
     disk[name]=await readFile(join(dirname(index),name),'utf8');
     need(digest(files[name])===snap.files[name]&&disk[name]===files[name],'写出的工程内容已经变化，停止验证');
   }
-  const written=auditNative({entry,files:disk},layout.order,layout.traceWidth);
+  const written=auditNative({entry,files:disk},layout.order,layout.traceWidth,layout.connectors);
   return {written,snapshot:snap};
+}
+
+// The editor represents the rendered coordinates in tenths of a mil. Check
+// both pad axes and the through layer. Reject absent numbers and coercions.
+export function verifyConnectorPads(layout,pads){
+  const specs=selectConnectors(layout.order.length,layout.connectors);
+  const near=(v,w)=>Number.isFinite(v)&&Math.abs(v-w)<=.2;
+  need(Array.isArray(pads)&&pads.length===2*layout.order.length,'专业版返回的焊盘数量与双端设计不符');
+  const keys=new Set();
+  for(const p of pads){
+    const spec=specs.find(t=>t.ref===p?.ref),key=p?.ref+'.'+p?.number;
+    need(spec&&typeof p.number==='string'&&!keys.has(key),'专业版返回未知位号或重复焊盘');
+    keys.add(key);
+    const want=layout.components.find(c=>c.ref===p.ref)?.pads.find(t=>String(t.number)===p.number);
+    need(want&&p.net===want.net&&near(p.x,want.x)&&near(p.y,want.y)&&p.layer===12&&p.plated===true&&
+      Array.isArray(p.hole)&&p.hole.length===2&&p.hole[0]==='ROUND'&&near(p.hole[1],spec.drill)&&
+      Array.isArray(p.shape)&&p.shape.length===3&&p.shape[0]==='ELLIPSE'&&
+      near(p.shape[1],spec.diameter)&&near(p.shape[2],spec.diameter),
+      key+' 专业版焊盘形状、层、尺寸、位置或网络不符');
+  }
+  return pads.map(({ref,number,net,x,y,hole,shape,plated,layer})=>({ref,number,net,x,y,hole,shape,plated,layer}));
 }
 
 export async function verifyGenerated(index,generated,{work}={}){
@@ -36,11 +58,13 @@ export async function verifyGenerated(index,generated,{work}={}){
   const span=Math.max(height*1.13,width*.93);
   const view=await readProject(index,{work,views:{drc:true,pcbNetlist:true,
     pcbFrame:{x1:width/2-.67*span,x2:width/2+1.13*span,y1:(height-span)/2,y2:(height+span)/2},
+    connectorPads:true,
     schematicFrame:{x1:50,x2:1010,y1:50,y2:565+40*(order.length-1)}}});
   const {proof,views:{schematic:sch,pcb:board}}=view;
   need(proof.sourceUnchanged&&proof.sessionClosed&&proof.consistent&&proof.before.sha256===checked.snapshot.sha256&&
     proof.after.sha256===checked.snapshot.sha256,'专业版读取的工程与生成时不一致');
-  need(board?.netlist&&sch.image&&board.image,'缺少完整的双网表和专业版画布');
+  need(board?.netlist&&sch.image&&board.image&&Array.isArray(board.pads),'缺少完整的双网表、焊盘和专业版画布');
+  const connectorPads=verifyConnectorPads(generated.layout,board.pads);
   const schematic=cleanAdapterNetlist(view.text),pcb=cleanAdapterNetlist(board.netlist);
   const record={id:'generated-'+generated.code,name:generated.layout.order.length+' 芯自动转接板 '+generated.code,
     sha256:digest(JSON.stringify(schematic)),projectSha256:checked.snapshot.sha256,schematic,pcb,
@@ -50,5 +74,5 @@ export async function verifyGenerated(index,generated,{work}={}){
     p.from===String(routes[i].from)&&p.to===String(routes[i].to)&&p.net===routes[i].net),
   '原生回读的网络、针号或连接关系与布局目标不符');
   const images={schematic:sch.image,pcb:board.image};
-  return {...checked,record,proof,format,images,order:read.order};
+  return {...checked,record,proof,format,images,connectorPads,order:read.order};
 }

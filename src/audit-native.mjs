@@ -2,6 +2,7 @@ import {decode} from './native-records.mjs';
 import {auditCopper} from './copper.mjs';
 import {pinOrder} from './layout.mjs';
 import {checkProcess} from './fabrication.mjs';
+import {selectConnectors,outlineOf} from './connectors.mjs';
 
 const must=(ok,msg)=>{if(!ok)throw Error('生成工程复查失败 · '+msg);};
 const all=(doc,type)=>doc.items.filter(r=>r.type===type);
@@ -25,7 +26,7 @@ function schematicNets(sch,symbols,devices,n){
     must(!parts.has(ref)&&meta(device).attributes.Symbol===symbol.uuid&&meta(device).attributes.Footprint===fp&&
       JSON.parse(p.attrs.DeviceName).uuid===dev&&only(all(symbol,'PART'),'PART').id===p.partId,'符号与器件引用不一致');
     must(p.rotation===0&&!p.isMirror&&all(symbol,'PIN').length===n,'符号方向或针数不符');
-    parts.set(ref,{dev,fp,unique});
+    parts.set(ref,{dev,fp,unique,model:meta(device).attributes.Name,footprint:JSON.parse(meta(device).attributes.FootprintName).name});
     for(const pin of all(symbol,'PIN')){
       const key=coord(p.x+pin.data.x,p.y+pin.data.y),number=prop(symbol,pin.id,'Pin Number');
       must(!pins.has(key),'重合原理图引脚');pins.set(key,ref+'.'+number);
@@ -66,17 +67,19 @@ function schematicNets(sch,symbols,devices,n){
 
 /** Deserialize the exact records that will be saved. Never trust in-memory
  * connector coordinates, via counts or a layout's own success flag here. */
-export function auditNative({files,entry},request,traceWidth){
+export function auditNative({files,entry},request,traceWidth,connectors){
   const order=pinOrder(request),n=order.length;
+  const specs=selectConnectors(n,connectors);
   const index=JSON.parse(files[entry]);
   const s=decode(files['sch/Interface/P1.esch2']),p=decode(files['pcb/PCB1.epcb2']);
   const config=pick(decode(files['sch/Interface/Interface.ecfg']),'SCH');
-  const sch=pick(s,'SCH_PAGE'),pcb=pick(p,'PCB'),fp=pick(p,'FOOTPRINT'),profile=index.profile;
+  const sch=pick(s,'SCH_PAGE'),pcb=pick(p,'PCB'),profile=index.profile;
   const board=meta(pcb).board;
   must(index.format==='folder'&&index.name+'.eprj3'===entry&&profile.boards[board]&&profile.pcbs[pcb.uuid]?.board===board&&
     profile.sheets[sch.uuid]?.schematic_uuid===config.uuid&&meta(sch).schematic===config.uuid&&
     meta(config).board===board&&profile.schematics[config.uuid]?.board===board,'原理图、PCB 和索引没有指向同一块板');
-  must(s.length===6&&p.length===6,'文档数量有误');
+  const fpCount=new Set(specs.map(t=>t.footprint)).size;
+  must(s.length===5+fpCount&&p.length===s.length&&p.filter(d=>d.type==='FOOTPRINT').length===fpCount,'文档数量有误');
   const libs=s.filter(d=>d!==sch);
   must(same(libs,p.filter(d=>d!==pcb)),'两份文档内嵌的器件库不一致');
   const {parts,links}=schematicNets(sch,libs.filter(d=>d.type==='SYMBOL'),libs.filter(d=>d.type==='DEVICE'),n);
@@ -91,23 +94,29 @@ export function auditNative({files,entry},request,traceWidth){
   must(all(pcb,'STRING').every(r=>r.data.layerId===3)&&all(pcb,'ATTR').every(r=>r.data.layerId===3),'文字可能落在铜层');
   const components=all(pcb,'COMPONENT').map(({id,data:c})=>{
     const ref=prop(pcb,id,'Designator'),d=parts.get(ref);
-    must(d&&prop(pcb,id,'Device')===d.dev&&prop(pcb,id,'Footprint')===d.fp&&d.fp===fp.uuid&&
-      JSON.parse(c.attrs.DeviceName).uuid===d.dev&&c.attrs['Unique ID']===d.unique&&c.attrs['Channel ID']==='$1I'+d.unique.slice(3)&&c.layerId===1&&c.angle===180,'原理图与 PCB 器件关联或方向不符');
+    const spec=specs.find(t=>t.ref===ref);
+    const fp=only(p.filter(v=>v.type==='FOOTPRINT'&&v.uuid===d?.fp),'目标封装');
+    must(d&&spec&&d.model===spec.model&&d.footprint===spec.footprint&&meta(fp).title===spec.footprint&&
+      prop(pcb,id,'Device')===d.dev&&prop(pcb,id,'Footprint')===d.fp&&JSON.parse(c.attrs.DeviceName).name===spec.model&&
+      JSON.parse(c.attrs.DeviceName).uuid===d.dev&&c.attrs['Unique ID']===d.unique&&c.attrs['Channel ID']==='$1I'+d.unique.slice(3)&&c.layerId===1&&c.angle===spec.angle,'原理图与 PCB 器件关联、型号或方向不符');
+    const [x0,y0,x1,y1]=outlineOf(spec),outline=only(all(fp,'POLY'),'端子外形').data;
+    must(outline.layerId===48&&same(outline.path,[x0,y0,'L',x1,y0,x1,y1,x0,y1,x0,y0]),'封装外形与选择的端子不同');
+    const sign=c.angle===180?-1:1;
     const pads=all(fp,'PAD').map(({id:pid,data:v})=>{
       const {net}=only(padNets.filter(a=>same(a.key,['PAD_NET',id,v.num,pid])),'焊盘网络');
       must(net&&net===links.get(ref+'.'+v.num),'原理图引脚与 PCB 焊盘网络不同');
       must(v.plated&&v.layerId===12&&v.hole.holeType==='ROUND'&&v.hole.width===v.hole.height&&v.defaultPad.padType==='ELLIPSE'&&
         v.defaultPad.width===v.defaultPad.height&&!v.specialPad.length&&v.padOffsetX===0&&v.padOffsetY===0,'仅支持同心圆形金属化通孔');
-      return {number:Number(v.num),net,x:c.x-v.centerX,y:c.y-v.centerY,diameter:v.defaultPad.width,drill:v.hole.width};
+      return {number:Number(v.num),net,x:c.x+sign*v.centerX,y:c.y+sign*v.centerY,diameter:v.defaultPad.width,drill:v.hole.width};
     });
-    return {ref,x:c.x,y:c.y,pitch:100,angle:c.angle,pads};
+    return {ref,x:c.x,y:c.y,pitch:spec.pitch,angle:c.angle,pads};
   });
   const tracks=all(pcb,'LINE').map(({data:t})=>({layer:t.layerId,x1:t.startX,y1:t.startY,x2:t.endX,y2:t.endY,net:t.netName,width:t.width}));
   const vias=all(pcb,'VIA').map(({data:v})=>{
     must(v.viaType==='NORMAL'&&v.ruleName==='','仅支持贯穿双层的普通过孔');
     return {x:v.centerX,y:v.centerY,net:v.netName,diameter:v.viaDiameter,drill:v.holeDiameter};
   });
-  const boardGeometry={components,tracks,vias,width,height,unit:'mil',traceWidth};
+  const boardGeometry={components,tracks,vias,width,height,unit:'mil',traceWidth,connectors};
   const copper=auditCopper(boardGeometry,order);
   const marks=[...all(pcb,'STRING'),...all(pcb,'ATTR').filter(a=>a.data.valueVisible)].map(r=>r.data);
   const process=checkProcess(boardGeometry,copper,marks);

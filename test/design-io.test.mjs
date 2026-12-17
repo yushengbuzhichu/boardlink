@@ -54,3 +54,21 @@ test('读取落盘文件时将写后漂移拦在 CLI 调用前，HTML 安全呈�
   await writeFile(join(folder,'pcb/PCB1.epcb2'),'\n',{flag:'a'});
   await assert.rejects(()=>checkWritten(file,generated),/内容已经变化/);
 });
+
+test('端子库按针数查询，命令行传入线束尺寸和朝向，非法值不会写出工程',async()=>{
+  const tmp=await temp(),out=join(tmp,'selected');
+  const lookup=n=>spawnSync(process.execPath,['bin/boardlink.mjs','connectors',n,'--json'],{cwd:root,encoding:'utf8',windowsHide:true});
+  assert.equal(lookup('0').status,1);assert.equal(lookup('17').status,1);
+  const list=JSON.parse(lookup('6').stdout);
+  assert.equal(list.find(t=>t.family==='xa').model,'B06B-XASK-1');
+  assert.ok(!JSON.parse(lookup('11').stdout).some(t=>t.family==='mkds'));
+  const base=['sealed','--harness','H2','--out',out,'--draft','--json'];
+  for(const choice of ['unknown','ph,awg=12','xa,awg=24,awg=24','xa:bottom,od=2.1','ph:side','xa,contact=VHR-6N']){
+    const r=run(...base,'--j51',choice);assert.equal(r.status,1,choice);await assert.rejects(access(out));
+  }
+  const r=run(...base,'--j51','xa:top,awg=24,od=1.2,contact=SXA-001T-P0.6','--j52','vh:bottom');
+  assert.equal(r.status,3,r.stderr);const {connectors,mating}=JSON.parse(r.stdout);
+  assert.equal(connectors.J51.wireCheck,'dimensions-checked');assert.equal(connectors.J52.pin1,'bottom');
+  assert.equal(connectors.J52.wireCheck,'pending');assert.equal(mating.status,'different');
+  assert.match(await readFile(join(out,'connectors.csv'),'utf8'),/SXA-001T-P0\.6/);
+});

@@ -41,7 +41,11 @@ test('本机生成只接收设计数据，ZIP 不收集相邻文件，草稿不�
   t.after(()=>server.close());
   const post=(body,h={})=>fetch(origin+'/api/design',{method:'POST',headers:{'Content-Type':'application/json',
     'X-Boardlink':'local',Origin:origin,...h},body:JSON.stringify(body)});
-  const good={draft:true,project:assembleRig(rigLibrary(),'sealed'),harness:'H2',traceWidth:20};
+  const good={draft:true,project:assembleRig(rigLibrary(),'sealed'),harness:'H2',traceWidth:20,
+    connectors:{J51:{family:'xa',awg:24,od:1.2,contact:'SXA-001T-P0.6'},J52:'mkds:bottom'}};
+  for(const connectors of [[],null,'xh',{J53:'xa'},{J51:'unknown'},{J51:{family:'ph',awg:22}},
+    {J52:{family:'xa',contact:'other'}},{J51:{family:'xh',path:'example'}}])
+    assert.equal((await post({...good,connectors})).status,400);
   for(const body of [null,{},[],{...good,out:'other'},{...good,work:'here'},{...good,order:[1,2]},
     {...good,command:'other'},{...good,traceWidth:42},{...good,draft:'true'}])assert.equal((await post(body)).status,400);
   assert.equal((await post(good,{Origin:'https://example.org'})).status,403);
@@ -51,6 +55,11 @@ test('本机生成只接收设计数据，ZIP 不收集相邻文件，草稿不�
   const files=unpack(zip);
   assert.ok(files.has(result.report.entry));assert.equal(result.report.status,'draft');
   assert.equal(result.adapter,undefined);
+  assert.equal(result.report.connectors.J51.wireCheck,'dimensions-checked');
+  assert.equal(result.report.connectors.J52.pin1,'bottom');
+  assert.equal(result.report.connectorPads,undefined);
+  assert.match(files.get('connectors.csv').toString(),/"MKDS 1,5\/6-5,08"/);
+  assert.match(files.get('index.html').toString(),/SXA-001T-P0\.6/);
   assert.deepEqual((await (await fetch(origin+'/api/data')).json()).local,[]);
   for(const [file,content] of files)assert.equal(content.includes(work),false,file);
   const sums=files.get('SHA256SUMS').toString().trim().split('\n');
