@@ -55,15 +55,20 @@ node bin/boardlink.mjs system reports/sealed-board/assembly/system.json
 
 ## 端子选型与物理防呆
 
-工作台和 CLI 支持两端独立选用端子系列、节距、针 1 方向和压接线端校验。当前收录直插排针、排母、JST PH、XH、XA、VH 与 Phoenix Contact MKDS。可按 AWG 和绝缘外径筛选压接件，导出 `connectors.csv`。同款线壳即使方向相反也会提示错座风险。参见[端子选型说明](docs/connectors.md)。
+工作台和 CLI 支持两端独立选用端子系列、节距、针 1 方向和压接线端校验。当前收录直插排针、排母、JST PH、XH、XA、VH、BNI、PSI 与 Phoenix Contact MKDS。可按 AWG 和绝缘外径筛选压接件，导出 `connectors.csv`。同款线壳即使方向相反也会提示错座风险。参见[端子选型说明](docs/connectors.md)。
 
 ```sh
 node bin/boardlink.mjs connectors 6
+node bin/boardlink.mjs design sealed --harness H2 --j51 bni-a:top --j52 bni-b:bottom --trace 28 --out reports/keys
 node bin/boardlink.mjs design pins --order 4,8,1,3,6,2,7,5 --j51 'ph:top,awg=24,od=1.2,contact=SPH-002T-P0.5S' --j52 'xh:bottom,awg=24,od=1.3,contact=SXH-001T-P0.6' --trace 28 --out reports/connector-ph-xh
 node scripts/verify-connectors.mjs
 ```
 
 这次八芯代表工程用嘉立创 EDA 专业版复核了 16 个实际焊盘、两份网表和两项 DRC，输出端针 1 朝下。可查看 [PCB 画布](docs/evidence/connector-ph-xh-pcb.png)、[原理图画布](docs/evidence/connector-ph-xh-schematic.png) 和[焊盘读回记录](docs/evidence/connector-ph-xh-pads.json)。
+
+六芯 BNI 和四芯 PSI 可选 A/B/C 机械键位。根据[原厂图纸与实测](docs/connectors.md#如何区分相邻的同针数插头)，工作台会提醒同款插头可互插，优先保留现有线束端，推荐少换端子的异键组合。专业版逐个核对非金属化定位孔。板上有定位柱的 XA 仍可能与普通 XA 共用线壳。实物插合需另做确认。
+
+![六芯 BNI 机械异键与偏心定位孔预览](docs/evidence/keyed-selected.png)
 
 ## 许可
 

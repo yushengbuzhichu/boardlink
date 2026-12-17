@@ -8,7 +8,54 @@
 
 ![两端独立选择压接件、节距和针 1 朝向，点击针号追踪铜线](evidence/connector-selection.png)
 
-## 已支持的单排直插板端
+## 如何区分相邻的同针数插头
+
+两根六芯线分别通向驱动板和主控，电气针数相同。若两只板座都用 A 键，J52 在 PCB 上旋转半圈仍能接纳 A 键插头。先核对已灌封的插头，若它是 A 键，在 J51 选择 BNI A。预览建议只换 J52 为 B 键，线端配相应的 B 键线壳。**换座时要一起考虑线壳，不能只换板端。**
+
+![同款线壳仍可能误插，固定 J51 后只建议换另一端](evidence/keyed-same-key.png)
+
+|系列与适用针数|机械键|板座举例|配套线壳|线端和出处|
+|---|---|---|---|---|
+|BNI 单排 2、3、6 针|A 本色|`B06B-BNISK-A-1`|`BNIRP-06V-A-S`|[JST BNI 手册](https://www.jst-mfg.com/product/pdf/eng/eBNI.pdf) 第 2–6 页|
+|同上|B 绿|`B06B-BNIMK-B-1`|`BNIRP-06V-B-M`|`SBNI-01T-P0.5`|
+|同上|C 蓝|`B06B-BNIEK-C-1`|`BNIRP-06V-C-E`|六芯可选保持器 `BNIS-06V`|
+|PSI 顶入单排 2、3、4 针|A 浅蓝|`B04B-PSILE-A1`|`PSIP-04V-LE-A`|[JST PSI 手册](https://www.jst-mfg.com/product/pdf/eng/ePSI.pdf) 第 2、3、6 页|
+|同上|B 黄|`B04B-PSIY-B1`|`PSIP-04V-Y-B`|`SPSI-001T-M1.1`|
+|同上|C 红|`B04B-PSIR-C1`|`PSIP-04V-R-C`|`SPSI-41T-M1.1`|
+
+BNI 按[厂商列举的 AWG 20、22、24](https://www.jst-mfg.com/product/index.php?lang=2&series=703)筛选，绝缘外径 1.3–2.5 mm。PSI 两种压接件分别适配 AWG 22–26、外径 1.3–2.4 mm 与 AWG 16–20、外径 1.7–3.2 mm。BNI 4 针为双排，PSI 6 针没有这里的单排 A/B/C 组合，程序均不提供这些选项。目录中的型号不代表实时库存。
+
+自动修复的推荐器固定 J51。手工新装允许改两端，逐一比较同一系列的有效异键组合，优先更换更少的端子，再优先保留 J51。推荐保留原有方向、AWG、外径和已指定的压接件，找不到匹配项时不提供替换按钮。点击「预览」后才改动当前方案，原工程和已灌封的线束不会被改写。不同系列之间没有经过厂家明确验证的防互插关系，程序只提示复核。
+
+![保留 J51，预览 BNI A/B，青色十字圆是非金属化定位孔](evidence/keyed-selected.png)
+
+### 如何核对定位孔
+
+厂商安装图按元件面俯视。下表约定针 1 朝上、向右和向上为正，偏移相对于针 1。框选朝下时，两个偏移分量一起反号。电气孔有镀铜焊环，定位孔无编号、无网络、无铜环。单位为 mm。
+
+|代号|节距|电气孔范围 → 目标|焊盘外径|定位孔范围 → 目标|向右|向上|
+|---|---:|---|---:|---|---:|---:|
+|`bni-a`、`bni-b`、`bni-c`|3.30|0.75–0.80 → 0.775|1.40|1.70–1.80 → 1.75|2.70|1.40|
+|`psi-a`、`psi-b`、`psi-c`|4.00|1.65–1.75 → 1.70|2.40|1.30–1.40 → 1.35|4.50|1.65|
+|[`xa-boss`](https://www.jst-mfg.com/product/pdf/eng/eXA-WB.pdf) 第 1、4 页|2.50|0.90–1.00 → 0.95|1.60|1.20–1.30 → 1.25|−1.60|1.60|
+
+`xa-boss` 对应 `B06B-XASK-1-A` 等带柱板端，与不带柱型号使用相同的 `XAP-06V-1` 线壳。程序将这对识别为可互插。`review.json` 的 `locatingPads` 和 `native/locating-holes.json` 保存定位孔实读，电气焊盘仍单独计数。PCB 网表的空针号只能由逐一匹配的无网非金属化圆孔解释。普通缺号、错网或镀铜孔继续报错。
+
+```sh
+node bin/boardlink.mjs design sealed --harness H2 --j51 'bni-a:top,awg=22,od=1.6,contact=SBNI-01T-P0.5' --j52 'bni-b:bottom,awg=22,od=1.6,contact=SBNI-01T-P0.5' --trace 28 --out reports/bni-ab
+node bin/boardlink.mjs design C02 --j51 'psi-a:bottom,awg=20,od=2.0,contact=SPSI-41T-M1.1' --j52 'psi-c:top,awg=20,od=2.0,contact=SPSI-41T-M1.1' --trace 28 --out reports/psi-ac
+node bin/boardlink.mjs design pins --order 4,8,1,3,6,2,7,5 --j51 'xa-boss:bottom,awg=24,od=1.3,contact=SXA-001T-P0.6' --j52 'xa:top,awg=24,od=1.3,contact=SXA-001T-P0.6' --trace 28 --out reports/xa-same
+```
+
+|专业版实读|电气焊盘 / 定位孔|结果|
+|---|---|---|
+|六芯 [BNI A/B 原理图](evidence/keyed-bni-schematic.png) 与 [PCB](evidence/keyed-bni-pcb.png)|12 / [2](evidence/keyed-bni-holes.json)|51 段线、3 个过孔，整机电气冲突 3 → 0|
+|四芯 [PSI A/C](evidence/keyed-psi-pcb.png)|8 / [2](evidence/keyed-psi-holes.json)|20 段线、0 个过孔，双板冲突 4 → 0|
+|八芯 [XA 带柱与无柱](evidence/keyed-xa-boss-pcb.png)|16 / [1](evidence/keyed-xa-boss-holes.json)|81 段线、7 个过孔，仍提示同款线壳互插|
+
+三块板的两份网表逐针一致，原理图和 PCB 的 DRC 均为 0。键位依据来自厂商图纸，尚未进行样件试插与压接拉力测试。下单前应核对具体后缀、成品孔公差和定位柱装配余量。
+
+## 其他可选单排直插板端
 
 J51 与 J52 共用电气针数，可独立选择系列和方向。以下尺寸均以 mm 计。孔径是手册给出的参考范围和本程序的设计目标。打样前请让板厂按实际插针截面、孔铜和成品孔公差确认，外径是程序选用的圆焊盘尺寸。
 

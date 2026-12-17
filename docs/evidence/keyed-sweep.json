@@ -1,0 +1,190 @@
+{
+  "scope": "offline copper and connector geometry",
+  "widthsMil": [
+    12,
+    28
+  ],
+  "checked": 26344,
+  "results": [
+    {
+      "pins": 2,
+      "families": 14,
+      "pairs": 196,
+      "orientations": 4,
+      "orders": 2,
+      "checked": 3136,
+      "minGapMil": 26.7715,
+      "withBore": 2352,
+      "minBoreGapMil": 16.4595,
+      "maxPositionErrorMm": 0.00000937
+    },
+    {
+      "pins": 3,
+      "families": 14,
+      "pairs": 196,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 4704,
+      "minGapMil": 19,
+      "withBore": 3528,
+      "minBoreGapMil": 16.449,
+      "maxPositionErrorMm": 0.00000996
+    },
+    {
+      "pins": 4,
+      "families": 11,
+      "pairs": 121,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 2904,
+      "minGapMil": 19,
+      "withBore": 1728,
+      "minBoreGapMil": 23.1399,
+      "maxPositionErrorMm": 0.00000937
+    },
+    {
+      "pins": 5,
+      "families": 8,
+      "pairs": 64,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 1536,
+      "minGapMil": 16,
+      "withBore": 360,
+      "minBoreGapMil": 22.5448,
+      "maxPositionErrorMm": 0.00001211
+    },
+    {
+      "pins": 6,
+      "families": 11,
+      "pairs": 121,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 2904,
+      "minGapMil": 16,
+      "withBore": 1728,
+      "minBoreGapMil": 16.4178,
+      "maxPositionErrorMm": 0.0000123
+    },
+    {
+      "pins": 7,
+      "families": 8,
+      "pairs": 64,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 1536,
+      "minGapMil": 16,
+      "withBore": 360,
+      "minBoreGapMil": 21.2892,
+      "maxPositionErrorMm": 0.00001211
+    },
+    {
+      "pins": 8,
+      "families": 8,
+      "pairs": 64,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 1536,
+      "minGapMil": 16,
+      "withBore": 360,
+      "minBoreGapMil": 20.7397,
+      "maxPositionErrorMm": 0.0000123
+    },
+    {
+      "pins": 9,
+      "families": 8,
+      "pairs": 64,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 1536,
+      "minGapMil": 16,
+      "withBore": 360,
+      "minBoreGapMil": 20.2092,
+      "maxPositionErrorMm": 0.00001211
+    },
+    {
+      "pins": 10,
+      "families": 8,
+      "pairs": 64,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 1536,
+      "minGapMil": 16,
+      "withBore": 360,
+      "minBoreGapMil": 19.6974,
+      "maxPositionErrorMm": 0.0000123
+    },
+    {
+      "pins": 11,
+      "families": 6,
+      "pairs": 36,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 864,
+      "minGapMil": 16,
+      "withBore": 264,
+      "minBoreGapMil": 19.0576,
+      "maxPositionErrorMm": 0.00000996
+    },
+    {
+      "pins": 12,
+      "families": 7,
+      "pairs": 49,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 1176,
+      "minGapMil": 16,
+      "withBore": 312,
+      "minBoreGapMil": 18.5781,
+      "maxPositionErrorMm": 0.0000123
+    },
+    {
+      "pins": 13,
+      "families": 6,
+      "pairs": 36,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 864,
+      "minGapMil": 16,
+      "withBore": 264,
+      "minBoreGapMil": 18.1188,
+      "maxPositionErrorMm": 0.00001172
+    },
+    {
+      "pins": 14,
+      "families": 6,
+      "pairs": 36,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 864,
+      "minGapMil": 16,
+      "withBore": 264,
+      "minBoreGapMil": 17.6817,
+      "maxPositionErrorMm": 0.0000123
+    },
+    {
+      "pins": 15,
+      "families": 6,
+      "pairs": 36,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 864,
+      "minGapMil": 16,
+      "withBore": 264,
+      "minBoreGapMil": 17.2666,
+      "maxPositionErrorMm": 0.00001172
+    },
+    {
+      "pins": 16,
+      "families": 4,
+      "pairs": 16,
+      "orientations": 4,
+      "orders": 3,
+      "checked": 384,
+      "minGapMil": 16,
+      "withBore": 0,
+      "minBoreGapMil": null,
+      "maxPositionErrorMm": 0.0000123
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "ref": "J51",
+    "number": "",
+    "net": "",
+    "x": 168.8,
+    "y": 228.8,
+    "hole": [
+      "ROUND",
+      53.1494140625
+    ],
+    "shape": [
+      "ELLIPSE",
+      53.1,
+      53.1
+    ],
+    "plated": false,
+    "layer": 12
+  },
+  {
+    "ref": "J52",
+    "number": "",
+    "net": "",
+    "x": 1525.2,
+    "y": 831.2,
+    "hole": [
+      "ROUND",
+      53.1494140625
+    ],
+    "shape": [
+      "ELLIPSE",
+      53.1,
+      53.1
+    ],
+    "plated": false,
+    "layer": 12
+  }
+]
