@@ -146,8 +146,8 @@ export function traceSystem(data,start,end) {
   return route(g,start,end);
 }
 
-function analyze(system,brief=false) {
-  const g=circuit(system),findings=[],budgets=[];
+function analyze(system,brief=false,g=circuit(system)) {
+  const findings=[],budgets=[];
   for(const group of g.components){
     const pins=group.pins, active=pins.filter(p=>g.attached.has(p.id));
     const roles=role=>pins.filter(p=>p.role===role);
@@ -296,4 +296,38 @@ export function applyPlan(data,result){
   const safe=normalizeSystem(s);
   if(analyze(safe).status!=='pass')throw new Error('条件已改变，候选不再通过，请重新求解');
   return safe;
+}
+
+/** Remove exactly one harness to define independent, fixed copper components.
+ * Re-attaching the same sets of contacts in any order preserves attachment
+ * flags. The actual group predicates are shared with full system inspection. */
+export function transferProblem(data,harness){
+  const system=normalizeSystem(data),h=system.harnesses.find(x=>x.id===harness);
+  if(!h||h.kind==='mating')throw Error('请选择实际线束');
+  if(h.wires.length<2||h.wires.length>16||h.wires.some(w=>w.b===null))
+    throw Error('自动合成限 2 至 16 根两端已接好的线芯');
+  const g=circuit({...system,harnesses:system.harnesses.filter(x=>x!==h)});
+  const byId=new Map(g.components.flatMap(c=>c.pins.map(p=>[p.id,c])));
+  const touched=new Map();
+  function component(id){
+    const c=byId.get(id);g.attached.add(id);
+    if(!touched.has(c))touched.set(c,touched.size);
+    return touched.get(c);
+  }
+  const left=h.wires.map(w=>component(h.from+'.'+w.a));
+  const right=h.wires.map(w=>component(h.to+'.'+w.b));
+  const groups=[...touched.keys()];
+  const valid=components=>analyze(system,true,{attached:g.attached,components})==='pass';
+  const fixedOK=valid(g.components.filter(c=>!touched.has(c)));
+  const accept=indices=>valid([{pins:indices.flatMap(k=>groups[k].pins)}]);
+  function verify(chosen){
+    const check=structuredClone(system),c=check.harnesses.find(x=>x.id===harness);
+    if(new Set(chosen).size!==h.wires.length||chosen.length!==h.wires.length)throw Error('候选不是完整排列');
+    // This is a hypothetical transfer across a new board. Never unlock or
+    // modify the original physical harness, even on the returned plan.
+    c.wires.forEach((w,i)=>w.b=h.wires[chosen[i]].b);
+    if(inspectSystem(check).status!=='pass')throw Error('映射未通过独立整机复查');
+    return c.wires;
+  }
+  return {left,right,fixedOK,accept,verify};
 }
