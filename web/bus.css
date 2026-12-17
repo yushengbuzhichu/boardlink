@@ -1,4 +1,4 @@
-/* Keep a seventh workspace reachable between the two-line and full nav. */
+/* Keep the navigation reachable between two-line and full layouts. */
 .top-inner .nav{min-width:0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#477583 transparent}
 @media(min-width:791px) and (max-width:1220px){.top-inner{gap:13px}.nav-item{padding-inline:9px}.nav-item .ico{display:none}.tools .tool-link{padding-inline:5px}.top-inner .brand{gap:7px}}
 @media(min-width:791px) and (max-width:966px){.nav-item{font-size:13px;padding-inline:6px}.top-inner .brand span,.tools .dot-label{display:none}.top-inner .brand b{font-size:16px}.top-inner .brand img{width:30px;height:30px}}
@@ -45,4 +45,4 @@
 @media(max-width:790px){.bus-app .heading .row.end{justify-content:flex-start}.bus-tabs{gap:12px}.bus-tabs button{font-size:13px}.bus-result{gap:12px}.bus-app .bl-paper .bl-node{padding:10px}.bus-app .section-title .row{flex-wrap:wrap}}
 @media(max-width:500px){.bus-app .bus-foot{gap:4px}.bus-app .bus-tabs{gap:8px}.bus-app .bus-tabs button{font-size:12px;padding-inline:3px}.bus-app .bus-trunk .bl-node b{font-size:15px}.bus-app .bus-trunk .bl-node div{display:inline-block;margin-right:12px}.bus-app .bus-trunk .bl-node small{float:right}.bus-app .bus-trunk .bl-wire{display:flex;gap:12px;align-items:center}.bus-app .bus-trunk .bl-wire i{height:15px;width:5px;border:0;border-inline:1px solid currentColor}.bus-app .bus-trunk .bl-node{min-width:0}}
 @media(min-width:1221px) and (max-width:1366px){.top-inner{gap:20px}.nav-item{padding-inline:12px}.top-inner .nav{gap:1px}}
-@media(max-width:790px){.top-inner .nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;width:100%}.top-inner .nav-item{padding:10px 3px}.top-inner .nav-item:nth-child(7){grid-column:3/5}.top-inner .nav-item:nth-child(7).on:after{left:25%;right:25%}}
+@media(max-width:790px){.top-inner .nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;width:100%}.top-inner .nav-item{padding:10px 3px}}

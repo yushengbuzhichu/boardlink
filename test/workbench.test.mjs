@@ -4,6 +4,8 @@ import {readFile,readdir} from 'node:fs/promises';
 import {spawnSync} from 'node:child_process';
 import {join} from 'node:path';
 import {serve} from '../src/server.mjs';
+import {fieldSeats} from '../src/keying-field.mjs';
+import {assessBus} from '../src/rs485-review.mjs';
 import {root,rigLibrary} from '../src/library.mjs';
 import {assembleRig} from '../src/rig.mjs';
 import {auditSystem,systemCSV,systemHTML,batchCSV} from '../src/system-report.mjs';
@@ -38,6 +40,9 @@ test('Web 与命令行共享同一套模块，双板、整机与转接板的离�
   const data=await (await get('/api/data')).json();
   assert.deepEqual(data.local,[{id:'local-1',label:'本地工程 1'}]);
   assert.equal(JSON.stringify(data).includes(root),false);
+  for(const key of ['system','keys']){
+    assert.deepEqual(data.panel[key],JSON.parse(await readFile(join(root,'examples/field/panel-'+key+'.json'),'utf8')));
+  }
   for(const key of ['rover','stock']){
     const expected=JSON.parse(await readFile(join(root,'examples/system/power',key+'.json'),'utf8'));
     assert.deepEqual(data.power[key],expected);
@@ -59,12 +64,13 @@ test('Web 与命令行共享同一套模块，双板、整机与转接板的离�
     }
   }
   for(const file of ['engine','system','campaign','diagnosis','report','rig','samples','netlist','system-report','adapter','tree',
-    'dc','power-wire','power','power-plan','power-review','power-html','resilience','resilience-report','rs485','rs485-review','rs485-html','rs485-joint']){
+    'dc','power-wire','power','power-plan','power-review','power-html','resilience','resilience-report','rs485','rs485-review','rs485-html','rs485-joint',
+    'keying-plan','keying-sites','keying-field','keying-replay','keying','keying-report']){
     const p='/src/'+file+'.mjs',res=await get(p);
     assert.equal(res.status,200);assert.equal(await res.text(),await readFile(join(root,p),'utf8'));
   }
   for(const p of ['/','/app.mjs','/logo.svg','/style.css','/overview.mjs','/worker.mjs','/pair.mjs','/lab.mjs','/native.mjs','/dialogs.mjs',
-    '/power.mjs','/power-forms.mjs','/power.css','/resilience.mjs','/bus.css','/bus.mjs','/bus-forms.mjs']){
+    '/power.mjs','/power-forms.mjs','/power.css','/resilience.mjs','/bus.css','/bus.mjs','/bus-forms.mjs','/keying.css','/keying.mjs','/keying-forms.mjs']){
     const res=await get(p);assert.equal(res.status,200);assert.equal(res.headers.get('cache-control'),'no-store');
     assert.match(res.headers.get('content-security-policy'),/connect-src 'self'/);await res.arrayBuffer();
   }
@@ -75,7 +81,7 @@ test('本地服务只接收当前页面的显式操作，不公开工程路径�
   t.after(()=>server.close());
   const headers={'Content-Type':'application/json','X-Boardlink':'local',Origin:origin};
   const post=(p,body,h=headers)=>fetch(origin+p,{method:'POST',headers:h,body:JSON.stringify(body)});
-  for(const path of ['/src/eda.mjs','/src/server.mjs','/package.json','/examples/boards.json','/evidence/other/pcb.png']){
+  for(const path of ['/src/eda.mjs','/src/server.mjs','/src/keying-service.mjs','/src/keying-build.mjs','/src/keying-io.mjs','/package.json','/examples/boards.json','/evidence/other/pcb.png']){
     assert.equal((await fetch(origin+path)).status,404);
   }
   assert.equal((await post('/api/native',{id:'not-a-listed-id'})).status,400);
@@ -86,6 +92,21 @@ test('本地服务只接收当前页面的显式操作，不公开工程路径�
   for(const item of [{id:'field-master',station:'yes'},{id:'controller',station:true},
     {id:'field-master',station:true,project:'other.eprj3'},{id:'field-relay',station:true,adapter:true}])
     assert.equal((await post('/api/native',item)).status,400);
+  const data=await (await fetch(origin+'/api/data')).json(),bus=assessBus(data.bus.kit).current.bus;
+  const profile=fieldSeats(bus,'service'),valid={id:1,profile};
+  const fake=structuredClone(profile),rotated=structuredClone(profile),wrong=structuredClone(profile);
+  fake.seats[2].family='bni-c';
+  rotated.seats[0].pin1='top';
+  wrong.seats[0].housing='BNIRP-06V-C-E';
+  assert.equal((await post('/api/keying',valid,{})).status,403);
+  for(const item of [{...valid,path:'other.eprj3'},{...valid,work:'another'},{...valid,report:{status:'pass'}},
+    {id:1,profile:{...profile,project:'external'}},{id:1,profile:fake},{id:1,profile:rotated},{id:1,profile:wrong},
+    {id:1,profile:data.panel.keys},{id:1,profile:fieldSeats(bus,'bench')},{id:1,profile:fieldSeats(bus,'locked')},
+    {id:1,profile:fieldSeats(bus,'installed')},...[0,1.5,'1',2,17].map(id=>({id,profile}))]){
+    const res=await post('/api/keying',item);
+    assert.equal(res.status,400);assert.match((await res.json()).error,/防错座/);
+  }
+  assert.deepEqual((await (await fetch(origin+'/api/data')).json()).local,[]);
   assert.equal((await post('/api/pick',{file:'external'})).status,400);
   assert.equal((await post('/api/doctor',{},{})).status,403);
   assert.equal((await post('/api/doctor',{},{...headers,Origin:'https://example.org'})).status,403);

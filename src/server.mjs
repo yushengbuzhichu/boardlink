@@ -6,6 +6,7 @@ import {promisify} from 'node:util';
 import {library,rigLibrary,root} from './library.mjs';
 import {doctor,readProject,digest,snapshot} from './eda.mjs';
 import {readNetlist} from './netlist.mjs';
+import {serveKeying} from './keying-service.mjs';
 import {serveDesign} from './design-service.mjs';
 import {samplePath} from './system-io.mjs';
 import {loadBus,netSignature} from './rs485-load.mjs';
@@ -13,9 +14,10 @@ import {busNetlist} from './rs485-source.mjs';
 import {adapterLibrary,adapterPath,adapterNames,cleanAdapterNetlist,electricalPcbNetlist} from './adapter-io.mjs';
 
 const modules=['netlist','engine','report','samples','rig','system','system-report','campaign','diagnosis','fixed','schedule','bindings','adapter','tree','repair','transfer','synthesis','layout','copper','channel','fabrication','connectors','resilience','resilience-report','dc','power-wire','power','power-plan','power-review','power-html',
+  'keying-plan','keying-sites','keying-field','keying-replay','keying','keying-report',
   'rs485-source','rs485','rs485-meter','rs485-joint','rs485-repair','rs485-kit','rs485-review','rs485-html','rs485-ticket','rs485-export'];
 const webFiles=new Map([['/','web/index.html'],['/index.html','web/index.html'],
-  ...['style.css','app.mjs','ui.mjs','diagrams.mjs','worker.mjs','logo.svg','overview.mjs','pair.mjs','lab.mjs','native.mjs','dialogs.mjs','fixed.mjs','builder.mjs','adapter.mjs','rework.mjs','design.mjs','resilience.mjs','power.mjs','power-forms.mjs','power.css','bus.mjs','bus-forms.mjs','bus.css'].map(n=>['/'+n,'web/'+n]),
+  ...['style.css','app.mjs','ui.mjs','diagrams.mjs','worker.mjs','logo.svg','overview.mjs','pair.mjs','lab.mjs','native.mjs','dialogs.mjs','fixed.mjs','builder.mjs','adapter.mjs','rework.mjs','design.mjs','resilience.mjs','power.mjs','power-forms.mjs','power.css','bus.mjs','bus-forms.mjs','bus.css','keying.mjs','keying-forms.mjs','keying.css'].map(n=>['/'+n,'web/'+n]),
   ...modules.map(n=>['/src/'+n+'.mjs','src/'+n+'.mjs'])]);
 const mime={html:'text/html',mjs:'text/javascript',css:'text/css',svg:'image/svg+xml',png:'image/png',json:'application/json'};
 const secure={
@@ -87,6 +89,8 @@ export async function serve({port=0,open=false,work,projects=[]}={}){
   if(!Number.isInteger(port)||port<0||port>65535)throw Error('端口范围应为 0 到 65535');
   const lib=library(),rig=rigLibrary();
   const field=JSON.parse(await readFile(join(root,'examples/field/sps30.json'),'utf8'));
+  const panel={};
+  for(const key of ['system','keys'])panel[key]=JSON.parse(await readFile(join(root,'examples/field/panel-'+key+'.json'),'utf8'));
   const power={};
   for(const key of ['rover','stock'])power[key]=JSON.parse(await readFile(join(root,'examples/system/power',key+'.json'),'utf8'));
   const sources=new Map(),{kit}=await loadBus('field');
@@ -122,7 +126,7 @@ export async function serve({port=0,open=false,work,projects=[]}={}){
       if(req.method==='GET'){
         const staticPath=webFiles.get(path);
         if(staticPath)return send(200,await readFile(join(root,staticPath)),staticPath.split('.').at(-1));
-        if(path==='/api/data')return send(200,{lib,rig,adapters,field,power,bus,local,canPick:process.platform==='win32'});
+        if(path==='/api/data')return send(200,{lib,rig,adapters,field,power,bus,panel,local,canPick:process.platform==='win32'});
         const image=/^\/evidence\/([a-z0-9-]+)\/(schematic|pcb)\.png$/.exec(path);
         if(image&&sources.has(image[1])&&!image[1].startsWith('local-')){
           if(Object.values(stationIds).includes(image[1]))
@@ -134,13 +138,14 @@ export async function serve({port=0,open=false,work,projects=[]}={}){
       }
       if(req.method!=='POST'||req.headers.origin!==origin||req.headers['x-boardlink']!=='local'||
           !req.headers['content-type']?.startsWith('application/json'))return send(403,{error:'拒绝外部请求'});
-      if(!['/api/doctor','/api/native','/api/pick','/api/design'].includes(path))return send(404,{error:'未找到该操作'});
+      if(!['/api/doctor','/api/native','/api/pick','/api/design','/api/keying'].includes(path))return send(404,{error:'未找到该操作'});
       if(busy)return send(409,{error:'正在使用客户端，请等待当前任务完成'});
-      const input=await payload(req,path==='/api/design'?2*1024*1024:8192);
+      const input=await payload(req,['/api/design','/api/keying'].includes(path)?2*1024*1024:8192);
       if(busy)return send(409,{error:'客户端忙'});
       busy=true;
       try {
         if(path==='/api/doctor')return send(200,await doctor());
+        if(path==='/api/keying')return send(200,await serveKeying(input,{work,sources,local}));
         if(path==='/api/design')return send(200,await serveDesign(input,{work,sources,local}));
         if(path==='/api/pick'){
           if(process.platform!=='win32'||Object.keys(input).length)return send(400,{error:'选择器不接受外部参数'});

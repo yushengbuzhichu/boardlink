@@ -1,0 +1,44 @@
+/* A compact two-row nav on small screens, one row with all eight entries on larger screens. */
+@media(min-width:791px) and (max-width:1050px){.top-inner{gap:8px}.top-inner .nav{gap:0}.top-inner .nav-item{padding-inline:6px;font-size:13px}.tools{gap:4px}.top-inner .brand span,.tools .dot-label{display:none}}
+@media(min-width:1051px) and (max-width:1366px){.top-inner{gap:16px}.top-inner .nav{gap:2px}.top-inner .nav-item{padding-inline:10px}.top-inner .nav-item .ico{display:none}}
+@media(min-width:1367px) and (max-width:1540px){.top-inner{gap:22px}.top-inner .nav{gap:3px}.top-inner .nav-item{padding-inline:12px}}
+.key-app,.key-app .key-page,.key-next>div,.key-app .row,.key-card,.key-replay>div,.key-plan,.key-fields>*{min-width:0}
+.key-app .heading,.key-app .heading .row.end,.key-title,.key-app .section-title,.key-app .row,.key-fields+.row{flex-wrap:wrap}
+.key-app .key-stats{margin-bottom:16px}.key-title{padding:2px 2px 0}.key-title h3{font-size:16px}
+.key-app .key-page{font-family:inherit}.key-app .key-page p{margin:7px 0;font-size:14px}
+.key-app .key-page p.footnote,.key-app .key-page .section-title p{font-size:13px;color:#59717d}
+.key-app .key-page .section-title{margin-bottom:8px}.key-app .key-page table{font-family:inherit;font-size:13px}
+.key-page .key-note{font-size:14px;color:#2b4f63}
+.key-page .key-grid tr:hover .km-fits,.key-page .key-grid .km-fits:hover{background:#faded5}
+.key-next{display:flex;gap:15px;margin-top:15px;align-items:stretch}.key-next>div{flex:1;background:#f4f8fa;padding:15px 18px;border-left:3px solid #db693c}
+.key-next>div:last-child{border-color:#0b8b77}.key-next small{color:#506b79}.key-next b{font-size:17px;display:block;margin-top:4px}
+.key-app .key-next p{font-size:13px;margin:3px 0 10px}.key-next .btn{width:max-content}
+.key-app .key-scroll{max-width:100%}.key-app details summary{cursor:pointer;color:var(--green);font-weight:600}
+.key-app .key-stop,.key-app .key-lead,.key-app .key-info{padding:11px 15px;border-radius:6px}
+.key-app .key-stop,.key-app .key-lead{background:#fff0eb;color:#963514}.key-app .key-info{background:#f1f6fa;color:#275067}
+.key-replay{display:grid;grid-template-columns:minmax(240px,.36fr) minmax(0,1fr);gap:26px}
+.key-options{max-height:475px;overflow:auto;padding-right:7px}.key-options button{display:flex;flex-direction:column;text-align:left;gap:3px;width:100%;padding:11px 14px;margin-bottom:5px;border:1px solid #d5e0e5;border-radius:6px}
+.key-options button[aria-pressed=true]{background:#e5f5f0;border-color:#087361;color:#075a51}.key-options button:hover{background:#edf7f6}
+.key-effect{padding:14px 8px 12px}.key-effect h3{font-size:20px;line-height:1.4}.key-effect h4{margin:21px 0 6px}
+.key-route,.key-rules{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.key-route b,.key-rules code{padding:6px 10px;border-radius:5px;font-family:var(--mono);font-size:14px}
+.key-route b{background:#e7f2f5;color:#224e61}.key-rules code{background:#f0f4f6;font-size:12px;padding:3px 8px}
+.key-app .key-effect p.footnote{margin-top:22px;line-height:1.7}.key-cards,.key-fields,.key-images{display:grid;gap:15px}
+.key-cards{grid-template-columns:repeat(auto-fit,minmax(min(295px,100%),1fr));margin-top:17px}
+.key-card{border-radius:9px;border:1px solid #d7e3e8;padding:16px}.key-card h3{font-size:17px}
+.key-card b,.key-card .key-ref{font:600 15px/1.6 var(--mono)}.key-card .key-ref{display:flex;gap:8px;align-items:center;color:#007462;margin:3px 0 6px}
+.key-card .row>a,.key-page a,#key-dependent a{color:var(--green);text-decoration:underline;text-underline-offset:3px;font-size:13px}
+.key-card small{font-size:13px;color:#486179}.key-card .row:last-child{margin-top:12px}
+.key-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.key-input{display:grid;gap:5px;color:#425f6c;font-size:13px}
+.key-input select,.key-input input,.key-plan select{min-width:0;max-width:100%;width:100%}
+.key-input input,#key-json{border:1px solid #c9d8df;border-radius:6px;padding:8px 10px;font:14px/1.4 var(--mono);color:#173748}
+.key-tick{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 0;font-size:14px;cursor:pointer}
+.key-tick input,.key-reach input{width:18px;height:18px;accent-color:#007360;cursor:pointer}
+.key-page table.key-reach th,.key-page table.key-reach td{white-space:nowrap;text-align:center;vertical-align:middle;padding:3px 8px}
+.key-page table.key-reach th{padding:11px}.key-page table.key-reach td.self{font-size:12px;color:#68808a;background:#f2f6fa}
+.key-reach label{padding:9px;display:flex;align-items:center;justify-content:center;cursor:pointer}.key-reach label:hover{background:#eff7f3}
+.key-images{grid-template-columns:1fr 1fr}.key-images button{min-width:0;cursor:zoom-in;border:1px solid #d7e3e8;border-radius:8px;overflow:hidden}
+.key-images img,.key-large{width:100%;display:block;height:auto}.key-images img{height:100%;object-fit:contain}.key-built h3{font-size:17px}.key-built+.key-built{margin-top:20px}
+#key-json{height:43vh;width:100%;resize:vertical;font-size:13px}.key-page .key-plan select{width:auto}
+#key-dependent .row,.key-fields~.row{flex-wrap:wrap}
+@media(max-width:790px){.key-app .heading .row.end{justify-content:flex-start}.key-app .bus-tabs{gap:12px;overflow:auto}.key-app .bus-tabs button{font-size:13px;flex-shrink:0}.key-next{flex-direction:column}.key-replay,.key-images{grid-template-columns:1fr;gap:10px}.key-options{max-height:205px}.key-app .key-page .key-grid td,.key-app .key-page .key-grid th{padding:7px}.key-effect{padding:5px 0}.key-page .key-scroll{max-height:65vh}.key-page .key-grid th:first-child{position:sticky;left:0;background:#e8f0f5}.key-page .key-grid thead th{position:sticky;top:0;z-index:1}}
+@media(max-width:550px){.key-fields{grid-template-columns:1fr}.key-app .bus-tabs{gap:7px}.key-app .bus-tabs button{padding-inline:2px;font-size:12px}.key-app .key-page .key-grid th small{font-size:10px}.key-app .heading .row.end select{max-width:100%}.key-app .key-title h3{font-size:15px}}

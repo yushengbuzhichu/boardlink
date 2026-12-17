@@ -13,11 +13,11 @@ import {buildKeyedField,requireFieldBuild} from './keying-build.mjs';
 
 const fieldDir=join(root,'examples/field');
 const json=x=>JSON.stringify(x,null,2)+'\n';
-async function keySources(key,opts){
+async function keySources(key,opts,provided){
   const {native,work,scenario}=opts;
   checkSeat(scenario===undefined||key==='field'&&!opts.profile,'预置工况仅限未指定外部配对清单的 field');
   const raw=key==='panel'||key==='field'||rigNames.includes(key)?null:await readBusJSON(key);
-  const profile=opts.profile?await readBusJSON(opts.profile):null;
+  const profile=provided??(opts.profile?await readBusJSON(opts.profile):null);
   if(key==='field'||[kitSchema,bindingSchema].includes(raw?.schema)){
     const {kit,proofs}=await loadBus(key,{native,work});
     const r=assessBus(kit),b=r.current.bus;
@@ -49,12 +49,12 @@ async function createFolder(out){
   }
   return dest;
 }
-export async function runKeying(key,opts){
+export async function runKeying(key,opts,provided){
   checkSeat(!opts.fix||opts.out,'--fix 须提供 --out 新目录保存目标选型');
   checkSeat(!opts.build||key==='field'&&opts.native&&opts.fix,'--build 仅支持 keying field --native --fix --out 新目录');
   checkSeat(!opts.use||opts.fix,'选定方案 --use 需要配合 --fix');
   const budget=integer(opts.budget,'--budget'),id=integer(opts.use,'--use');
-  const {kit,project,models,profile,proofs}=await keySources(key,opts);
+  const {kit,project,models,profile,proofs}=await keySources(key,opts,provided);
   let r=assessKeying(project,profile,{models,budget});
   if(opts.fix&&(id||r.search.ready))r=adoptKeying(r,id??1);
   if(proofs)r.nativeProofs=proofs;

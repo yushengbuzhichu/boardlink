@@ -6,13 +6,18 @@ import {planIsolation,diagnosticSession} from '/src/diagnosis.mjs';
 import {fixedPlan} from '/src/fixed.mjs';
 import {resilienceReport} from '/src/resilience-report.mjs';
 import {replayOutage} from '/src/resilience.mjs';
+import {assessKeying,adoptKeying} from '/src/keying.mjs';
 import {assessBus} from '/src/rs485-review.mjs';
 import {assessPower} from '/src/power-review.mjs';
 let session;
 self.onmessage=({data:{key,op,system,config,id,readings,hypothesis}})=>{
   try {
     let value;
-    if(op==='rs485')value=assessBus(system,config);
+    if(op==='keying'){
+      const r=assessKeying(system,config.profile,{models:config.models,limit:16});
+      value=config.choice?adoptKeying(r,config.choice):r;
+    }
+    else if(op==='rs485')value=assessBus(system,config);
     else if(op==='power')value=assessPower(system,config.profile,config.options);
     else if(op==='resilience')value=resilienceReport(system,config);
     else if(op==='outage')value=replayOutage(system,config.from,config.to,config.kind,config.objects);
