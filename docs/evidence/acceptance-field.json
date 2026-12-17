@@ -1,0 +1,933 @@
+{
+  "format": "boardlink-acceptance/1",
+  "release": "1.0.0",
+  "createdAt": "2026-12-17T23:13:19.255Z",
+  "node": "24.16.0",
+  "live": true,
+  "full": true,
+  "planned": [
+    "T01",
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "B01",
+    "B02",
+    "B03",
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "P01",
+    "F01",
+    "F02",
+    "F03",
+    "K01",
+    "K02",
+    "L01",
+    "L02",
+    "L03",
+    "G01",
+    "G02",
+    "G03",
+    "G04"
+  ],
+  "items": [
+    {
+      "id": "T01",
+      "name": "项目自动化测试",
+      "expected": "全部通过，无跳过",
+      "observed": "201 / 201 通过",
+      "details": {
+        "passed": 201,
+        "tests": 201
+      },
+      "passed": true
+    },
+    {
+      "id": "C01",
+      "name": "正常直连",
+      "expected": "四芯全部通过，退出 0",
+      "observed": "已接 4 芯，冲突 0，待确认 0，导出 4 行接线",
+      "details": {
+        "exit": 0,
+        "ends": [],
+        "rules": []
+      },
+      "passed": true
+    },
+    {
+      "id": "C02",
+      "name": "反接",
+      "expected": "异常位置 1、2、3、4，退出 2",
+      "observed": "已接 4 芯，冲突 4，待确认 0",
+      "details": {
+        "exit": 2,
+        "ends": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "rules": [
+          "POWER_GROUND",
+          "TX_TX",
+          "RX_RX",
+          "POWER_GROUND"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "C03",
+      "name": "串口同向",
+      "expected": "异常位置 2、3，退出 2",
+      "observed": "已接 4 芯，冲突 2，待确认 0",
+      "details": {
+        "exit": 2,
+        "ends": [
+          "2",
+          "3"
+        ],
+        "rules": [
+          "TX_TX",
+          "RX_RX"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "C04",
+      "name": "驱动改版",
+      "expected": "异常位置 1、2，退出 2",
+      "observed": "已接 4 芯，冲突 2，待确认 0，改为 2134 后全部通过",
+      "details": {
+        "exit": 2,
+        "ends": [
+          "1",
+          "2"
+        ],
+        "rules": [
+          "POWER_SIGNAL",
+          "POWER_SIGNAL"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "C05",
+      "name": "缺少输入范围",
+      "expected": "异常位置 1，退出 3",
+      "observed": "已接 4 芯，冲突 0，待确认 1，补充 4.75–5.25 V 后通过",
+      "details": {
+        "exit": 3,
+        "ends": [
+          "1"
+        ],
+        "rules": [
+          "INPUT_VOLTAGE_UNKNOWN"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "B01",
+      "name": "电压越界",
+      "expected": "异常位置 1，退出 2",
+      "observed": "已接 4 芯，冲突 1，待确认 0",
+      "details": {
+        "exit": 2,
+        "ends": [
+          "1"
+        ],
+        "rules": [
+          "VOLTAGE_RANGE"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "B02",
+      "name": "必接地线缺失",
+      "expected": "异常位置 4、b:4，退出 2",
+      "observed": "已接 3 芯，冲突 2，待确认 0",
+      "details": {
+        "exit": 2,
+        "ends": [
+          "4",
+          "b:4"
+        ],
+        "rules": [
+          "REQUIRED_OPEN",
+          "REQUIRED_OPEN"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "B03",
+      "name": "本次专业版直读",
+      "expected": "C03 逐针结果一致、两份工程未变",
+      "observed": "2 份输入摘要与回读一致，已关闭本次会话",
+      "details": {
+        "mode": "live",
+        "sha256": {
+          "controller": "3d8cd1fb352659e091d1f435ec1d918909509489c28d4678059a97268c056924",
+          "driver-v1": "73754a304ce795dbc5700589ee4308048fd728d52f1c9be6245a37934b51a672"
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "S01",
+      "name": "四板装配换序",
+      "expected": "720 种中 2 种可行，最少移动 4 端",
+      "observed": "冲突 3 → 0，最少移动 4 端",
+      "details": {},
+      "passed": true
+    },
+    {
+      "id": "S02",
+      "name": "变体与测点",
+      "expected": "72 个变体，126 种状态可区分",
+      "observed": "71 个冲突、1 个等效，184 次测量，最小距离 3",
+      "details": {},
+      "passed": true
+    },
+    {
+      "id": "S03",
+      "name": "断芯与整束失效",
+      "expected": "新增回线后单芯冗余提高，仍共用 H1、H2",
+      "observed": "最少断芯 1 → 2，3,072 组独立核验一致",
+      "details": {
+        "graphs": 1024,
+        "groupings": 3,
+        "cases": 3072,
+        "partitions": 24576,
+        "open": 450,
+        "survivesOneCoreButNotOneBundle": 272,
+        "maximumCores": 4,
+        "matched": true
+      },
+      "passed": true
+    },
+    {
+      "id": "S04",
+      "name": "机械异键与自动布线",
+      "expected": "214356，12 个电气焊盘和 2 个非金属化孔",
+      "observed": "51 段铜线、3 个过孔，定位孔距铜 16.4178 mil",
+      "details": {
+        "mode": "file",
+        "code": "2F56CB32",
+        "metrics": {
+          "nets": 6,
+          "segments": 51,
+          "vias": 3,
+          "lengthMm": 197.055,
+          "widthMm": 40.132,
+          "heightMm": 32.766
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "P01",
+      "name": "九芯回地与供电",
+      "expected": "至少换 3 芯，指定 5 个工况达标",
+      "observed": "正常及指定 4 个单断通过，最差裕量 +10.60 mV",
+      "details": {
+        "changes": [
+          "H1:1",
+          "H2:1",
+          "H2:2"
+        ],
+        "watch": [
+          "H1:2",
+          "H1:9",
+          "H2:2",
+          "H2:6"
+        ],
+        "marginMv": 10.6,
+        "additionalOpen": [
+          "H1:1",
+          "H1:8",
+          "H2:1",
+          "H3:1",
+          "H3:2",
+          "H3:5"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "F01",
+      "name": "两段反接与单断欠压",
+      "expected": "找出中间反向，封胶时不得签发改线工单",
+      "observed": "移动 4 个触点后同向。降压工况 8 个指定单断均欠压",
+      "details": {
+        "original": [
+          "straight",
+          "reversed",
+          "straight"
+        ],
+        "after": [
+          "straight",
+          "straight",
+          "straight"
+        ],
+        "moves": 4,
+        "sealed": "conflict",
+        "sagWorstMv": -72.59
+      },
+      "passed": true
+    },
+    {
+      "id": "F02",
+      "name": "断电测阻定位",
+      "expected": "模拟测阻由两种缩至一种，拒绝无法同时成立的读数",
+      "observed": "20 种装法中 187 / 190 对可分，联合排除 1 种",
+      "details": {
+        "source": "simulation",
+        "first": [
+          "2,0,0",
+          "1,1,0"
+        ],
+        "second": [
+          "1,1,0"
+        ],
+        "excluded": [
+          "1,0,1"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "F03",
+      "name": "返工回填与复测",
+      "expected": "原装旧表须拒收，矛盾复测暂停签发",
+      "observed": "返工表匹配，旧表拒收，异常复测未出工单",
+      "details": {
+        "source": "simulation",
+        "original": "BLR-32eb09438eea591a8e1b949f22ee98ab570bf5adebb382b53d4793ed2e8c309b",
+        "retested": "BLR-68ce8fed5eb3c55154cd24e07a313bb8d2f26761e51293c93079fa1679435e74"
+      },
+      "passed": true
+    },
+    {
+      "id": "K01",
+      "name": "共地面板错座",
+      "expected": "电气预期通过，逐项重放 6 次单插和 3 次互换",
+      "observed": "6 项首要风险为短路，3 项电压越界。换 4 件后阻挡 6 个方向",
+      "details": {
+        "source": "declarations",
+        "path": [
+          "SUP/P1.1",
+          "PANEL/J3.1",
+          "PANEL/J2.2",
+          "SUP/P2.2"
+        ],
+        "leads": [
+          "VOLTAGE_RANGE",
+          "POWER_SHORT",
+          "VOLTAGE_RANGE",
+          "POWER_SHORT",
+          "POWER_SHORT",
+          "POWER_SHORT",
+          "VOLTAGE_RANGE",
+          "POWER_SHORT",
+          "POWER_SHORT"
+        ],
+        "changes": [
+          {
+            "port": "PANEL/J2",
+            "plug": "L2:B",
+            "oldModel": "B02B-PSILE-A1",
+            "newModel": "B02B-PSIY-B1",
+            "oldHousing": "PSIP-02V-LE-A",
+            "newHousing": "PSIP-02V-Y-B",
+            "boardChange": true,
+            "plugChange": true,
+            "cost": 2,
+            "parts": 2
+          },
+          {
+            "port": "PANEL/J3",
+            "plug": "L3:B",
+            "oldModel": "B02B-PSILE-A1",
+            "newModel": "B02B-PSIR-C1",
+            "oldHousing": "PSIP-02V-LE-A",
+            "newHousing": "PSIP-02V-R-C",
+            "boardChange": true,
+            "plugChange": true,
+            "cost": 2,
+            "parts": 2
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "K02",
+      "name": "检修范围与机械键",
+      "expected": "三只同台换 2 件，四只同台至少隔离 1 对",
+      "observed": "三只同台有唯一方案，四只同台有 4 种并列，固定线壳仍需隔离",
+      "details": {
+        "edits": [
+          {
+            "port": "LINE/J2",
+            "plug": "W2:A",
+            "oldModel": "B06B-BNIMK-B-1",
+            "newModel": "B06B-BNIEK-C-1",
+            "oldHousing": "BNIRP-06V-B-M",
+            "newHousing": "BNIRP-06V-C-E",
+            "boardChange": true,
+            "plugChange": true,
+            "cost": 2,
+            "parts": 2
+          }
+        ],
+        "service": {
+          "seats": 4,
+          "excluded": 0,
+          "reachable": 6,
+          "blocked": 6,
+          "risks": 0,
+          "unknown": 0,
+          "riskPairs": 0,
+          "events": 0,
+          "replayed": 0
+        },
+        "bench": {
+          "pairs": 1,
+          "count": "4"
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "L01",
+      "name": "本次专业版出板",
+      "expected": "5 份输入与生成工程来源可追，两项 DRC 为 0",
+      "observed": "原装 3 项冲突 → 0，待确认 0，12 个电气焊盘和 2 个定位孔",
+      "details": {
+        "code": "2F56CB32",
+        "projectSha256": "4e353c8f49556156184ea6250825717452713a43bdf8e030152a6aac20dad624",
+        "editor": "4.1.128",
+        "checks": {
+          "schematic": {
+            "count": 0,
+            "passed": true
+          },
+          "pcb": {
+            "count": 0,
+            "passed": true
+          }
+        },
+        "sourceSha256": {
+          "control-8": "009593d8523c8c6fbbde190bd66cd992e8a6ccd33e443219269f5110e5e8ad3a",
+          "hub-3": "309ec00cb1a1a944c2c9b1451d592b41ac58ac6c2c04bf4f1d63a9cd4b6d83df",
+          "motor-v2": "432d69ee1da47b471ec07e16fd40b0145934305469f44890df2494e14bc0a374",
+          "sense-5": "2896b187e60bfcc011041604c53bbb3b3a8788a59851d1e3644590d37e38bdaa",
+          "motor-v1": "332958a3ff69ddb3bff37c319ad8c09a6c61f0b952703d4597e0f91ec9811ccb"
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "L02",
+      "name": "本次专业版换键",
+      "expected": "读取三份原装工程，改版中间站并核对两侧网表",
+      "observed": "J2 由 B 换 C，两项 DRC 为 0。115 焊盘、213 段走线、6 个过孔几何不变",
+      "details": {
+        "before": {
+          "CTRL": "6cad7531cddc6e8461f5b7b7a6aa2e43a22002a272ee87c293fa1c692b332c6e",
+          "LINE": "4d8e392fbabb2c7a7649aac2a52aa322188e7a371ba023a306d9aa46814a9aa8",
+          "END": "d9344a14e7234056f408a6c9202150b7d0828e91e7e77e86f559c0099db80424"
+        },
+        "board": {
+          "station": "LINE",
+          "kind": "relay",
+          "entry": "eda/relay/BL-field-relay-keys-AC.eprj3",
+          "proof": {
+            "changed": [
+              {
+                "ref": "J2",
+                "from": "B06B-BNIMK-B-1",
+                "to": "B06B-BNIEK-C-1",
+                "fromHousing": "BNIRP-06V-B-M",
+                "toHousing": "BNIRP-06V-C-E"
+              }
+            ],
+            "components": 29,
+            "pads": 115,
+            "segments": 213,
+            "vias": 6,
+            "networks": 33,
+            "geometryUnchanged": true
+          },
+          "drc": {
+            "schematic": {
+              "count": 0,
+              "passed": true
+            },
+            "pcb": {
+              "count": 0,
+              "passed": true
+            }
+          },
+          "sha256": "567f71ad2f23e73f936e85df1d4e504afa5ed8e3b94348b68690cc6f022638dd",
+          "editor": "4.1.128",
+          "schematic": "evidence/relay-schematic.png",
+          "pcb": "evidence/relay-pcb.png"
+        },
+        "unchanged": {
+          "system": true,
+          "power": true,
+          "meter": true
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "L03",
+      "name": "独立重开交付工程",
+      "expected": "三份新绑定均与本次文件摘要相符，复算无需再换件",
+      "observed": "三站均可重读，6 个可达错误方向均由异键阻挡",
+      "details": {
+        "sources": {
+          "CTRL": "6cad7531cddc6e8461f5b7b7a6aa2e43a22002a272ee87c293fa1c692b332c6e",
+          "LINE": "567f71ad2f23e73f936e85df1d4e504afa5ed8e3b94348b68690cc6f022638dd",
+          "END": "d9344a14e7234056f408a6c9202150b7d0828e91e7e77e86f559c0099db80424"
+        },
+        "counts": {
+          "seats": 4,
+          "excluded": 0,
+          "reachable": 6,
+          "blocked": 6,
+          "risks": 0,
+          "unknown": 0,
+          "riskPairs": 0,
+          "events": 0,
+          "replayed": 0
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "G01",
+      "name": "端子几何",
+      "expected": "26,344 组，逐针比对",
+      "observed": "通过 26344 组，带定位孔 12504 组",
+      "details": {
+        "scope": "offline copper and connector geometry",
+        "widthsMil": [
+          12,
+          28
+        ],
+        "checked": 26344,
+        "results": [
+          {
+            "pins": 2,
+            "families": 14,
+            "pairs": 196,
+            "orientations": 4,
+            "orders": 2,
+            "checked": 3136,
+            "minGapMil": 26.7715,
+            "withBore": 2352,
+            "minBoreGapMil": 16.4595,
+            "maxPositionErrorMm": 0.00000937
+          },
+          {
+            "pins": 3,
+            "families": 14,
+            "pairs": 196,
+            "orientations": 4,
+            "orders": 3,
+            "checked": 4704,
+            "minGapMil": 19,
+            "withBore": 3528,
+            "minBoreGapMil": 16.449,
+            "maxPositionErrorMm": 0.00000996
+          },
+          {
+            "pins": 4,
+            "families": 11,
+            "pairs": 121,
+            "orientations": 4,
+            "orders": 3,
+            "checked": 2904,
+            "minGapMil": 19,
+            "withBore": 1728,
+            "minBoreGapMil": 23.1399,
+            "maxPositionErrorMm": 0.00000937
+          },
+          {
+            "pins": 5,
+            "families": 8,
+            "pairs": 64,
+            "orientations": 4,
+            "orders": 3,
+            "checked": 1536,
+            "minGapMil": 16,
+            "withBore": 360,
+            "minBoreGapMil": 22.5448,
+            "maxPositionErrorMm": 0.00001211
+          },
+          {
+            "pins": 6,
+            "families": 11,
+            "pairs": 121,
+            "orientations": 4,
+            "orders": 3,
+            "checked": 2904,
+            "minGapMil": 16,
+            "withBore": 1728,
+            "minBoreGapMil": 16.4178,
+            "maxPositionErrorMm": 0.0000123
+          },
+          {
+            "pins": 7,
+            "families": 8,
+            "pairs": 64,
+            "orientations": 4,
+            "orders": 3,
+            "checked": 1536,
+            "minGapMil": 16,
+            "withBore": 360,
+            "minBoreGapMil": 21.2892,
+            "maxPositionErrorMm": 0.00001211
+          },
+          {
+            "pins": 8,
+            "families": 8,
+            "pairs": 64,
+            "orientations": 4,
+            "orders": 3,
+            "checked": 1536,
+            "minGapMil": 16,
+            "withBore": 360,
+            "minBoreGapMil": 20.7397,
+            "maxPositionErrorMm": 0.0000123
+          },
+          {
+            "pins": 9,
+            "families": 8,
+            "pairs": 64,
+            "orientations": 4,
+            "orders": 3,
+            "checked": 1536,
+            "minGapMil": 16,
+            "withBore": 360,
+            "minBoreGapMil": 20.2092,
+            "maxPositionErrorMm": 0.00001211
+          },
+          {
+            "pins": 10,
+            "families": 8,
+            "pairs": 64,
+            "orientations": 4,
+            "orders": 3,
+            "checked": 1536,
+            "minGapMil": 16,
+            "withBore": 360,
+            "minBoreGapMil": 19.6974,
+            "maxPositionErrorMm": 0.0000123
+          },
+          {
+            "pins": 11,
+            "families": 6,
+            "pairs": 36,
+            "orientations": 4,
+            "orders": 3,
+            "checked": 864,
+            "minGapMil": 16,
+            "withBore": 264,
+            "minBoreGapMil": 19.0576,
+            "maxPositionErrorMm": 0.00000996
+          },
+          {
+            "pins": 12,
+            "families": 7,
+            "pairs": 49,
+            "orientations": 4,
+            "orders": 3,
+            "checked": 1176,
+            "minGapMil": 16,
+            "withBore": 312,
+            "minBoreGapMil": 18.5781,
+            "maxPositionErrorMm": 0.0000123
+          },
+          {
+            "pins": 13,
+            "families": 6,
+            "pairs": 36,
+            "orientations": 4,
+            "orders": 3,
+            "checked": 864,
+            "minGapMil": 16,
+            "withBore": 264,
+            "minBoreGapMil": 18.1188,
+            "maxPositionErrorMm": 0.00001172
+          },
+          {
+            "pins": 14,
+            "families": 6,
+            "pairs": 36,
+            "orientations": 4,
+            "orders": 3,
+            "checked": 864,
+            "minGapMil": 16,
+            "withBore": 264,
+            "minBoreGapMil": 17.6817,
+            "maxPositionErrorMm": 0.0000123
+          },
+          {
+            "pins": 15,
+            "families": 6,
+            "pairs": 36,
+            "orientations": 4,
+            "orders": 3,
+            "checked": 864,
+            "minGapMil": 16,
+            "withBore": 264,
+            "minBoreGapMil": 17.2666,
+            "maxPositionErrorMm": 0.00001172
+          },
+          {
+            "pins": 16,
+            "families": 4,
+            "pairs": 16,
+            "orientations": 4,
+            "orders": 3,
+            "checked": 384,
+            "minGapMil": 16,
+            "withBore": 0,
+            "minBoreGapMil": null,
+            "maxPositionErrorMm": 0.0000123
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "G02",
+      "name": "自动布线",
+      "expected": "两档线宽，46,232 种排列及 8,000 组压力样例",
+      "observed": "共 54232 组通过",
+      "details": {
+        "scope": "geometric verification only",
+        "widthsMil": [
+          28,
+          12
+        ],
+        "exhaustive": 46232,
+        "stress": 8000,
+        "rows": [
+          {
+            "pins": 2,
+            "set": "all",
+            "cases": 2,
+            "noVias": 2,
+            "maxVias": 0,
+            "minGapMil": 40,
+            "oldVias": 0,
+            "newVias": 0,
+            "matchedBound": 2
+          },
+          {
+            "pins": 3,
+            "set": "all",
+            "cases": 6,
+            "noVias": 5,
+            "maxVias": 1,
+            "minGapMil": 19,
+            "oldVias": 4,
+            "newVias": 1,
+            "matchedBound": 6
+          },
+          {
+            "pins": 4,
+            "set": "all",
+            "cases": 24,
+            "noVias": 14,
+            "maxVias": 3,
+            "minGapMil": 19,
+            "oldVias": 60,
+            "newVias": 20,
+            "matchedBound": 24
+          },
+          {
+            "pins": 5,
+            "set": "all",
+            "cases": 120,
+            "noVias": 42,
+            "maxVias": 6,
+            "minGapMil": 16,
+            "oldVias": 616,
+            "newVias": 231,
+            "matchedBound": 116
+          },
+          {
+            "pins": 6,
+            "set": "all",
+            "cases": 720,
+            "noVias": 132,
+            "maxVias": 8,
+            "minGapMil": 16,
+            "oldVias": 5768,
+            "newVias": 2398,
+            "matchedBound": 611
+          },
+          {
+            "pins": 7,
+            "set": "all",
+            "cases": 5040,
+            "noVias": 429,
+            "maxVias": 10,
+            "minGapMil": 16,
+            "oldVias": 54268,
+            "newVias": 24561,
+            "matchedBound": 3384
+          },
+          {
+            "pins": 8,
+            "set": "all",
+            "cases": 40320,
+            "noVias": 1430,
+            "maxVias": 12,
+            "minGapMil": 16,
+            "oldVias": 535608,
+            "newVias": 260129,
+            "matchedBound": 19698
+          },
+          {
+            "pins": 9,
+            "set": "stress",
+            "cases": 1000,
+            "noVias": 17,
+            "maxVias": 13,
+            "minGapMil": 16,
+            "oldVias": 15540,
+            "newVias": 7995,
+            "matchedBound": 329
+          },
+          {
+            "pins": 10,
+            "set": "stress",
+            "cases": 1000,
+            "noVias": 7,
+            "maxVias": 14,
+            "minGapMil": 16,
+            "oldVias": 17766,
+            "newVias": 9622,
+            "matchedBound": 213
+          },
+          {
+            "pins": 11,
+            "set": "stress",
+            "cases": 1000,
+            "noVias": 3,
+            "maxVias": 17,
+            "minGapMil": 16,
+            "oldVias": 19768,
+            "newVias": 11139,
+            "matchedBound": 154
+          },
+          {
+            "pins": 12,
+            "set": "stress",
+            "cases": 1000,
+            "noVias": 1,
+            "maxVias": 18,
+            "minGapMil": 16,
+            "oldVias": 21968,
+            "newVias": 12883,
+            "matchedBound": 98
+          },
+          {
+            "pins": 13,
+            "set": "stress",
+            "cases": 1000,
+            "noVias": 1,
+            "maxVias": 19,
+            "minGapMil": 16,
+            "oldVias": 23794,
+            "newVias": 14367,
+            "matchedBound": 58
+          },
+          {
+            "pins": 14,
+            "set": "stress",
+            "cases": 1000,
+            "noVias": 1,
+            "maxVias": 21,
+            "minGapMil": 16,
+            "oldVias": 25852,
+            "newVias": 16051,
+            "matchedBound": 34
+          },
+          {
+            "pins": 15,
+            "set": "stress",
+            "cases": 1000,
+            "noVias": 1,
+            "maxVias": 23,
+            "minGapMil": 16,
+            "oldVias": 27936,
+            "newVias": 17756,
+            "matchedBound": 35
+          },
+          {
+            "pins": 16,
+            "set": "stress",
+            "cases": 1000,
+            "noVias": 1,
+            "maxVias": 25,
+            "minGapMil": 16,
+            "oldVias": 29938,
+            "newVias": 19302,
+            "matchedBound": 20
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "G03",
+      "name": "双端换针穷举",
+      "expected": "两端分别排列，独立核对最少移动与并列情况",
+      "observed": "240 组，共 74,704,896 种组合一致",
+      "details": {
+        "seed": 12485,
+        "cases": 240,
+        "checked": 74704896,
+        "feasible": 65459,
+        "blocked": 70,
+        "ties": 13,
+        "matched": true
+      },
+      "passed": true
+    },
+    {
+      "id": "G04",
+      "name": "多座键位穷举",
+      "expected": "逐个核对最少残留座对、成本、换件数与并列数",
+      "observed": "1,400 组、1,780,361 种分配一致，含 283 组并列解",
+      "details": {
+        "seed": 485031,
+        "cases": 1400,
+        "assignments": 1780361,
+        "tied": 283,
+        "separationNeeded": 590,
+        "zeroRisk": 810,
+        "maxWidth": 8,
+        "matched": true
+      },
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "durationMs": 483876
+}

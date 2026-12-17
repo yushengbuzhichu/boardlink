@@ -15,10 +15,11 @@ import {fixedPlan} from '../src/fixed.mjs';
 import {resilienceReport} from '../src/resilience-report.mjs';
 import {designInputs} from '../src/design-io.mjs';
 import {matingReview} from '../src/connectors.mjs';
+import {fieldChecks,fieldFullChecks,fieldLiveChecks,fieldAcceptance,liveFieldAcceptance,fullFieldAcceptance} from './verify-field.mjs';
 
 const {values:opts}=parseArgs({options:{native:{type:'boolean'},full:{type:'boolean'},out:{type:'string'},help:{type:'boolean'}}});
 if(opts.help){
-  console.log('node scripts/verify.mjs [--full] [--native] [--out 新目录]\n默认离线复测。--full 增加几何遍历，--native 重读专业版工程并新建出板样例。');
+  console.log('node scripts/verify.mjs [--full] [--native] [--out 新目录]\n默认离线复测。--full 增加几何遍历和独立穷举，--native 实读专业版工程并生成转接板、异键中间站，再按交付清单回读。');
   process.exit(0);
 }
 const live=Boolean(opts.native),full=Boolean(opts.full),start=Date.now();
@@ -29,7 +30,7 @@ if(dir)try{await mkdir(dirname(dir),{recursive:true});await mkdir(dir);}catch(e)
   process.exit(1);
 }
 const planned=['T01','C01','C02','C03','C04','C05','B01','B02','B03','S01','S02','S03','S04',
-  ...(live?['L01']:[]),...(full?['G01','G02']:[])];
+  ...fieldChecks,...(live?['L01',...fieldLiveChecks]:[]),...(full?['G01','G02',...fieldFullChecks]:[])];
 const run={format:'boardlink-acceptance/1',release:RELEASE,createdAt:new Date(start).toISOString(),
   node:process.versions.node,live,full,planned,items:[],passed:false};
 const log=(id,name,expected,observed,details={})=>{
@@ -129,6 +130,7 @@ async function acceptance(){
   log('S04','机械异键与自动布线','214356，12 个电气焊盘和 2 个非金属化孔',
     g.layout.metrics.segments+' 段铜线、'+g.layout.metrics.vias+' 个过孔，定位孔距铜 '+g.written.process.holeToCopperMil+' mil',
     {mode:'file',code:g.code,metrics:g.layout.metrics});
+  await fieldAcceptance({cli,log});
   if(live){
     console.log('正在通过专业版实读四板和比较基准，生成 BNI A/B 转接板并回读…');
     const r=cli(0,'design','sealed','--harness','H2','--native','--trace','28','--j51','bni-a','--j52','bni-b:bottom',
@@ -143,6 +145,7 @@ async function acceptance(){
     log('L01','本次专业版出板','5 份输入与生成工程来源可追，两项 DRC 为 0','原装 3 项冲突 → 0，待确认 0，12 个电气焊盘和 2 个定位孔',
       {code:r.code,projectSha256:r.projectSha256,editor:r.native.editor,checks:r.checks,
         sourceSha256:Object.fromEntries(Object.entries(r.sourceProofs).map(([k,p])=>[k,p.before.sha256]))});
+    await liveFieldAcceptance({cli,log,dir});
   }
   if(full){
     console.log('正在复核 2–16 芯的端子组合和两档走线宽度…');
@@ -154,6 +157,7 @@ async function acceptance(){
     const geometry=JSON.parse(node(['scripts/verify-layout.mjs']));
     assert.equal(geometry.exhaustive,46232);assert.equal(geometry.stress,8000);
     log('G02','自动布线','两档线宽，46,232 种排列及 8,000 组压力样例','共 '+(geometry.exhaustive+geometry.stress)+' 组通过',geometry);
+    fullFieldAcceptance({node,log});
   }
 }
 function html(){
@@ -167,11 +171,11 @@ function html(){
   @page{size:A4;margin:13mm}@media print{body{font-size:9pt;margin:0;padding:0}th,td{padding:5px}h1{font-size:16pt}}</style>
   <body><header>BOARDLINK　/　板间通　　软件验收</header><h1>本次验收　${run.items.length} / ${planned.length} 项符合预期</h1><b>${run.passed?'所选检查全部通过':'验收未完成或有失败，不能按通过采用'}</b>
   ${run.stoppedAt?'<p>中止于 '+E(run.stoppedAt)+'。请查看运行终端的错误信息，其余项目未完成。</p>':''}
-  <p>${E(run.createdAt)}　·　Node.js ${E(run.node)}　·　${live?'专业版直读模式':'离线复测，未连接专业版'}　·　${full?'含几何遍历':'常规检查'}</p>
+  <p>${E(run.createdAt)}　·　Node.js ${E(run.node)}　·　${live?'专业版直读模式':'离线复测，未连接专业版'}　·　${full?'含几何与独立穷举':'常规检查'}</p>
   <table><thead><tr><th>编号</th><th>复核项</th><th>预期</th><th>本次结果</th><th>判断</th></tr></thead><tbody>
   ${run.items.map(v=>`<tr><td>${v.id}</td><td>${E(v.name)}</td><td>${E(v.expected)}</td><td>${E(v.observed)}</td><td>符合</td></tr>`).join('')}
   </tbody></table><p>“符合”指软件输出与预期相同，包括正确拦截的冲突案例。仅模拟电气规则与几何，不代表打样或上电验证。</p>
-  <p><a href="acceptance.json">详细记录</a>${run.items.some(t=>t.id==='L01')?'　<a href="adapter/index.html">本次原生出板与双 DRC</a>':''}</p></body></html>`;
+  <p><a href="acceptance.json">详细记录</a>${run.items.some(t=>t.id==='L01')?'　<a href="adapter/index.html">本次原生出板与双 DRC</a>':''}${run.items.some(t=>t.id==='L02')?'　<a href="keys/index.html">本次三站换键与实读</a>':''}</p></body></html>`;
 }
 try{
   console.log('板间通验收　'+(live?'专业版实读':'离线')+'　'+(full?'完整':'常规'));
