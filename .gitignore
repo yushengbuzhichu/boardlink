@@ -1,0 +1,9 @@
+node_modules/
+.work/
+.cache/
+reports/
+*.log
+*.local.*
+.env*
+.DS_Store
+Thumbs.db
