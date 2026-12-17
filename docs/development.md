@@ -112,6 +112,14 @@ node scripts/verify-adapter.mjs reports/adapter-live-01/report.json
 
 两次完整运行均符合 16 项预期，第二次增加 C01 四行导出的核对、五份输入的明确标识和摘要，以及报告中止位置。检查了成功与中止报告在 360–1440 像素宽度下的显示。完整报告打印为一页 A4，链接可进入原生出板及两张画布。参见[验收记录](acceptance.md)。
 
+## 给连通性结论加上负载条件
+
+双回地的绕行路径存在，电流却要重新分配。[直流内核](https://github.com/yushengbuzhichu/boardlink/commit/92d17e4)用每个负载的独立贡献计算极值。另用 Python 有理数、支路方程和全部负载角点复算。240 张网络中共有 332 条支路的最大绝对电流出现在部分负载工作时。这说明只看全负载会漏报。
+
+[绑定真实针号](https://github.com/yushengbuzhichu/boardlink/commit/ad19f9c)后发现，八芯版即使总电流余量为正，回流仍然可能造成欠压。[备料搜索](https://github.com/yushengbuzhichu/boardlink/commit/1646d28)增加了两端压接件过滤、原限流与锁定约束。用独立串并联公式遍历六根线芯的 64 个更换子集，对比不同储备要求和锁定状态。最少三根的结论只适用于给定候选与参数。
+
+[命令行](https://github.com/yushengbuzhichu/boardlink/commit/a86b23b)与[工作台](https://github.com/yushengbuzhichu/boardlink/commit/2ce1439)分别读取独立的专业版工程副本。复核了四板网表摘要、原文件未变和会话关闭，网页导出的换线、正常和断芯结果与命令行一致。浏览器调试时发现参数表单有一处字符串嵌套错误，因此增加了所有工作台模块的语法与依赖检查。用五种页面状态、21 种窗口宽度核对显示，再用[两米阀组](../examples/field/valve.md)验证非样例板和字母针号。参见[工况、实读数据与未覆盖条件](power.md)。
+
 ## 复核开发轨迹
 
 ```sh

@@ -2,7 +2,7 @@
 
 现场维护时，线束供应商给了一份不同的导体直流电阻上限。先在两块板共用的工况上比较两种线材。这里用独立的演示参数，未接实物，未引用特定阀的规格。设备名是中文，端子使用 A01、X 和 R，线芯编号为 V、G。
 
-从仓库根目录运行以下两条命令，也可以在工作台的「线束供电」导入[整机清单](valve-system.json)和任一份工况。
+从仓库根目录运行以下两条命令，也可以在「整机检查」导入[整机清单](valve-system.json)，进入「供电复核」并选择当前装配，再用「供电配置」载入任一份工况。
 
 ```sh
 node bin/boardlink.mjs power examples/field/valve-system.json --profile examples/field/valve-nominal.json --scan

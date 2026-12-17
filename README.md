@@ -59,6 +59,18 @@ node bin/boardlink.mjs resilience redundant --from CTRL/J10.2 --to DRV/J30.2 --b
 
 上述命令按容错条件依次返回 2、0、2。
 
+## 连通以后，电压还够吗
+
+八芯版的 5 V 电源还有 90 mA 余量，驱动板在示例负载下却欠压 8.22 mV。九芯版多了一根地线，正常运行合格，断掉任一条指定回地仍会欠压。「供电复核」按两端压接件和备料搜索换芯方案，换三根后再算正常与四个单断工况。最差电压裕量为 10.60 mV。输入取自专业版网表与演示工况，未进行实物测量。
+
+```sh
+node bin/boardlink.mjs power redundant --profile examples/system/power/rover.json --watch H1:2,H1:9,H2:2,H2:6 --stock examples/system/power/stock.json --scan --fix --out reports/rover-power
+```
+
+查看[供电复核方法与两版实读证据](docs/power.md)，或试用另一套[两米阀组支线](examples/field/valve.md)。
+
+![九芯版换线后复查驱动板电压和回地压降](docs/evidence/power-after.png)
+
 ## 从故障到修复
 
 可以退针时，生成[逐步改线工单与回填复测表](docs/repair.md)。线束已封胶时，在「整机检查」选择 V2 封胶小车与 H2，打开[自动生成转接板与布线](docs/routing.md)。预览每条线路后，新建独立的嘉立创工程，用客户端读取原理图和 PCB 两份网表、检查两项 DRC，再把转接板接回原装配复算。示例中原线束保留，3 项冲突降至 0 项。

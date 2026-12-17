@@ -1,0 +1,14 @@
+{
+  "method": "exact branch KCL/KVL and all load corners",
+  "seed": 7122026,
+  "cases": 240,
+  "corners": 2976,
+  "greaterPeakThanFullLoad": 332,
+  "checks": 20995,
+  "maximumAbsoluteError": {
+    "mW": 9.833911462919787e-12,
+    "mA": 1.750777300912887e-11,
+    "mV": 6.934897101018578e-12
+  },
+  "matched": true
+}

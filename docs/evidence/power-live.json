@@ -1,0 +1,817 @@
+{
+  "format": "boardlink-power-replay/1",
+  "scope": "Original example netlists read via JLCEDA Pro CLI. Electrical parameters are illustrative assumptions. No hardware measurement.",
+  "report": [
+    {
+      "variant": "v1",
+      "sources": {
+        "control-8": {
+          "editor": "4.1.128",
+          "sha256": "009593d8523c8c6fbbde190bd66cd992e8a6ccd33e443219269f5110e5e8ad3a",
+          "offlineMatch": true,
+          "sourceUnchanged": true,
+          "sessionClosed": true
+        },
+        "hub-3": {
+          "editor": "4.1.128",
+          "sha256": "309ec00cb1a1a944c2c9b1451d592b41ac58ac6c2c04bf4f1d63a9cd4b6d83df",
+          "offlineMatch": true,
+          "sourceUnchanged": true,
+          "sessionClosed": true
+        },
+        "motor-v1": {
+          "editor": "4.1.128",
+          "sha256": "332958a3ff69ddb3bff37c319ad8c09a6c61f0b952703d4597e0f91ec9811ccb",
+          "offlineMatch": true,
+          "sourceUnchanged": true,
+          "sessionClosed": true
+        },
+        "sense-5": {
+          "editor": "4.1.128",
+          "sha256": "2896b187e60bfcc011041604c53bbb3b3a8788a59851d1e3644590d37e38bdaa",
+          "offlineMatch": true,
+          "sourceUnchanged": true,
+          "sessionClosed": true
+        }
+      },
+      "offlineRecalculationMatched": true,
+      "profileSource": "examples/system/power/rover.json",
+      "watch": [],
+      "result": {
+        "status": "conflict",
+        "nominal": {
+          "state": "solved",
+          "status": "conflict",
+          "weakest": "DRV/J30.1",
+          "marginMv": -8.224425672000102,
+          "lowV": 4.741775574328,
+          "logicMv": [
+            11.059687656000087,
+            11.05968765600003
+          ],
+          "lossMw": 86.12052673243996,
+          "audit": {
+            "nodes": 11,
+            "islands": 3,
+            "solves": 4,
+            "maxResidualMa": 7.958078640513122e-13,
+            "maxImbalanceMw": 2.842170943040401e-14
+          },
+          "issues": [
+            {
+              "id": "DRV/J30.1",
+              "code": "UNDERVOLTAGE",
+              "marginMv": -8.224425672000102
+            }
+          ]
+        },
+        "trials": [
+          {
+            "id": "H1:1",
+            "required": false,
+            "state": "open",
+            "status": "conflict",
+            "issues": [
+              {
+                "id": "DRV/J30.1",
+                "code": "OPEN_FEED"
+              },
+              {
+                "id": "SEN/J40.1",
+                "code": "OPEN_FEED"
+              }
+            ]
+          },
+          {
+            "id": "H1:2",
+            "required": false,
+            "state": "open",
+            "status": "conflict",
+            "issues": [
+              {
+                "id": "DRV/J30.1",
+                "code": "OPEN_RETURN"
+              },
+              {
+                "id": "SEN/J40.1",
+                "code": "OPEN_RETURN"
+              },
+              {
+                "id": "SEN/J40.5",
+                "code": "OPEN_RETURN"
+              }
+            ]
+          },
+          {
+            "id": "H1:8",
+            "required": false,
+            "state": "open",
+            "status": "conflict",
+            "issues": [
+              {
+                "id": "SEN/J40.5",
+                "code": "OPEN_FEED"
+              }
+            ]
+          },
+          {
+            "id": "H2:1",
+            "required": false,
+            "state": "open",
+            "status": "conflict",
+            "issues": [
+              {
+                "id": "DRV/J30.1",
+                "code": "OPEN_FEED"
+              }
+            ]
+          },
+          {
+            "id": "H2:2",
+            "required": false,
+            "state": "solved",
+            "status": "conflict",
+            "weakest": "DRV/J30.1",
+            "marginMv": -20.103315176000613,
+            "lowV": 4.729896684823999,
+            "logicMv": [
+              -0.8192018479999632,
+              -0.81920184800002
+            ],
+            "lossMw": 93.48543822492005,
+            "audit": {
+              "nodes": 11,
+              "islands": 3,
+              "solves": 4,
+              "maxResidualMa": 5.968558980384842e-13,
+              "maxImbalanceMw": 1.4210854715202004e-14
+            },
+            "issues": [
+              {
+                "id": "DRV/J30.1",
+                "code": "UNDERVOLTAGE",
+                "marginMv": -20.103315176000613
+              },
+              {
+                "id": "CTRL/J10.3 → DRV/J30.3",
+                "code": "LOGIC_HIGH",
+                "marginMv": -0.8192018479999632
+              },
+              {
+                "id": "DRV/J30.4 → CTRL/J10.4",
+                "code": "LOGIC_LOW",
+                "marginMv": -0.81920184800002
+              }
+            ]
+          },
+          {
+            "id": "H2:6",
+            "required": false,
+            "state": "solved",
+            "status": "conflict",
+            "weakest": "DRV/J30.1",
+            "marginMv": -20.103315176000613,
+            "lowV": 4.729896684823999,
+            "logicMv": [
+              -0.8192018479999632,
+              -0.81920184800002
+            ],
+            "lossMw": 93.48543822492005,
+            "audit": {
+              "nodes": 11,
+              "islands": 3,
+              "solves": 4,
+              "maxResidualMa": 5.968558980384842e-13,
+              "maxImbalanceMw": 1.4210854715202004e-14
+            },
+            "issues": [
+              {
+                "id": "DRV/J30.1",
+                "code": "UNDERVOLTAGE",
+                "marginMv": -20.103315176000613
+              },
+              {
+                "id": "CTRL/J10.3 → DRV/J30.3",
+                "code": "LOGIC_HIGH",
+                "marginMv": -0.8192018479999632
+              },
+              {
+                "id": "DRV/J30.4 → CTRL/J10.4",
+                "code": "LOGIC_LOW",
+                "marginMv": -0.81920184800002
+              }
+            ]
+          },
+          {
+            "id": "H3:1",
+            "required": false,
+            "state": "open",
+            "status": "conflict",
+            "issues": [
+              {
+                "id": "SEN/J40.1",
+                "code": "OPEN_FEED"
+              }
+            ]
+          },
+          {
+            "id": "H3:2",
+            "required": false,
+            "state": "open",
+            "status": "conflict",
+            "issues": [
+              {
+                "id": "SEN/J40.1",
+                "code": "OPEN_RETURN"
+              },
+              {
+                "id": "SEN/J40.5",
+                "code": "OPEN_RETURN"
+              }
+            ]
+          },
+          {
+            "id": "H3:5",
+            "required": false,
+            "state": "open",
+            "status": "conflict",
+            "issues": [
+              {
+                "id": "SEN/J40.5",
+                "code": "OPEN_FEED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "variant": "redundant",
+      "sources": {
+        "control-9": {
+          "editor": "4.1.128",
+          "sha256": "addd75a5812cb50cbf2e0006a3dd2fc70fc6a96aabbd023f70efbd4f575600d2",
+          "offlineMatch": true,
+          "sourceUnchanged": true,
+          "sessionClosed": true
+        },
+        "hub-9": {
+          "editor": "4.1.128",
+          "sha256": "19bd2fb9d24b61601d1388946fb752b65f2c7acf0a80d7c0b76d41690b5f1d2e",
+          "offlineMatch": true,
+          "sourceUnchanged": true,
+          "sessionClosed": true
+        },
+        "motor-v1": {
+          "editor": "4.1.128",
+          "sha256": "332958a3ff69ddb3bff37c319ad8c09a6c61f0b952703d4597e0f91ec9811ccb",
+          "offlineMatch": true,
+          "sourceUnchanged": true,
+          "sessionClosed": true
+        },
+        "sense-5": {
+          "editor": "4.1.128",
+          "sha256": "2896b187e60bfcc011041604c53bbb3b3a8788a59851d1e3644590d37e38bdaa",
+          "offlineMatch": true,
+          "sourceUnchanged": true,
+          "sessionClosed": true
+        }
+      },
+      "offlineRecalculationMatched": true,
+      "profileSource": "examples/system/power/rover.json",
+      "watch": [
+        "H1:2",
+        "H1:9",
+        "H2:2",
+        "H2:6"
+      ],
+      "before": {
+        "status": "conflict",
+        "nominal": {
+          "state": "solved",
+          "status": "pass",
+          "weakest": "DRV/J30.1",
+          "marginMv": 10.30628574799941,
+          "lowV": 4.760306285747999,
+          "logicMv": [
+            29.59039907600006,
+            29.590399076000004
+          ],
+          "lossMw": 70.46207558254001,
+          "audit": {
+            "nodes": 11,
+            "islands": 3,
+            "solves": 4,
+            "maxResidualMa": 5.968558980384842e-13,
+            "maxImbalanceMw": 7.105427357601002e-15
+          },
+          "issues": []
+        },
+        "trials": [
+          {
+            "id": "H1:1",
+            "required": false,
+            "state": "open",
+            "status": "conflict",
+            "issues": [
+              {
+                "id": "DRV/J30.1",
+                "code": "OPEN_FEED"
+              },
+              {
+                "id": "SEN/J40.1",
+                "code": "OPEN_FEED"
+              }
+            ]
+          },
+          {
+            "id": "H1:2",
+            "required": true,
+            "state": "solved",
+            "status": "conflict",
+            "weakest": "DRV/J30.1",
+            "marginMv": -8.224425672000102,
+            "lowV": 4.741775574328,
+            "logicMv": [
+              11.059687656000087,
+              11.05968765600003
+            ],
+            "lossMw": 86.12052673243996,
+            "audit": {
+              "nodes": 11,
+              "islands": 3,
+              "solves": 4,
+              "maxResidualMa": 7.958078640513122e-13,
+              "maxImbalanceMw": 2.842170943040401e-14
+            },
+            "issues": [
+              {
+                "id": "DRV/J30.1",
+                "code": "UNDERVOLTAGE",
+                "marginMv": -8.224425672000102
+              }
+            ]
+          },
+          {
+            "id": "H1:8",
+            "required": false,
+            "state": "open",
+            "status": "conflict",
+            "issues": [
+              {
+                "id": "SEN/J40.5",
+                "code": "OPEN_FEED"
+              }
+            ]
+          },
+          {
+            "id": "H1:9",
+            "required": true,
+            "state": "solved",
+            "status": "conflict",
+            "weakest": "DRV/J30.1",
+            "marginMv": -8.224425672000102,
+            "lowV": 4.741775574328,
+            "logicMv": [
+              11.059687656000087,
+              11.05968765600003
+            ],
+            "lossMw": 86.12052673243996,
+            "audit": {
+              "nodes": 11,
+              "islands": 3,
+              "solves": 4,
+              "maxResidualMa": 7.958078640513122e-13,
+              "maxImbalanceMw": 2.842170943040401e-14
+            },
+            "issues": [
+              {
+                "id": "DRV/J30.1",
+                "code": "UNDERVOLTAGE",
+                "marginMv": -8.224425672000102
+              }
+            ]
+          },
+          {
+            "id": "H2:1",
+            "required": false,
+            "state": "open",
+            "status": "conflict",
+            "issues": [
+              {
+                "id": "DRV/J30.1",
+                "code": "OPEN_FEED"
+              }
+            ]
+          },
+          {
+            "id": "H2:2",
+            "required": true,
+            "state": "solved",
+            "status": "conflict",
+            "weakest": "DRV/J30.1",
+            "marginMv": -1.5726037560002126,
+            "lowV": 4.748427396244,
+            "logicMv": [
+              17.711509572000068,
+              17.71150957200001
+            ],
+            "lossMw": 77.82698707502001,
+            "audit": {
+              "nodes": 11,
+              "islands": 3,
+              "solves": 4,
+              "maxResidualMa": 5.968558980384842e-13,
+              "maxImbalanceMw": 1.4210854715202004e-14
+            },
+            "issues": [
+              {
+                "id": "DRV/J30.1",
+                "code": "UNDERVOLTAGE",
+                "marginMv": -1.5726037560002126
+              }
+            ]
+          },
+          {
+            "id": "H2:6",
+            "required": true,
+            "state": "solved",
+            "status": "conflict",
+            "weakest": "DRV/J30.1",
+            "marginMv": -1.5726037560002126,
+            "lowV": 4.748427396244,
+            "logicMv": [
+              17.711509572000068,
+              17.71150957200001
+            ],
+            "lossMw": 77.82698707502001,
+            "audit": {
+              "nodes": 11,
+              "islands": 3,
+              "solves": 4,
+              "maxResidualMa": 5.968558980384842e-13,
+              "maxImbalanceMw": 1.4210854715202004e-14
+            },
+            "issues": [
+              {
+                "id": "DRV/J30.1",
+                "code": "UNDERVOLTAGE",
+                "marginMv": -1.5726037560002126
+              }
+            ]
+          },
+          {
+            "id": "H3:1",
+            "required": false,
+            "state": "open",
+            "status": "conflict",
+            "issues": [
+              {
+                "id": "SEN/J40.1",
+                "code": "OPEN_FEED"
+              }
+            ]
+          },
+          {
+            "id": "H3:2",
+            "required": false,
+            "state": "open",
+            "status": "conflict",
+            "issues": [
+              {
+                "id": "SEN/J40.1",
+                "code": "OPEN_RETURN"
+              },
+              {
+                "id": "SEN/J40.5",
+                "code": "OPEN_RETURN"
+              }
+            ]
+          },
+          {
+            "id": "H3:5",
+            "required": false,
+            "state": "open",
+            "status": "conflict",
+            "issues": [
+              {
+                "id": "SEN/J40.5",
+                "code": "OPEN_FEED"
+              }
+            ]
+          }
+        ]
+      },
+      "changes": [
+        {
+          "id": "H1:1",
+          "from": "CTRL/J10.1",
+          "to": "HUB/J20.1",
+          "candidate": "W20",
+          "oldAwg": 22,
+          "awg": 20,
+          "odMm": 1.8,
+          "oldMohm": 43.859672,
+          "mohm": 31.130472,
+          "lengthMm": 550,
+          "addedMm3": 107.25,
+          "maxMa": 1000,
+          "ends": [
+            {
+              "port": "CTRL/J10",
+              "model": "B09B-XASK-1",
+              "mate": "XAP-09V-1",
+              "contact": "SXA-01T-P0.6"
+            },
+            {
+              "port": "HUB/J20",
+              "model": "B09B-XASK-1",
+              "mate": "XAP-09V-1",
+              "contact": "SXA-01T-P0.6"
+            }
+          ]
+        },
+        {
+          "id": "H2:1",
+          "from": "HUB/J21.1",
+          "to": "DRV/J30.1",
+          "candidate": "W20",
+          "oldAwg": 22,
+          "awg": 20,
+          "odMm": 1.8,
+          "oldMohm": 38.3189984,
+          "mohm": 27.672758400000003,
+          "lengthMm": 460,
+          "addedMm3": 89.7,
+          "maxMa": 850,
+          "ends": [
+            {
+              "port": "HUB/J21",
+              "model": "B06B-BNISK-A-1",
+              "mate": "BNIRP-06V-A-S",
+              "contact": "SBNI-01T-P0.5"
+            },
+            {
+              "port": "DRV/J30",
+              "model": "B06B-BNIMK-B-1",
+              "mate": "BNIRP-06V-B-M",
+              "contact": "SBNI-01T-P0.5"
+            }
+          ]
+        },
+        {
+          "id": "H2:2",
+          "from": "HUB/J21.2",
+          "to": "DRV/J30.2",
+          "candidate": "W20",
+          "oldAwg": 22,
+          "awg": 20,
+          "odMm": 1.8,
+          "oldMohm": 38.3189984,
+          "mohm": 27.672758400000003,
+          "lengthMm": 460,
+          "addedMm3": 89.7,
+          "maxMa": 850,
+          "ends": [
+            {
+              "port": "HUB/J21",
+              "model": "B06B-BNISK-A-1",
+              "mate": "BNIRP-06V-A-S",
+              "contact": "SBNI-01T-P0.5"
+            },
+            {
+              "port": "DRV/J30",
+              "model": "B06B-BNIMK-B-1",
+              "mate": "BNIRP-06V-B-M",
+              "contact": "SBNI-01T-P0.5"
+            }
+          ]
+        }
+      ],
+      "checked": 42,
+      "layers": [
+        {
+          "changes": 0,
+          "checked": 1,
+          "feasible": 0,
+          "complete": true
+        },
+        {
+          "changes": 1,
+          "checked": 6,
+          "feasible": 0,
+          "complete": true
+        },
+        {
+          "changes": 2,
+          "checked": 15,
+          "feasible": 0,
+          "complete": true
+        },
+        {
+          "changes": 3,
+          "checked": 20,
+          "feasible": 3,
+          "complete": true
+        }
+      ],
+      "goals": {
+        "reserveMv": 10,
+        "logicReserveMv": 10
+      },
+      "result": {
+        "status": "pass",
+        "nominal": {
+          "state": "solved",
+          "status": "pass",
+          "weakest": "DRV/J30.1",
+          "marginMv": 29.133989968073593,
+          "lowV": 4.779133989968074,
+          "logicMv": [
+            31.506782496073907,
+            31.50678249607385
+          ],
+          "lossMw": 56.82987508609421,
+          "audit": {
+            "nodes": 11,
+            "islands": 3,
+            "solves": 4,
+            "maxResidualMa": 5.684341886080801e-13,
+            "maxImbalanceMw": 7.105427357601002e-15
+          },
+          "issues": []
+        },
+        "trials": [
+          {
+            "id": "H1:1",
+            "required": false,
+            "state": "open",
+            "status": "conflict",
+            "issues": [
+              {
+                "id": "DRV/J30.1",
+                "code": "OPEN_FEED"
+              },
+              {
+                "id": "SEN/J40.1",
+                "code": "OPEN_FEED"
+              }
+            ]
+          },
+          {
+            "id": "H1:2",
+            "required": true,
+            "state": "solved",
+            "status": "pass",
+            "weakest": "DRV/J30.1",
+            "marginMv": 10.603278548073192,
+            "lowV": 4.760603278548073,
+            "logicMv": [
+              12.976071076073893,
+              12.976071076073836
+            ],
+            "lossMw": 72.48832623599424,
+            "audit": {
+              "nodes": 11,
+              "islands": 3,
+              "solves": 4,
+              "maxResidualMa": 1.0231815394945443e-12,
+              "maxImbalanceMw": 2.7755575615628914e-17
+            },
+            "issues": []
+          },
+          {
+            "id": "H1:8",
+            "required": false,
+            "state": "open",
+            "status": "conflict",
+            "issues": [
+              {
+                "id": "SEN/J40.5",
+                "code": "OPEN_FEED"
+              }
+            ]
+          },
+          {
+            "id": "H1:9",
+            "required": true,
+            "state": "solved",
+            "status": "pass",
+            "weakest": "DRV/J30.1",
+            "marginMv": 10.603278548073192,
+            "lowV": 4.760603278548073,
+            "logicMv": [
+              12.976071076073893,
+              12.976071076073836
+            ],
+            "lossMw": 72.48832623599424,
+            "audit": {
+              "nodes": 11,
+              "islands": 3,
+              "solves": 4,
+              "maxResidualMa": 1.0231815394945443e-12,
+              "maxImbalanceMw": 2.7755575615628914e-17
+            },
+            "issues": []
+          },
+          {
+            "id": "H2:1",
+            "required": false,
+            "state": "open",
+            "status": "conflict",
+            "issues": [
+              {
+                "id": "DRV/J30.1",
+                "code": "OPEN_FEED"
+              }
+            ]
+          },
+          {
+            "id": "H2:2",
+            "required": true,
+            "state": "solved",
+            "status": "pass",
+            "weakest": "DRV/J30.1",
+            "marginMv": 15.338717044000028,
+            "lowV": 4.765338717044,
+            "logicMv": [
+              17.711509572000068,
+              17.71150957200001
+            ],
+            "lossMw": 65.38294429902,
+            "audit": {
+              "nodes": 11,
+              "islands": 3,
+              "solves": 4,
+              "maxResidualMa": 4.263256414560601e-13,
+              "maxImbalanceMw": 8.881784197001252e-16
+            },
+            "issues": []
+          },
+          {
+            "id": "H2:6",
+            "required": true,
+            "state": "solved",
+            "status": "pass",
+            "weakest": "DRV/J30.1",
+            "marginMv": 21.939385844000014,
+            "lowV": 4.771939385844,
+            "logicMv": [
+              24.312178372000055,
+              24.312178371999998
+            ],
+            "lossMw": 61.29052964302002,
+            "audit": {
+              "nodes": 11,
+              "islands": 3,
+              "solves": 4,
+              "maxResidualMa": 4.263256414560601e-13,
+              "maxImbalanceMw": 1.4210854715202004e-14
+            },
+            "issues": []
+          },
+          {
+            "id": "H3:1",
+            "required": false,
+            "state": "open",
+            "status": "conflict",
+            "issues": [
+              {
+                "id": "SEN/J40.1",
+                "code": "OPEN_FEED"
+              }
+            ]
+          },
+          {
+            "id": "H3:2",
+            "required": false,
+            "state": "open",
+            "status": "conflict",
+            "issues": [
+              {
+                "id": "SEN/J40.1",
+                "code": "OPEN_RETURN"
+              },
+              {
+                "id": "SEN/J40.5",
+                "code": "OPEN_RETURN"
+              }
+            ]
+          },
+          {
+            "id": "H3:5",
+            "required": false,
+            "state": "open",
+            "status": "conflict",
+            "issues": [
+              {
+                "id": "SEN/J40.5",
+                "code": "OPEN_FEED"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
