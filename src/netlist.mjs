@@ -79,7 +79,8 @@ export function selectBoard(netlist, { name, ref, declarations = {}, source }) {
         '，与声明 ' + d.net + ' 不符，请重新核对改版后的声明');
     }
     return { ...p, role: d.role ?? 'unknown', voltage: d.voltage ?? null, required: d.required ?? null,
-      ...(d.logic!=null?{logic:d.logic}:{}) };
+      ...(d.logic!=null?{logic:d.logic}:{}),...(d.service!=null?{service:d.service}:{}),
+      ...(d.maxMa!=null?{maxMa:d.maxMa}:{}),...(d.drawMa!=null?{drawMa:d.drawMa}:{}) };
   });
   return { name: clean(name, '板名', 100), ref: component.ref, pins, ...(source ? {source} : {}) };
 }

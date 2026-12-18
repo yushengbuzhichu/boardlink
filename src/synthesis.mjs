@@ -22,7 +22,9 @@ export function designRequest(data,harness){
     complete(left.pins,right.pins,wires);
     before=inspect(original).current;
     if(before.status==='pass')throw Error('原装已经通过，无需生成转接板');
-    const target=suggest(original);
+    // An adapter changes the path beyond the connector, never the locked
+    // physical wire. Ignore movement locks only on this virtual mapping.
+    const target=suggest({...original,wires:wires.map(w=>({...w,locked:false}))});
     if(!target)throw Error('缺少唯一且完整的双板映射。请检查接口声明、电压范围和并列通道。');
     order=Array(wires.length);
     for(const [i,row] of wires.entries())order[Number(row.b)-1]=target.wires[i].b;

@@ -93,6 +93,10 @@ function pairFrom(lib,id){
 }
 function setPair(p,note='已重新检查接线'){
   const changed=normalizeProject(p);
+  for(const old of s.pair.wires.filter(w=>w.locked)){
+    const next=changed.wires.find(w=>w.id===old.id);
+    if(!next?.locked||next.a!==old.a||next.b!==old.b)throw Error('第 '+old.id+' 芯已锁定，当前操作会修改原装线束');
+  }
   s.pairBefore=s.pair;s.pair=changed;s.row=null;close();render();toast(note);
 }
 function changeRig(sys,note,keepPlan=false){
@@ -164,9 +168,8 @@ async function importFile(f){
   const bytes=await f.arrayBuffer(),raw=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
   if(fileAction==='work-return'){
     if(!job)throw Error('请先载入改线工单');
-    job.result=null;
-    try{job.result=checkReturn(job.order,raw);}
-    finally{paintOrder(true);}
+    job.result=checkReturn(job.order,raw);
+    paintOrder(true);
     return;
   }
   if(fileAction==='fixed'){
@@ -212,7 +215,7 @@ async function installBoard(){
   const side=$('[data-control="import-side"]').value,k=side==='a'?'left':'right';
   const b=selectBoard(boardInput.parsed,{ref:$('[data-control="import-ref"]').value,name:$('#importName').value,source:boardInput.source});
   const project={...s.pair,[k]:b,title:'自定义双板接线'};
-  if(side==='a')project.wires=makeWires(project.left,project.right);
+  if(side==='a'&&!s.pair.wires.some(w=>w.locked))project.wires=makeWires(project.left,project.right);
   s.pairBefore=s.pair;s.pair=normalizeProject(project);s.pairId='custom';
   s.pairSources[k]=boardInput.projectId;s.pairLive=false;
   await go('pair');dialog('确认接口声明',boardEditor(b,side),true);
@@ -636,7 +639,14 @@ async function action(key){
       }
       return showFocus(id,p.ref,p.number,p.net);
     }
-    case 'straight':case 'reverse':case 'empty':return setPair({...s.pair,wires:makeWires(s.pair.left,s.pair.right,op)});
+    case 'straight':case 'reverse':case 'empty':{
+      const wires=makeWires(s.pair.left,s.pair.right,op);
+      for(const w of wires){
+        const prior=s.pair.wires.find(row=>row.a===w.a);
+        if(prior?.locked){w.id=prior.id;w.locked=true;}
+      }
+      return setPair({...s.pair,wires});
+    }
     case 'pair-fix':{
       const recommendation=suggest(s.pair);if(!recommendation)throw Error('当前条件没有唯一可用的建议');
       return setPair({...s.pair,wires:recommendation.wires},'已应用唯一候选并重新检查');

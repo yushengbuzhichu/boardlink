@@ -40,7 +40,7 @@ export function normalizeSystem(data) {
       const ref=token(port.ref,'连接器位号'),k=id+'/'+ref;
       if(ports.has(k))throw new Error('端口重复 '+k);
       const rawPins=list(port.pins,'针脚',512);
-      const parsed=normalizeBoard({name,ref,pins:rawPins.map(p=>({...p,role:p.role==='passive'?'unknown':p.role}))});
+      const parsed=normalizeBoard({name,ref,pins:rawPins.map(({service,maxMa,drawMa,...p})=>({...p,role:p.role==='passive'?'unknown':p.role}))});
       const pins=parsed.pins.map((p,i)=>{
         const src=rawPins[i],role=src.role??'unknown';
         if(!flags.includes(role)) throw new Error('未知功能 '+role);

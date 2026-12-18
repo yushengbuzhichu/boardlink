@@ -40,7 +40,15 @@ export function normalizeBoard(data) {
       if (![lowMax,highMin].every(Number.isFinite) || lowMax>=highMin) throw new Error(key+' 逻辑阈值应满足低电平上限小于高电平下限');
       logic={lowMax,highMin};
     }
-    return {number,net:clean(pin.net ?? '','网络名',512,true),role,voltage,required,...(logic?{logic}:{})};
+    const service=clean(pin.service??'','功能标识',80,true);
+    const extra=service?{service}:{};
+    for(const [field,kind] of [['maxMa','supply'],['drawMa','load']]){
+      const v=pin[field];
+      if(v==null)continue;
+      if(role!==kind||!Number.isFinite(v)||v<0||v>1e7)throw Error(key+' 请按供电方向填写非负的电流声明 (mA)');
+      extra[field]=v;
+    }
+    return {number,net:clean(pin.net ?? '','网络名',512,true),role,voltage,required,...(logic?{logic}:{}),...extra};
   });
   const board = {name,ref,pins};
   if (data.source != null) {
@@ -74,7 +82,8 @@ function normalizeWires(wires) {
     const id=clean(w.id ?? i+1,'线芯编号',64);
     if (ids.has(id)) throw new Error('线芯编号 '+id+' 重复');
     ids.add(id);
-    const pair={id};
+    if(w.locked!=null&&typeof w.locked!=='boolean')throw Error('锁定标志应为布尔值');
+    const pair={id,...(w.locked?{locked:true}:{})};
     for (const [side,used] of [['a',left],['b',right]]) {
       const pin=w[side] == null || w[side]==='' ? null : clean(w[side],'针号',64);
       if (pin!==null && used.has(pin)) throw new Error(side.toUpperCase()+' 端 '+pin+' 针被重复占用，本版仅支持一对一线束');
@@ -156,6 +165,57 @@ export function judge(a,b) {
     '，'+volts(src.voltage)+' 落在 '+volts(dst.voltage)+' 范围内')];
 }
 
+/** A pair carries only one endpoint per side. Current declarations refer to
+ * the complete rail, never a multiplier for the number of parallel contacts.
+ * The system graph has its own aggregate service and load checks. */
+export function pairJudge(a,b) {
+  const issues=judge(a,b);
+  if(issues.some(i=>i.level==='conflict'))return issues;
+  if(a.service||b.service){
+    if(!a.service||!b.service)issues.push(ask('SERVICE_UNKNOWN',label(a)+' 与 '+label(b)+' 只有一侧声明了通道，请补齐功能标识'));
+    else if(a.service!==b.service)issues.push(fail('SERVICE_MISMATCH','功能标识 '+a.service+' 与 '+b.service+' 不同'));
+  }
+  if(a.role==='supply'&&b.role==='load'||b.role==='supply'&&a.role==='load'){
+    const [src,dst]=a.role==='supply'?[a,b]:[b,a];
+    if(src.maxMa!=null||dst.drawMa!=null){
+      if(src.maxMa==null||dst.drawMa==null)issues.push(ask('BUDGET_UNKNOWN','请同时声明电源上限和负载峰值电流'));
+      else{
+        const margin=Number((src.maxMa-dst.drawMa).toFixed(6));
+        issues.push(margin<0?fail('OVER_BUDGET','电源上限 '+src.maxMa+' mA，负载需 '+dst.drawMa+' mA'):
+          ok('BUDGET','电流余量 '+margin+' mA，同一电源轨仅计一次'));
+      }
+    }
+  }
+  return issues;
+}
+
+// Two individually compatible wires may still bridge independent PCB nets.
+// Stay conservative even for two grounds, e.g. analog and isolated returns.
+function checkPairNets(rows){
+  for(const [one,other] of [['a','b'],['b','a']]){
+    const groups=new Map();
+    for(const row of rows){
+      const net=row[one]?.net;
+      if(!net||!row[other]?.net)continue;
+      if(!groups.has(net))groups.set(net,[]);
+      groups.get(net).push(row);
+    }
+    for(const [net,items] of groups){
+      if(items.length<2)continue;
+      const targets=[...new Set(items.map(r=>r[other].net))];
+      const functions=new Set(items.map(r=>pinFunction(r[one])));
+      const outputs=new Set(items.filter(r=>output.has(r[other].role)).map(r=>r[other].net));
+      const problem=functions.size>1?fail('NET_DECLARATION',one.toUpperCase()+' 端同网 '+net+' 的功能或额定值声明不一致'):
+        outputs.size>1?fail('NET_DRIVER_BRIDGE',net+' 把多个输出网络 '+[...outputs].join('、')+' 接到一起'):
+        targets.length>1?ask('NET_BRIDGE',net+' 桥接对侧不同网络 '+targets.join('、')+'，请确认是否允许共接'):null;
+      if(problem)for(const row of items){row.items.push(problem);row.status=severity(row.items);}
+    }
+  }
+}
+export function pinFunction(p){
+  return JSON.stringify([p.role,p.service??'',p.voltage,p.logic,p.maxMa,p.drawMa]);
+}
+
 function absent(p) {
   if (p.required===true) return fail('REQUIRED_OPEN',label(p)+' 已声明必接，但没有接到对端');
   if (p.required===null && p.role!=='nc') return ask('REQUIRED_UNKNOWN',label(p)+' 未连接，请确认是否必接');
@@ -179,7 +239,7 @@ function evaluate(left,right,wires) {
     if (w.b!==null && !b) problems.push(fail('PIN_REMOVED','B 端 '+right.ref+'.'+w.b+' 不存在，请检查改版后的针号'));
     if (a) usedA.add(a.number);
     if (b) usedB.add(b.number);
-    if (a && b) problems.push(...judge(a,b));
+    if (a && b) problems.push(...pairJudge(a,b));
     else if (a || b) problems.push(absent(a||b));
     add('wire:'+w.id,w.id,a,b,problems,w);
   }
@@ -188,6 +248,7 @@ function evaluate(left,right,wires) {
       add(side+':'+n,null,side==='a'?p:null,side==='b'?p:null,[absent(p)],null);
     }
   }
+  checkPairNets(rows);
   const totals={pass:0,pending:0,conflict:0,connected:0};
   for (const row of rows) {totals[row.status]++;if (row.a && row.b) totals.connected++;}
   return {status:severity(rows.map(r=>({level:r.status}))),totals,rows};
@@ -197,7 +258,7 @@ export function compare(previous,current) {
   const oldRows = new Map(previous.rows.map(r=>[r.key,r]));
   const changes=[];
   // A revision label alone does not change the pin's electrical assignment.
-  const fields=p=>p && [p.ref,p.number,p.net,p.role,p.voltage,p.required,p.logic];
+  const fields=p=>p && [p.ref,p.number,p.net,p.required,pinFunction(p)];
   const signature=r=>JSON.stringify([fields(r?.a),fields(r?.b),r?.status,r?.items]);
   for (const row of current.rows) {
     const old=oldRows.get(row.key);
@@ -228,7 +289,7 @@ export function suggest(data) {
   const p=normalizeProject(data);
   const A=endpointMap(p.left), B=endpointMap(p.right);
   if (A.size!==B.size || p.wires.length!==A.size || A.size>64 || p.wires.some(w=>!A.has(w.a))) return null;
-  const choices=p.wires.map(w=>[...B.values()].filter(b=>severity(judge(A.get(w.a),b))==='pass').map(b=>b.number));
+  const choices=p.wires.map(w=>[...B.values()].filter(b=>(!w.locked||w.b===b.number)&&severity(pairJudge(A.get(w.a),b))==='pass').map(b=>b.number));
   if (choices.some(c=>!c.length)) return null;
   function match(banIndex=-1,banPin=null) {
     const owner=new Map();
@@ -249,5 +310,7 @@ export function suggest(data) {
   if (!order || order.some((pin,i)=>choices[i].length>1 && match(i,pin))) return null;
   const changed=p.wires.filter((w,i)=>w.b!==order[i]).map(w=>w.id);
   if (!changed.length) return null;
-  return {changed,wires:p.wires.map((w,i)=>({...w,b:order[i]}))};
+  const wires=p.wires.map((w,i)=>({...w,b:order[i]}));
+  if(evaluate(p.left,p.right,wires).status!=='pass')return null;
+  return {changed,wires};
 }
