@@ -66,6 +66,7 @@ const usage = [
   '  incoming v1 --harness H2 [--unit 样件号] [--populated]  支持双板、整机与工单',
   '  incoming 验收记录.json --read 读数.csv [--repin --anchor-a --out 新目录]',
   '    --scenario intact|screen|swap|mixed|bridge|open|contradiction   独立模拟',
+  '  reuse drive --stock 库存.json --out 新目录  从现有成品线中选择直用、退针或转接',
   '  retest 工单.json --read 复测.csv    核对逐点读数，拒绝错表或漏测放行',
   '  focus 工程.eprj3 --pin J30.1 --out 新目录   客户端原理图和 PCB 交叉定位',
   '检查选项  --order 2,1,3,4（- 为缺芯）  --fix（仅唯一候选）  --json',
@@ -102,6 +103,7 @@ async function main() {
     adapter:['json','work','native','harness','use','out'],
     design:['json','work','native','harness','out','order','outputs','direct','retain','trace','j51','j52','draft'],
     incoming:['json','work','native','harness','out','unit','populated','repin','anchor-a','scenario','read'],
+    reuse:['json','work','native','out','stock'],
     repair:['json','work','native','harness','out'],retest:['json','read','out'],
     focus:['pin','out','work','schematic']
   };
@@ -155,6 +157,10 @@ async function main() {
   if(cmd==='incoming'){
     const {runIncoming}=await import('../src/incoming-io.mjs');
     return runIncoming(arg,{...v,anchorA:v['anchor-a']});
+  }
+  if(cmd==='reuse'){
+    const {runReuse}=await import('../src/cable-stock-io.mjs');
+    return runReuse(arg,v);
   }
   if(cmd==='repair'||cmd==='retest'){
     const {runRepair,runRetest}=await import('../src/repair-io.mjs');

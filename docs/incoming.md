@@ -66,6 +66,16 @@ node bin/boardlink.mjs incoming reports/recheck/inspection.json --scenario intac
 
 ## 封胶线不能退针时
 
+### 多根成品线先比对再验收
+
+两块板的接法确定后，可以先把现有线束整理成库存档案，避免只凭外观挑线。每根线声明两端针数、针 1 方向、实际映射、是否封胶、是否允许退针以及插合是否已核配。
+
+    node bin/boardlink.mjs reuse drive --stock examples/stock/drive-stock.json --out reports/stock
+
+程序按物理孔号比较目标映射。映射一致且插合已确认才标为 direct。映射一致但未核配端子会标 direct-review。可退针的线进入返工路径。封胶错位线会调用已有的 bridgeRequest 计算出口换序板，并保留模拟来源。某根目标线芯缺失时标 unusable，不会把转接板当成断芯修复。
+
+库存档案的 source: demo 仅用于受控演示。库存比对不是通断验收，选中的线仍需按全孔测量复测。插合、防呆、长度、压接、接触电阻、绝缘和载流需按实物与厂家资料核对。
+
 双板模式下，如果全孔测量只有稳定的跨端错位，可保留现有接头，在成品线出口增加一块无源换序板。给 `design` 传入验收档案和 `--retain`，详见[直接出板与保留成品线](routing.md)。转接后不可再按原方案退针，否则会再次改变接法。见到断芯、多点互通或不稳定读数时，请先处理线束本身。
 
 ## 为什么能减少重复测量

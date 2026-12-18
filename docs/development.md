@@ -160,6 +160,10 @@ node scripts/verify-adapter.mjs reports/adapter-live-01/report.json
 
 ## 复核开发轨迹
 
+### 成品线从单根验收扩展到库存选择
+
+最新一轮先把目标两板接法固定成物理针号映射，再把三根声明库存分别送入同一个比较器。正确九转六线被标成 direct。一二芯互换且封胶的线调用 bridgeRequest，生成出口换序板请求并保留模拟来源。缺少主控九号线芯的线被拒绝，避免用无源转接板掩盖断芯。每根线的板端系列和针 1 方向通过现有端子库校验，映射不允许重复目标针。测试见 test/cable-stock.test.mjs，示例档案见 examples/stock/drive-stock.json。该功能只依据档案和目标图纸，未宣称实物插合或载流通过。
+
 ```sh
 git log --reverse --format="%h %aI %s"
 git show --stat 61ed14c

@@ -1,0 +1,44 @@
+{
+  "format": "boardlink-cable-stock/1",
+  "items": [
+    {
+      "id": "CABLE-01",
+      "name": "九转六可拆线·正确线序",
+      "map": {"format":"boardlink-pin-map/1","order":[2,1,4,3,5,null,null,null,6],"outputs":6},
+      "left": {"family":"xa-boss","count":9,"pin1":"top"},
+      "right": {"family":"bni-c","count":6,"pin1":"bottom"},
+      "source": "user",
+      "sealed": false,
+      "repinnable": true,
+      "reversible": false,
+      "mating": "confirmed",
+      "lengthMm": 180
+    },
+    {
+      "id": "CABLE-02",
+      "name": "九转六封胶线·一二芯互换",
+      "map": {"format":"boardlink-pin-map/1","order":[1,2,4,3,5,null,null,null,6],"outputs":6},
+      "left": {"family":"xa-boss","count":9,"pin1":"top"},
+      "right": {"family":"bni-c","count":6,"pin1":"bottom"},
+      "source": "demo",
+      "sealed": true,
+      "repinnable": false,
+      "reversible": false,
+      "mating": "unknown",
+      "lengthMm": 180,
+      "notes": "示例库存，模拟成品线档案，不能作为实测结论"
+    },
+    {
+      "id": "CABLE-03",
+      "name": "缺少主控九号线芯",
+      "map": {"format":"boardlink-pin-map/1","order":[2,1,4,3,5,null,null,null,null],"outputs":6},
+      "left": {"family":"xa-boss","count":9,"pin1":"top"},
+      "right": {"family":"bni-c","count":6,"pin1":"bottom"},
+      "source": "user",
+      "sealed": true,
+      "repinnable": false,
+      "reversible": false,
+      "mating": "confirmed"
+    }
+  ]
+}
