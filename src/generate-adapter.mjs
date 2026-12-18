@@ -7,13 +7,13 @@ import {auditCopper} from './copper.mjs';
 import {auditNative} from './audit-native.mjs';
 import {processProfile,routingComparison} from './fabrication.mjs';
 
-function schematic(sheet,layout,parts,code){
+function schematic(sheet,layout,parts,code,simulation){
   const {order,routes,components}=layout,n=Math.max(...components.map(c=>c.pads.length)),dy=20*(n-1);
   const bottom=280,top=bottom+2*dy,h=top+245;
   const left=240,right=820;
   sheetBox(sheet,90,90,970,h);
   const text=(s,x,y,size,c)=>sheetText(sheet,s,x,y,size,c);
-  text('BOARDLINK    /    PIN ADAPTER     '+code,126,h-43,21,'#0E6864');
+  text((simulation?'SIMULATION ONLY    /    PIN ADAPTER     ':'BOARDLINK    /    PIN ADAPTER     ')+code,126,h-43,21,'#0E6864');
   const [a,b]=layout.components.map(c=>c.spec);
   text('J51  '+a.model+'   /   '+a.pitchMm+' mm     TO     J52  '+b.model+'   /   '+b.pitchMm+' mm      |      '+layout.traceWidth+' mil   /   '+layout.vias.length+' VIAS',126,h-80,12);
   text('A    /    INPUT   '+a.count+'P',126,top+117,13,'#0E6864');
@@ -33,12 +33,12 @@ function schematic(sheet,layout,parts,code){
     wire(sheet,r.net,[[left,a],[x,a],[x,b],[right,b]],right-64,b+5);
   }
 }
-function board(pcb,layout,parts,code){
+function board(pcb,layout,parts,code,simulation){
   const {width:w,height:h,tracks,vias,routes,components}=layout;
   pcbFrame(pcb,w,h,routes.map(t=>t.net));
   components.forEach((p,i)=>pcbPart(pcb,parts[i],p,i+1,{x:p.x,y:h-139,fontSize:42}));
   pcbCopper(pcb,tracks,vias);
-  silk(pcb,'BOARDLINK',w/2,h-76,48);
+  silk(pcb,simulation?'DEMO ONLY':'BOARDLINK',w/2,h-76,48);
   silk(pcb,code,w/2,h-149,40);
   for(const [i,c] of components.entries()){
     silk(pcb,i?'OUT':'IN',c.x,111,42);
@@ -54,9 +54,9 @@ function board(pcb,layout,parts,code){
 export function generateAdapter(order,options){
   const layout=layoutAdapter(order,{traceWidth:options?.traceWidth,connectors:options?.connectors}),audit=auditCopper(layout,order);
   const comparison=routingComparison(layout,layoutAdapter(order,{traceWidth:layout.traceWidth,connectors:layout.connectors,reference:true}));
-  const n=layout.order.length;
-  const code=digest(JSON.stringify([processProfile.id,layout.map??layout.order,layout.traceWidth,layout.connectors,layout.tracks,layout.vias])).slice(0,8).toUpperCase();
-  const project=projectRecords('BL-ADP-'+n+(layout.map?'X'+layout.map.outputs:'')+'P-'+code),libs=[];
+  const n=layout.order.length,simulation=options?.simulation===true;
+  const code=digest(JSON.stringify([processProfile.id,layout.map??layout.order,layout.traceWidth,layout.connectors,layout.tracks,layout.vias,...(simulation?['DEMO']:[])])).slice(0,8).toUpperCase();
+  const project=projectRecords((simulation?'BL-DEMO-ADP-':'BL-ADP-')+n+(layout.map?'X'+layout.map.outputs:'')+'P-'+code),libs=[];
   const footprints=new Map();
   const parts=layout.components.map(({spec,pads},i)=>{
     if(!footprints.has(spec.footprint)){
@@ -70,8 +70,8 @@ export function generateAdapter(order,options){
     libs.push(d.symbol,d.device);
     return d;
   });
-  schematic(project.sheets[0],layout,parts,code);
-  board(project.circuit,layout,parts,code);
+  schematic(project.sheets[0],layout,parts,code,simulation);
+  board(project.circuit,layout,parts,code,simulation);
   const bundle=project.finish(libs),written=auditNative(bundle,order,layout.traceWidth,layout.connectors);
   if(JSON.stringify(audit)!==JSON.stringify(written.copper))throw Error('写出前后的铜箔复查结果不同');
   return {...bundle,layout,audit,code,written,comparison};

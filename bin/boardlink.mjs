@@ -51,6 +51,8 @@ const usage = [
   '  adapter locked --harness H2        比对无源转接板，保留旧线束端子',
   '    [--use bridge-6] [--native] [--out 新目录]  只允许应用复查通过的样板',
   '  design sealed --harness H2 --out 新目录   自动合成、布线、原生回读并复查整机',
+  '  design drive --direct --native --out 新目录  实读两板并按目标接法生成独立转接工程',
+  '  design 验收记录.json --retain --out 新目录  保留完整成品线，在出口增加换序板',
   '  design C04 --out 新目录             双板自动生成转接工程并复核',
   '  design pins --order 4,3,2,1 --out 新目录  指定无源映射，无关联装配',
   '  design pins --order 2,1,4,3,5,NC,NC,NC,6 --outputs 6 --out 新目录  保留独立焊盘',
@@ -73,7 +75,7 @@ const usage = [
 async function main() {
   const {values:v,positionals:[cmd,arg,...rest]}=parseArgs({allowPositionals:true,strict:true,options:{
     help:{type:'boolean',short:'h'},version:{type:'boolean'},native:{type:'boolean'},json:{type:'boolean'},
-    fix:{type:'boolean'},open:{type:'boolean'},port:{type:'string'},order:{type:'string'},outputs:{type:'string'},
+    fix:{type:'boolean'},open:{type:'boolean'},port:{type:'string'},order:{type:'string'},outputs:{type:'string'},direct:{type:'boolean'},retain:{type:'boolean'},
     pin:{type:'string'},solve:{type:'string'},batch:{type:'boolean'},diagnose:{type:'boolean'},
     hidden:{type:'string'},forbid:{type:'string'},project:{type:'string',multiple:true},
     from:{type:'string'},to:{type:'string'},cores:{type:'string'},bundles:{type:'string'},
@@ -98,7 +100,7 @@ async function main() {
     resilience:['json','work','native','from','to','cores','bundles','out'],
     probe:['json','work','native','hidden','forbid','intact','distance','read','out'],
     adapter:['json','work','native','harness','use','out'],
-    design:['json','work','native','harness','out','order','outputs','trace','j51','j52','draft'],
+    design:['json','work','native','harness','out','order','outputs','direct','retain','trace','j51','j52','draft'],
     incoming:['json','work','native','harness','out','unit','populated','repin','anchor-a','scenario','read'],
     repair:['json','work','native','harness','out'],retest:['json','read','out'],
     focus:['pin','out','work','schematic']

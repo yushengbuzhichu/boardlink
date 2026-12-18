@@ -32,6 +32,22 @@ node bin/boardlink.mjs design pins --order 16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,
 
 工程入口放在 `project/`，打开其中的 `.eprj3` 时保留整个目录。`index.html` 是可直接阅读的报告，`review.json` 记录格式检查、两项 DRC、前后摘要、实际映射和装配结果，`layout.json` 给出逐段坐标，`fabrication.json` 给出工艺预检和对照值。`native/` 保存专业版两份精简网表和原生画布。`assembly/paths.json` 记录每根旧线芯经过新板的路径。双板的 `effective.json` 只表示跨越转接板后的等效关系，不能作为退针指令。工作台提供相同内容的 ZIP，下载前校验 SHA-256。
 
+## 直接连接两板或保留成品线
+
+```sh
+node bin/boardlink.mjs design drive --direct --native --j51 xa-boss:top --j52 bni-c:bottom --out reports/direct-motor
+node bin/boardlink.mjs incoming drive --unit A-013 --scenario swap --out reports/swapped
+node bin/boardlink.mjs design reports/swapped/inspection.json --retain --j51 bni-b:top --j52 bni-c:bottom --out reports/keep-cable
+```
+
+**直接出板**　第一条按两份实读工程与功能声明得到的目标出板。主控 J10 的 1、2、3、4、5、9 经过 J51 同号焊盘，到达 J52 的 2、1、4、3、5、6，按同号接驱动 J30。J51 的 6、7、8 各自独立。已有 `connect` 导出的 `project.json` 时，可用它替换 `drive`，去掉 `--native`。也接受带来源的互联清单、工作文件和已通过的双板配置。冲突、待确认或物理针号不连续时停止。
+
+**保留成品线**　第二条模拟九转六线的前两芯压反，报告不符并以 2 退出。第三条保留成品线，在出口加六转六换序板。主控 9 号沿成品线走到出口 6 号，接 J51.6，再到 J52.6。换序板只需交换 1、2 号。模拟工程的文件名、原理图、PCB 和报告均带演示标记。
+
+`--retain` 要求全孔、完整、自洽的双板验收档案。仅接受稳定的一对一错位。锁定端子可保留。读数有变化、缺测、桥接、断芯、预留孔误接或目标本身未通过时拒绝。归档文件没有原工程路径，不能加 `--native` 请求重读原板。换版后需重新生成验收表。
+
+`bridge.json` 给出四列针号与来源网名，`assembly/paths.json` 则由专业版实读后生成。程序先逐根核对是否到达指定孔位，再做双板电气复算。即使两个地触点电气等效，实读时也不能互换。请按实际线壳选端子，另行核对插合空间和两端同号假设。示例型号用于验证生成和回读。
+
 ## 两端针数不同或需要留空
 
 已确认各物理针号时，用 `design pins` 指定每个 J51 引脚的去向，`NC` 表示该针必须孤立。`--outputs` 是 J52 的总孔数，必须包括尾部预留孔。两端各支持 2 至 16 针，至少要有一路连接。不接受重复目标、非法针号、空白项或多对一并线。省略 `--outputs` 会沿用原有的等针数满接检查。

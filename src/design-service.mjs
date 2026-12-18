@@ -7,8 +7,9 @@ import {record} from './netlist.mjs';
 import {digest} from './eda.mjs';
 
 export async function serveDesign(input,{work,sources,local}){
-  if(!record(input)||Object.keys(input).some(k=>!['project','harness','order','traceWidth','draft','connectors'].includes(k))||
-      typeof input.draft!=='boolean'||input.project!==undefined&&!record(input.project)||
+  if(!record(input)||Object.keys(input).some(k=>!['project','harness','order','traceWidth','draft','connectors','direct','inspection'].includes(k))||
+      typeof input.draft!=='boolean'||input.direct!==undefined&&typeof input.direct!=='boolean'||
+      input.inspection!==undefined&&!record(input.inspection)||input.project!==undefined&&!record(input.project)||
       input.harness!==undefined&&(typeof input.harness!=='string'||input.harness.length>60)||
       input.order!==undefined&&!Array.isArray(input.order)&&!record(input.order)||input.connectors!==undefined&&!record(input.connectors))
     throw Error('生成参数无效，不接受工程路径或命令');
@@ -17,7 +18,8 @@ export async function serveDesign(input,{work,sources,local}){
   const result=await buildDesign(folder,{...input,work:dir});
   const {report,record:adapter,images}=result;
   const bytes=packageZip(result.files);
-  const response={report,name:'BL-ADP-'+report.code+(input.draft?'-draft':'')+'.zip',
+  const prefix=report.lead?.source?.origin==='demo'?'SIMULATED-':'';
+  const response={report,name:prefix+'BL-ADP-'+report.code+(input.draft?'-draft':'')+'.zip',
     archive:bytes.toString('base64'),archiveSha256:digest(bytes)};
   if(!input.draft){
     const entry={id:'local-'+(local.length+1),label:adapter.name};

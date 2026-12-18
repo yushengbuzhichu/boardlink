@@ -47,6 +47,8 @@ node bin/boardlink.mjs serve --open
 |`node bin/boardlink.mjs connect field --native`|实读两站共 59 个器件，沿供电、收发器与地线查到主站 J2 和末站 J1|
 |`node bin/boardlink.mjs connect drive`|九针主控的 1、2、3、4、5、9 接驱动的 2、1、4、3、5、6|
 |`node bin/boardlink.mjs connect drive8`|主控少一个地线触点，停止生成接线表|
+|`node bin/boardlink.mjs design drive --direct --native --out reports/direct`|从两块板生成九转六原理图和 PCB，保留三个独立焊盘，再实读恢复接法|
+|`node bin/boardlink.mjs design inspection.json --retain --out reports/keep`|按[成品线验收档案](docs/incoming.md)保留稳定错位的线束，生成出口换序板并复算|
 |`node bin/boardlink.mjs incoming v1 --harness H2 --scenario mixed`|模拟同时错位、断开和桥接，66 对中 9 对不符，显示跨三板的电源到地通路|
 |`node bin/boardlink.mjs demo C01`|四芯直连通过|
 |`node bin/boardlink.mjs demo C02`|反接产生四处冲突|
