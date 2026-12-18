@@ -15,6 +15,7 @@ import {fixedPlan} from '../src/fixed.mjs';
 import {resilienceReport} from '../src/resilience-report.mjs';
 import {designInputs} from '../src/design-io.mjs';
 import {matingReview} from '../src/connectors.mjs';
+import {normalizeStock,compareStock} from '../src/cable-stock.mjs';
 import {fieldChecks,fieldFullChecks,fieldLiveChecks,fieldAcceptance,liveFieldAcceptance,fullFieldAcceptance} from './verify-field.mjs';
 
 const {values:opts}=parseArgs({options:{native:{type:'boolean'},full:{type:'boolean'},out:{type:'string'},help:{type:'boolean'}}});
@@ -30,7 +31,7 @@ if(dir)try{await mkdir(dirname(dir),{recursive:true});await mkdir(dir);}catch(e)
   process.exit(1);
 }
 const planned=['T01','C01','C02','C03','C04','C05','B01','B02','B03','S01','S02','S03','S04',
-  ...fieldChecks,...(live?['L01',...fieldLiveChecks]:[]),...(full?['G01','G02',...fieldFullChecks]:[])];
+  'S05',...fieldChecks,...(live?['L01',...fieldLiveChecks]:[]),...(full?['G01','G02',...fieldFullChecks]:[])];
 const run={format:'boardlink-acceptance/1',release:RELEASE,createdAt:new Date(start).toISOString(),
   node:process.versions.node,live,full,planned,items:[],passed:false};
 const log=(id,name,expected,observed,details={})=>{
@@ -130,6 +131,14 @@ async function acceptance(){
   log('S04','机械异键与自动布线','214356，12 个电气焊盘和 2 个非金属化孔',
     g.layout.metrics.segments+' 段铜线、'+g.layout.metrics.vias+' 个过孔，定位孔距铜 '+g.written.process.holeToCopperMil+' mil',
     {mode:'file',code:g.code,metrics:g.layout.metrics});
+  const stock=normalizeStock(JSON.parse(await readFile(join(root,'examples/stock/drive-stock.json'),'utf8')));
+  const reuse=compareStock(cli(0,'connect','drive').project,stock);
+  assert.equal(reuse.items[0].result.action,'direct');
+  assert.equal(reuse.items[1].result.action,'bridge-review');
+  assert.equal(reuse.items[2].result.action,'unusable');
+  assert.equal(reuse.items[2].result.missing[0],9);
+  log('S05','成品线库存选择','直用、封胶转接和缺芯分别分流',
+    '3 根声明库存分别为 direct、bridge-review、unusable',{chosen:reuse.chosen});
   await fieldAcceptance({cli,log});
   if(live){
     console.log('正在通过专业版实读四板和比较基准，生成 BNI A/B 转接板并回读…');

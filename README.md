@@ -35,7 +35,7 @@ node bin/boardlink.mjs serve --open
 
 ## 一键验收
 
-运行 `npm run verify` 可离线复核 19 项，包括立项案例、整机诊断、断线与供电、三站返工和误插重放。打开嘉立创 EDA 专业版后，运行 `npm run verify -- --native --full --out reports/full-01` 做完整 26 项验收，含转接板与异键中间站的生成、实读、重新打开交付工程和独立穷举。请使用新目录。查看[中文验收表、实测记录与复现步骤](docs/acceptance.md)。
+运行 `npm run verify` 可离线复核 20 项，包括立项案例、整机诊断、断线与供电、成品线库存选择、三站返工和误插重放。打开嘉立创 EDA 专业版后，运行 `npm run verify -- --native --full --out reports/full-01` 做完整 27 项验收，含转接板与异键中间站的生成、实读、重新打开交付工程和独立穷举。请使用新目录。查看[中文验收表、实测记录与复现步骤](docs/acceptance.md)。
 
 ## 可复现实验
 
