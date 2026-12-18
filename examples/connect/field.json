@@ -1,0 +1,92 @@
+{
+  "schema": "boardlink-interfaces/1",
+  "title": "两站直连 · 从收发器和主干供电找到接口",
+  "left": {
+    "name": "控制柜主站",
+    "netlist": "../stations/netlists/master.json",
+    "project": "../stations/eda/master/BL-field-master.eprj3",
+    "signals": [
+      {
+        "ref": "F1",
+        "number": "1",
+        "net": "BUS12",
+        "role": "supply",
+        "service": "BUS-POWER",
+        "voltage": [
+          11.4,
+          12.6
+        ],
+        "contacts": 2,
+        "maxMa": 500
+      },
+      {
+        "ref": "U2",
+        "number": "6",
+        "net": "D1_POS",
+        "role": "diff+",
+        "service": "RS485",
+        "model": "SN65HVD3082EP"
+      },
+      {
+        "ref": "U2",
+        "number": "7",
+        "net": "D0_NEG",
+        "role": "diff-",
+        "service": "RS485",
+        "model": "SN65HVD3082EP"
+      },
+      {
+        "ref": "U2",
+        "number": "5",
+        "net": "GND",
+        "role": "gnd",
+        "model": "SN65HVD3082EP",
+        "contacts": 2
+      }
+    ]
+  },
+  "right": {
+    "name": "末端测温板",
+    "netlist": "../stations/netlists/end.json",
+    "project": "../stations/eda/end/BL-field-end.eprj3",
+    "signals": [
+      {
+        "ref": "F1",
+        "number": "1",
+        "net": "BUS12",
+        "role": "load",
+        "service": "BUS-POWER",
+        "voltage": [
+          9,
+          15
+        ],
+        "contacts": 2,
+        "drawMa": 150
+      },
+      {
+        "ref": "U2",
+        "number": "6",
+        "net": "D1_POS",
+        "role": "diff+",
+        "service": "RS485",
+        "model": "SN65HVD3082EP"
+      },
+      {
+        "ref": "U2",
+        "number": "7",
+        "net": "D0_NEG",
+        "role": "diff-",
+        "service": "RS485",
+        "model": "SN65HVD3082EP"
+      },
+      {
+        "ref": "U2",
+        "number": "5",
+        "net": "GND",
+        "role": "gnd",
+        "model": "SN65HVD3082EP",
+        "contacts": 2
+      }
+    ]
+  }
+}

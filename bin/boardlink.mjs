@@ -24,6 +24,9 @@ const usage = [
   '  pins 工程或网表 [--schematic 名称]  列出连接器和网名',
   '  extract 工程.eprj3 --out 网表.json  调用客户端导出原理图网表',
   '  doctor                            检查 EDA 连接',
+  '  connect field [--native]             从器件引脚反查两块板的可用接口',
+  '  connect drive [--out 新目录]         九针主控选出六针驱动实际所需的线芯',
+  '  connect 双板或互联需求.json [--from J2 --to J1]  指定候选口、逐芯求解并复查',
   '  system v2 --solve H2 [--fix]       整机寻路、约束求解及复核',
   '  system redundant [--native]         九芯双回地装配复核',
   '  system v1 --batch --diagnose       故障注入与隔离规划（默认遮挡 HUB）',
@@ -81,6 +84,7 @@ async function main() {
   const commands={
     connectors:['json'],list:['json'],doctor:['json'],pins:['schematic','work','json'],extract:['schematic','work','out'],
     demo:['json','work','native','fix','order','out'],check:['json','work','fix','order','out'],serve:['port','open','work','project'],
+    connect:['json','work','native','from','to','out'],
     system:['json','work','native','fix','solve','batch','diagnose','hidden','forbid','out'],
     rs485:['json','work','native','scenario','meter','profile','read','fix','out'],
     keying:['json','work','native','scenario','profile','fix','out','budget','use','build'],
@@ -107,6 +111,10 @@ async function main() {
     await serve({port:Number(v.port??0),open:v.open,work:v.work,projects:v.project});return;
   }
   if (!arg) throw new Error('缺少示例编号或文件，请运行 --help');
+  if(cmd==='connect'){
+    const {runConnect}=await import('../src/connect-io.mjs');
+    return runConnect(arg,v);
+  }
   if(cmd==='rs485'){
     const {runBus}=await import('../src/rs485-io.mjs');
     return runBus(arg,v);

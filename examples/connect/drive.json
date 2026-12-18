@@ -1,0 +1,122 @@
+{
+  "schema": "boardlink-interfaces/1",
+  "title": "巡检车 · 九针主控直连六针驱动",
+  "left": {
+    "name": "巡检车主控板 · 双回地",
+    "netlist": "../system/netlists/control-9.json",
+    "project": "../system/eda/control-9/BL-control-9.eprj3",
+    "signals": [
+      {
+        "ref": "J10",
+        "number": "1",
+        "net": "BUS_5V",
+        "role": "supply",
+        "service": "MAIN",
+        "voltage": [
+          4.85,
+          5.15
+        ],
+        "maxMa": 900
+      },
+      {
+        "ref": "J10",
+        "number": "2",
+        "net": "GND",
+        "role": "gnd",
+        "contacts": 2
+      },
+      {
+        "ref": "J10",
+        "number": "3",
+        "net": "M_TX",
+        "role": "tx",
+        "service": "M_CMD",
+        "voltage": [
+          3.3,
+          3.3
+        ]
+      },
+      {
+        "ref": "J10",
+        "number": "4",
+        "net": "M_RX",
+        "role": "rx",
+        "service": "M_RSP",
+        "voltage": [
+          3,
+          3.6
+        ]
+      },
+      {
+        "ref": "J10",
+        "number": "5",
+        "net": "M_EN",
+        "role": "out",
+        "service": "ENABLE",
+        "voltage": [
+          3.3,
+          3.3
+        ]
+      }
+    ]
+  },
+  "right": {
+    "name": "电机驱动板 V2",
+    "netlist": "../system/netlists/motor-v2.json",
+    "project": "../system/eda/motor-v2/BL-motor-v2.eprj3",
+    "signals": [
+      {
+        "ref": "J30",
+        "number": "2",
+        "net": "VM_IN",
+        "role": "load",
+        "service": "MAIN",
+        "voltage": [
+          4.75,
+          5.25
+        ],
+        "drawMa": 620
+      },
+      {
+        "ref": "J30",
+        "number": "1",
+        "net": "GND",
+        "role": "gnd",
+        "contacts": 2
+      },
+      {
+        "ref": "J30",
+        "number": "4",
+        "net": "DRV_RX",
+        "role": "rx",
+        "service": "M_CMD",
+        "voltage": [
+          3,
+          3.6
+        ]
+      },
+      {
+        "ref": "J30",
+        "number": "3",
+        "net": "DRV_TX",
+        "role": "tx",
+        "service": "M_RSP",
+        "voltage": [
+          3.3,
+          3.3
+        ]
+      },
+      {
+        "ref": "J30",
+        "number": "5",
+        "net": "ENABLE",
+        "role": "in",
+        "service": "ENABLE",
+        "voltage": [
+          3,
+          3.6
+        ]
+      }
+    ]
+  }
+}
