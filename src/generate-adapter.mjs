@@ -8,25 +8,28 @@ import {auditNative} from './audit-native.mjs';
 import {processProfile,routingComparison} from './fabrication.mjs';
 
 function schematic(sheet,layout,parts,code){
-  const {order,routes}=layout,n=order.length,dy=20*(n-1);
-  const bottom=280,top=bottom+2*dy,h=top+245,mid=bottom+dy;
+  const {order,routes,components}=layout,n=Math.max(...components.map(c=>c.pads.length)),dy=20*(n-1);
+  const bottom=280,top=bottom+2*dy,h=top+245;
   const left=240,right=820;
   sheetBox(sheet,90,90,970,h);
   const text=(s,x,y,size,c)=>sheetText(sheet,s,x,y,size,c);
   text('BOARDLINK    /    PIN ADAPTER     '+code,126,h-43,21,'#0E6864');
   const [a,b]=layout.components.map(c=>c.spec);
   text('J51  '+a.model+'   /   '+a.pitchMm+' mm     TO     J52  '+b.model+'   /   '+b.pitchMm+' mm      |      '+layout.traceWidth+' mil   /   '+layout.vias.length+' VIAS',126,h-80,12);
-  text('A    /    LEGACY CABLE',126,top+117,13,'#0E6864');
-  text('B    /    REVISED BOARD',728,top+117,13,'#0E6864');
-  text('INPUT  1 - '+n+'       /       OUTPUT  '+order.join('   '),126,166,n>12?12:15,'#0E6864');
+  text('A    /    INPUT   '+a.count+'P',126,top+117,13,'#0E6864');
+  text('B    /    OUTPUT   '+b.count+'P',728,top+117,13,'#0E6864');
+  text('INPUT  1 - '+a.count+'       /       OUTPUT  '+order.map(v=>v??'NC').join('   '),126,166,n>12?12:15,'#0E6864');
   text('REVIEW PIN 1 AND MATING ORIENTATION BEFORE ASSEMBLY     /     PASSIVE SIGNAL MAP ONLY',126,118,10);
   // Half a row of offset and a distinct column per leg leave crossings without
   // intermediate shared endpoints. No implied connection from label geometry.
-  schematicPart(sheet,parts[0],'J51',1,left-40,mid);
-  schematicPart(sheet,parts[1],'J52',2,right+40,mid-20);
+  schematicPart(sheet,parts[0],'J51',1,left-40,top-20*(a.count-1));
+  schematicPart(sheet,parts[1],'J52',2,right+40,top-20*(b.count-1)-20);
+  for(const [i,c] of components.entries())for(const p of c.pads)if(!p.net){
+    text('NC',i?right-38:left+18,top-(p.number-1)*40-20*i,11,'#8C583F');
+  }
   for(const [i,r] of routes.entries()){
-    const a=top-i*40,b=top-(r.to-1)*40-20;
-    const x=530+Math.round((i-(n-1)/2)*Math.min(50,300/(n-1))/5)*5;
+    const a=top-(r.from-1)*40,b=top-(r.to-1)*40-20;
+    const x=530+Math.round((i-(routes.length-1)/2)*Math.min(50,300/Math.max(1,routes.length-1))/5)*5;
     wire(sheet,r.net,[[left,a],[x,a],[x,b],[right,b]],right-64,b+5);
   }
 }
@@ -52,8 +55,8 @@ export function generateAdapter(order,options){
   const layout=layoutAdapter(order,{traceWidth:options?.traceWidth,connectors:options?.connectors}),audit=auditCopper(layout,order);
   const comparison=routingComparison(layout,layoutAdapter(order,{traceWidth:layout.traceWidth,connectors:layout.connectors,reference:true}));
   const n=layout.order.length;
-  const code=digest(JSON.stringify([processProfile.id,layout.order,layout.traceWidth,layout.connectors,layout.tracks,layout.vias])).slice(0,8).toUpperCase();
-  const project=projectRecords('BL-ADP-'+n+'P-'+code),libs=[];
+  const code=digest(JSON.stringify([processProfile.id,layout.map??layout.order,layout.traceWidth,layout.connectors,layout.tracks,layout.vias])).slice(0,8).toUpperCase();
+  const project=projectRecords('BL-ADP-'+n+(layout.map?'X'+layout.map.outputs:'')+'P-'+code),libs=[];
   const footprints=new Map();
   const parts=layout.components.map(({spec,pads},i)=>{
     if(!footprints.has(spec.footprint)){
@@ -62,8 +65,8 @@ export function generateAdapter(order,options){
       footprints.set(fp.name,fp);libs.push(fp.doc);
     }
     const footprint=footprints.get(spec.footprint);
-    const pins=pads.map((p,j)=>({number:p.number,name:'P'+p.number,side:i?'left':'right',y:20*(n-1)-40*j}));
-    const d=makeDevice(project,footprint,spec.model,pins,[-30,-20*n,30,20*n]);
+    const pins=pads.map((p,j)=>({number:p.number,name:'P'+p.number,side:i?'left':'right',y:20*(pads.length-1)-40*j,noConnect:!p.net}));
+    const d=makeDevice(project,footprint,spec.model,pins,[-30,-20*pads.length,30,20*pads.length]);
     libs.push(d.symbol,d.device);
     return d;
   });

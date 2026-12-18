@@ -53,6 +53,7 @@ const usage = [
   '  design sealed --harness H2 --out 新目录   自动合成、布线、原生回读并复查整机',
   '  design C04 --out 新目录             双板自动生成转接工程并复核',
   '  design pins --order 4,3,2,1 --out 新目录  指定无源映射，无关联装配',
+  '  design pins --order 2,1,4,3,5,NC,NC,NC,6 --outputs 6 --out 新目录  保留独立焊盘',
   '    [--j51 ph:top] [--j52 xh:bottom]  两端端子系列和针 1 方向',
   '    线端示例 --j51 xa:top,awg=24,od=1.2,contact=SXA-001T-P0.6',
   '  connectors 6 [--json]             按针数列出可选板端和线壳',
@@ -72,7 +73,7 @@ const usage = [
 async function main() {
   const {values:v,positionals:[cmd,arg,...rest]}=parseArgs({allowPositionals:true,strict:true,options:{
     help:{type:'boolean',short:'h'},version:{type:'boolean'},native:{type:'boolean'},json:{type:'boolean'},
-    fix:{type:'boolean'},open:{type:'boolean'},port:{type:'string'},order:{type:'string'},
+    fix:{type:'boolean'},open:{type:'boolean'},port:{type:'string'},order:{type:'string'},outputs:{type:'string'},
     pin:{type:'string'},solve:{type:'string'},batch:{type:'boolean'},diagnose:{type:'boolean'},
     hidden:{type:'string'},forbid:{type:'string'},project:{type:'string',multiple:true},
     from:{type:'string'},to:{type:'string'},cores:{type:'string'},bundles:{type:'string'},
@@ -97,7 +98,7 @@ async function main() {
     resilience:['json','work','native','from','to','cores','bundles','out'],
     probe:['json','work','native','hidden','forbid','intact','distance','read','out'],
     adapter:['json','work','native','harness','use','out'],
-    design:['json','work','native','harness','out','order','trace','j51','j52','draft'],
+    design:['json','work','native','harness','out','order','outputs','trace','j51','j52','draft'],
     incoming:['json','work','native','harness','out','unit','populated','repin','anchor-a','scenario','read'],
     repair:['json','work','native','harness','out'],retest:['json','read','out'],
     focus:['pin','out','work','schematic']

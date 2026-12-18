@@ -2,7 +2,8 @@ import {readFile} from 'node:fs/promises';
 import {dirname,join,basename} from 'node:path';
 import {digest,executable,invokeCLI,readProject,snapshot} from './eda.mjs';
 import {cleanAdapterNetlist,electricalPcbNetlist} from './adapter-io.mjs';
-import {inspectAdapter} from './adapter.mjs';
+import {inspectMappedAdapter} from './adapter.mjs';
+import {mapContacts} from './pin-map.mjs';
 import {selectConnectors,locatingHoles} from './connectors.mjs';
 import {auditNative} from './audit-native.mjs';
 
@@ -17,17 +18,18 @@ export async function checkWritten(index,generated){
     disk[name]=await readFile(join(dirname(index),name),'utf8');
     need(digest(files[name])===snap.files[name]&&disk[name]===files[name],'写出的工程内容已经变化，停止验证');
   }
-  const written=auditNative({entry,files:disk},layout.order,layout.traceWidth,layout.connectors);
+  const written=auditNative({entry,files:disk},layout.map??layout.order,layout.traceWidth,layout.connectors);
   return {written,snapshot:snap};
 }
 
 // The editor represents the rendered coordinates in tenths of a mil. Check
 // both pad axes and the through layer. Reject absent numbers and coercions.
 export function verifyConnectorPads(layout,pads){
-  const specs=selectConnectors(layout.order.length,layout.connectors);
+  const {counts}=mapContacts(layout.map??layout.order);
+  const specs=selectConnectors(counts,layout.connectors);
   const near=(v,w)=>Number.isFinite(v)&&Math.abs(v-w)<=.2;
   const holeCount=specs.filter(t=>t.mechanical).length;
-  need(Array.isArray(pads)&&pads.length===2*layout.order.length+holeCount,'专业版返回的焊盘数量与双端设计不符');
+  need(Array.isArray(pads)&&pads.length===counts[0]+counts[1]+holeCount,'专业版返回的焊盘数量与双端设计不符');
   const keys=new Set();
   for(const p of pads){
     const spec=specs.find(t=>t.ref===p?.ref),key=p?.ref+'.'+p?.number;
@@ -69,7 +71,7 @@ export async function verifyGenerated(index,generated,{work}={}){
   const view=await readProject(index,{work,views:{drc:true,pcbNetlist:true,
     pcbFrame:{x1:width/2-.67*span,x2:width/2+1.13*span,y1:(height-span)/2,y2:(height+span)/2},
     connectorPads:true,
-    schematicFrame:{x1:50,x2:1010,y1:50,y2:565+40*(order.length-1)}}});
+    schematicFrame:{x1:50,x2:1010,y1:50,y2:565+40*(Math.max(order.length,generated.layout.map?.outputs??0)-1)}}});
   const {proof,views:{schematic:sch,pcb:board}}=view;
   need(proof.sourceUnchanged&&proof.sessionClosed&&proof.consistent&&proof.before.sha256===checked.snapshot.sha256&&
     proof.after.sha256===checked.snapshot.sha256,'专业版读取的工程与生成时不一致');
@@ -77,10 +79,10 @@ export async function verifyGenerated(index,generated,{work}={}){
   const observed=verifyConnectorPads(generated.layout,board.pads);
   const connectorPads=observed.filter(p=>p.plated),locatingPads=observed.filter(p=>!p.plated);
   const schematic=cleanAdapterNetlist(view.text),pcb=electricalPcbNetlist(board.netlist,observed);
-  const record={id:'generated-'+generated.code,name:generated.layout.order.length+' 芯自动转接板 '+generated.code,
+  const record={id:'generated-'+generated.code,name:generated.layout.metrics.nets+' 芯自动转接板 '+generated.code,
     sha256:digest(JSON.stringify(schematic)),projectSha256:checked.snapshot.sha256,schematic,pcb,
     checks:{schematic:sch.check,pcb:board.check},live:true};
-  const read=inspectAdapter(record),routes=generated.layout.routes;
+  const read=inspectMappedAdapter(record,generated.layout.map??order),routes=generated.layout.routes;
   need(read.order.length===routes.length&&read.order.every((p,i)=>
     p.from===String(routes[i].from)&&p.to===String(routes[i].to)&&p.net===routes[i].net),
   '原生回读的网络、针号或连接关系与布局目标不符');

@@ -53,6 +53,7 @@ export function makeDevice(project,footprint,name,pins,box,prefix='J'){
     property(key,'Pin Name',p.name,{valueVisible:true,x:right?x2-3:x1+3,y:p.y-4.9,fontSize:9.72222,align:right?'RIGHT_BOTTOM':'LEFT_BOTTOM'});
     property(key,'Pin Number',String(p.number),{valueVisible:true,x:right?x-5:x+5,y:p.y-.9,fontSize:9.72222,align:right?'LEFT_BOTTOM':'RIGHT_BOTTOM'});
     property(key,'Pin Type',p.type??'Undefined');
+    if(p.noConnect)property(key,'NO_CONNECT','yes');
   }
   property('','Name',name);property('','Designator',prefix);
   const device=project.document('DEVICE',uid(),{title:name,tags:[],source:project.source(),images:[],attributes:{

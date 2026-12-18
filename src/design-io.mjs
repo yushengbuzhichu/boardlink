@@ -7,7 +7,7 @@ import {checkWritten,verifyGenerated} from './verify-generated.mjs';
 import {repairInput} from './repair-io.mjs';
 import {reviewAdapters} from './adapter.mjs';
 import {systemHTML,systemCSV,auditSystem} from './system-report.mjs';
-import {pinOrder} from './layout.mjs';
+import {enteredMap,mapContacts,pinLabel} from './pin-map.mjs';
 import {processProfile} from './fabrication.mjs';
 import {digest} from './eda.mjs';
 import {escapeHTML as E} from './report.mjs';
@@ -25,9 +25,9 @@ export function designInputs({project,harness,order,traceWidth=20,connectors}){
   if(Boolean(project)===Boolean(order))throw Error('请选择从故障求解或按给定针序生成');
   if(!project&&harness)throw Error('手工针序不能指定线束');
   const request=project?designRequest(project,harness):null;
-  const actualOrder=request?.order??pinOrder(order);
-  const chosen=Object.fromEntries(selectConnectors(actualOrder.length,connectors).map(t=>[t.ref,t.choice]));
-  return {request,generated:generateAdapter(actualOrder,{traceWidth,connectors:chosen})};
+  const {map,counts}=mapContacts(request?.order??order);
+  const chosen=Object.fromEntries(selectConnectors(counts,connectors).map(t=>[t.ref,t.choice]));
+  return {request,generated:generateAdapter(map,{traceWidth,connectors:chosen})};
 }
 
 /** Generate into a fresh folder. Return only files made by this invocation.
@@ -50,13 +50,14 @@ export async function buildDesign(out,options){
   };
   await put('layout.json',g.layout);
   const specs=Object.values(g.layout.connectorSpecs);
-  await put('connectors.csv',connectorCSV(specs));
+  await put('connectors.csv',connectorCSV(specs,g.layout.metrics.nets));
+  if(g.layout.map)await put('spares.csv','\uFEFFREFERENCE,PIN,STATE\r\n'+g.layout.spares.map(k=>k.replace('.',',')+',NC').join('\r\n')+'\r\n');
   await put('fabrication.json',{profile:processProfile,measured:g.written.process,comparison:g.comparison});
   await put('pin-map.csv','\uFEFFJ51,J52,NET,TRACE_MIL,LENGTH_MM,VIAS\r\n'+g.layout.routes.map(r=>
     [r.from,r.to,r.net,g.layout.traceWidth,(r.lengthMil*.0254).toFixed(3),r.viaCount].join(',')).join('\r\n')+'\r\n');
   if(request)await put('input.json',request.original);
   const report={format:'boardlink-design/1',status:options.draft?'draft':'verified',code:g.code,
-    entry:'project/'+g.entry,order:g.layout.order,metrics:g.layout.metrics,traceWidth:g.layout.traceWidth,scope:designScope,
+    entry:'project/'+g.entry,order:g.layout.order,...(g.layout.map?{map:g.layout.map,spares:g.layout.spares}:{}),metrics:g.layout.metrics,traceWidth:g.layout.traceWidth,scope:designScope,
     comparison:g.comparison,process:processProfile.id,connectors:g.layout.connectorSpecs,mating:matingReview(specs),
     mode:request?'automatic':'given',...(request?{title:request.title,harness:request.harness,from:request.from,to:request.to,
       search:request.search,before:request.before,inputSha256:digest(JSON.stringify(request.original))}:{})};
@@ -108,7 +109,7 @@ export function designHTML(r,layout){
   const m=r.metrics,draft=r.status==='draft',p=r.written.process,c=r.comparison;
   const connectorRows=Object.values(r.connectors).map(t=>`<tr><td>${E(t.ref)}<br>${t.pin1==='top'?'针 1 朝上':'针 1 朝下'}</td>
     <td>${t.source?'<a href="'+E(t.source)+'">'+E(t.model)+'</a>':E(t.model)}${t.item?'<br>'+E(t.item):''}<br>${t.pitchMm} mm 节距，孔径 ${t.holeMm} mm</td>
-    <td>${E(t.mate)}${t.choice.contact?'<br>'+E(t.choice.contact)+' × '+t.count:''}
+    <td>${E(t.mate)}${t.choice.contact?'<br>'+E(t.choice.contact)+' × '+m.nets:''}
     ${t.choice.awg?'<br>AWG '+t.choice.awg:''}${t.choice.od?'　外径 '+t.choice.od+' mm':''}<br>${E(wireNote(t))}</td>
     <td>${E(t.defense)}${t.key?'<br>'+t.key+' 键 · '+E(t.color):''}${t.mechanical?'<br>非金属化定位孔 Ø '+t.mechanical.drill+' mm':''}
     ${t.retainer?'<br>可选保持器 '+E(t.retainer):''}</td></tr>`).join('');
@@ -125,6 +126,7 @@ export function designHTML(r,layout){
 ${counts}<section>${m.nets} 芯　·　${m.widthMm} × ${m.heightMm} mm　·　${r.traceWidth} mil 线宽　·　${m.segments} 段铜线　·　${m.vias} 个过孔　·　平面线长合计 ${m.lengthMm} mm<br>
 文件复查　${r.written.pins} 个针脚　·　最小异网铜间距 ${r.written.copper.clearanceMil} mil　·　最小铜到板边 ${r.written.copper.edgeMil} mil
 ${draft?'':'<br>专业版 '+E(r.native.editor)+'　原理图违规 '+r.checks.schematic.count+' 项　·　PCB 违规 '+r.checks.pcb.count+' 项　·　两份网表逐针一致'}</section>
+${r.spares?'<section><b>预留针脚　'+E(r.spares.join('、'))+'</b><br>原理图标为 NC，PCB 保留金属化焊盘，无分配网络或相接铜线。压接件数量按实际接线数计算。<a href="spares.csv">预留针表</a></section>':''}
 <h2>端子选型与物理防呆</h2><p>${E(r.mating.text)} <a href="connectors.csv">下载两端选料表</a></p>
 <table><thead><tr><th>位号与方向</th><th>板端与设计尺寸</th><th>线端与压接件</th><th>防呆范围</th></tr></thead><tbody>${connectorRows}</tbody></table>
 <p>${draft?'已在工程文件中复查端子几何，尚无专业版实读结果。':'专业版已逐个复核 <a href="native/connector-pads.json">'+r.connectorPads.length+' 个电气焊盘</a>的坐标、孔径、外径、孔壁金属化和网络。'}${p.mechanicalHoles?'另有 '+p.mechanicalHoles+' 个非金属化定位孔，孔壁距铜至少 '+p.holeToCopperMil+' mil。'+(draft?'':'<a href="native/locating-holes.json">查看定位孔实读</a>'):''}本结果未验证外部插头能否插合。请核对所用板端后缀、插拔空间、成品孔公差及连接方向。</p>
@@ -133,7 +135,7 @@ ${draft?'':'<br>专业版 '+E(r.native.editor)+'　原理图违规 '+r.checks.sc
 <p>按双层 FR-4、1 oz、锣边预检。最小孔壁间距 ${p.drillGapMil} mil，插件焊环 ${p.pthRingMil} mil，${p.viaRingMil?'过孔焊环 '+p.viaRingMil+' mil，':''}同层 45° 转弯 ${p.bends45} 处，最小丝印字号 ${p.silk.minFontMil} mil。字符距焊盘用包围框估算。<a href="fabrication.json">检查参数与结果</a>　<a href="https://www.jlc.com/portal/vtechnology.html">嘉立创工艺能力</a></p>
 <p class="caution">${E(r.scope)} 本记录没有验证实物。当前模板没有连续参考平面，不能据此判断高速、差分或阻抗受控信号合格。打开工程时请保留 project 整个目录。</p>
 <p>工程入口　<code>${E(r.entry)}</code>　<a href="pin-map.csv">针序表</a>　<a href="review.json">核验记录</a>　${r.kind==='system'?'<a href="assembly/report.html">整机路径与复算</a>':r.kind==='pair'?'<a href="assembly/paths.json">穿过转接板的实际路径</a>':''}</p>
-<h2>从旧线束端 J51 到目标板端 J52</h2><table><thead><tr><th>输入</th><th>输出</th><th>网络</th><th>平面线长</th><th>过孔</th></tr></thead><tbody>${layout.routes.map(t=>'<tr><td>'+t.from+'</td><td>'+t.to+'</td><td>'+E(t.net)+'</td><td>'+(t.lengthMil*.0254).toFixed(2)+' mm</td><td>'+t.viaCount+'</td></tr>').join('')}</tbody></table>
+<h2>从输入端 J51 到输出端 J52</h2><table><thead><tr><th>输入</th><th>输出</th><th>网络</th><th>平面线长</th><th>过孔</th></tr></thead><tbody>${layout.routes.map(t=>'<tr><td>'+t.from+'</td><td>'+t.to+'</td><td>'+E(t.net)+'</td><td>'+(t.lengthMil*.0254).toFixed(2)+' mm</td><td>'+t.viaCount+'</td></tr>').join('')}</tbody></table>
 ${pics}<p>工程摘要 SHA-256　<code>${E(r.projectSha256)}</code></p></html>`;
 }
 
@@ -142,12 +144,14 @@ export async function runDesign(key,opts){
   if(opts.draft&&opts.native)throw Error('--draft 与 --native 不能同时使用');
   if(key==='pins'&&!opts.order||key!=='pins'&&opts.order!==undefined)throw Error('仅 design pins 使用 --order 指定完整针序');
   if(key==='pins'&&(opts.harness||opts.native))throw Error('手工针序没有原装线束或来源工程');
-  const source=key==='pins'?{order:opts.order.split(',').map(s=>s.trim())}:await repairInput(key,opts);
+  if(opts.outputs!==undefined&&(key!=='pins'||!opts.outputs))throw Error('请仅为 design pins 指定 --outputs 输出总针数');
+  const source=key==='pins'?{order:enteredMap(opts.order,opts.outputs)}:await repairInput(key,opts);
   const {report:r}=await buildDesign(opts.out,{...source,work:opts.work,harness:opts.harness,draft:opts.draft,
     traceWidth:opts.trace===undefined?20:Number(opts.trace),connectors:{J51:connectorArgument(opts.j51),J52:connectorArgument(opts.j52)}});
   if(opts.json)console.log(json(r).trimEnd());
   else{
-    console.log('自动转接板 '+r.code+'　输入 1 至 '+r.order.length+' → '+r.order.join(','));
+    console.log('自动转接板 '+r.code+'　输入 1 至 '+r.order.length+' → '+pinLabel(r.order));
+    if(r.spares)console.log('保留独立焊盘　'+r.spares.join('、'));
     for(const t of Object.values(r.connectors))console.log(t.ref+' '+t.model+' → '+t.mate+'，针 1 '+(t.pin1==='top'?'朝上':'朝下')+'。'+wireNote(t));
     console.log(r.mating.text);
     console.log(r.entry+'　'+r.metrics.widthMm+' × '+r.metrics.heightMm+' mm　'+r.metrics.segments+' 段线，'+r.metrics.vias+' 个过孔。');

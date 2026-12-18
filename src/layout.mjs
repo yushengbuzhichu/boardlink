@@ -1,18 +1,8 @@
 import {optimizeChannel} from './channel.mjs';
 import {selectConnectors,choicesOf,rowOf,padOffset,legendOffset,locatingHoles} from './connectors.mjs';
 
-/** Two-layer through-hole interposer. Distances are in mil, seen from the top.
- * The input is a permutation of physical contact numbers, never wire indices.
- */
-export function pinOrder(order){
-  if(!Array.isArray(order)||order.length<2||order.length>16)throw Error('转接板需要 2 至 16 个针位');
-  const out=Array.from(order,k=>{
-    if(!['number','string'].includes(typeof k)||!/^([1-9]|1[0-6])$/.test(String(k))||Number(k)>order.length)throw Error('目标针号须从 1 连续编号，不能缺针或越界');
-    return Number(k);
-  });
-  if(new Set(out).size!==out.length)throw Error('同一输出针不能分配给多个输入针');
-  return out;
-}
+import {mapContacts} from './pin-map.mjs';
+export {pinOrder} from './pin-map.mjs';
 
 const PITCH=100;
 const netName=(a,b)=>'L'+String(a).padStart(2,'0')+'_R'+String(b).padStart(2,'0');
@@ -50,28 +40,34 @@ function bands(routes,reference){
 }
 
 export function layoutAdapter(request,{traceWidth=20,reference=false,connectors}={}){
-  const order=pinOrder(request);
+  const {map,counts,pairs,spares}=mapContacts(request),{order}=map;
   if(!Number.isInteger(traceWidth)||traceWidth<12||traceWidth>28)throw Error('本封装的线宽范围为 12 至 28 mil 整数');
-  const n=order.length,pair=selectConnectors(n,connectors),[a,b]=pair;
-  // Keep the channel on a 100 mil lattice. Each connector has independent
-  // monotone 45° fan-out, sharing the layer of the adjacent channel segment.
+  const n=pairs.length,pair=selectConnectors(counts,connectors),[a,b]=pair;
+  // Rank only occupied pads on each side. An increasing fan maps the real
+  // rows to a compact 100 mil lattice without inventing paths at empty pads.
   const radius=(n-1)*PITCH/2;
   const margin=pair.map(c=>Math.max(140,legendOffset(c)+55));
-  const reach=pair.map(c=>padOffset(c,n));
-  const fan=reach.map(d=>d===radius?0:Math.ceil(Math.abs(d-radius))+144);
+  const reach=pair.map(c=>padOffset(c,c.count));
   const height=2*Math.ceil(Math.max(250+radius,...pair.map((c,i)=>reach[i]+Math.max(250,c.end+194))));
   const pinY=row=>height/2+radius-PITCH*(row-1);
-  const physical=order.map((_,i)=>{
-    const from=i+1,pin=rowOf(a,from),target=order[pin-1],to=rowOf(b,target);
+  const inputs=pairs.slice().sort((x,y)=>rowOf(a,x.from)-rowOf(a,y.from));
+  const outputs=pairs.slice().sort((x,y)=>rowOf(b,x.to)-rowOf(b,y.to));
+  const physical=inputs.map(({from:pin,to:target},i)=>{
+    const from=i+1,to=outputs.findIndex(p=>p.to===target)+1;
     return {from,to,pin,target,net:netName(pin,target),start:pinY(from),end:pinY(to)};
+  });
+  const fan=pair.map((c,i)=>{
+    const d=Math.max(...physical.map(r=>Math.abs((c.angle===180?-1:1)*padOffset(c,i?r.target:r.pin)
+      -((i?r.end:r.start)-height/2))));
+    return d===0?0:Math.ceil(d)+144;
   });
   const zones=bands(physical,reference),span=Math.max(540,...zones.map(g=>g.span));
   const left=margin[0]+fan[0],right=left+span,width=right+fan[1]+margin[1];
   const components=pair.map((spec,i)=>{
     const x=i?width-margin[i]:margin[i],y=height/2;
     return {ref:spec.ref,x,y,angle:spec.angle,pitch:spec.pitch,spec,mechanical:locatingHoles(spec,x,y),
-      pads:order.map((_,j)=>({number:j+1,x,y:y+(spec.angle===180?-1:1)*padOffset(spec,j+1),
-        diameter:spec.diameter,drill:spec.drill,net:i?netName(order.indexOf(j+1)+1,j+1):netName(j+1,order[j])}))};
+      pads:Array.from({length:spec.count},(_,j)=>({number:j+1,x,y:y+(spec.angle===180?-1:1)*padOffset(spec,j+1),
+        diameter:spec.diameter,drill:spec.drill,net:physical.find(r=>(i?r.target:r.pin)===j+1)?.net??''}))};
   });
   const tracks=[],vias=[];
   for(const t of physical){
@@ -117,7 +113,7 @@ export function layoutAdapter(request,{traceWidth=20,reference=false,connectors}
   const routes=physical.map(({pin,target,from,to,...r})=>({from:pin,to:target,rowIn:from,rowOut:to,...r})).sort((a,b)=>a.from-b.from);
   const metrics={nets:n,segments:tracks.length,vias:vias.length,
     lengthMm:round(tracks.reduce((s,t)=>s+length(t),0)*.0254),widthMm:round(width*.0254),heightMm:round(height*.0254)};
-  return {format:'boardlink-layout/1',order,unit:'mil',width,height,traceWidth,connectors:choicesOf(pair),
+  return {format:spares.length?'boardlink-layout/2':'boardlink-layout/1',order,...(spares.length?{map,spares}:{}),unit:'mil',width,height,traceWidth,connectors:choicesOf(pair),
     connectorSpecs:Object.fromEntries(pair.map(t=>[t.ref,t])),
     components,zones,routes,tracks,vias,metrics};
 }

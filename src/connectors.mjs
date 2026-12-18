@@ -99,7 +99,8 @@ export function terminal(ref,n,choice='header'){
 }
 export function selectConnectors(n,choices={}){
   requireInput(plain(choices)&&Object.keys(choices).every(k=>connectorRefs.includes(k)),'端子参数只允许 J51 和 J52');
-  return connectorRefs.map(ref=>terminal(ref,n,choices[ref]));
+  if(Array.isArray(n))requireInput(n.length===2&&n.every(Number.isInteger),'请按顺序提供 J51 和 J52 的针数');
+  return connectorRefs.map((ref,i)=>terminal(ref,Array.isArray(n)?n[i]:n,choices[ref]));
 }
 export const choicesOf=pair=>Object.fromEntries(pair.map(t=>[t.ref,t.choice]));
 // Convert each absolute location only once. A rounded pitch multiplied by N
@@ -150,14 +151,14 @@ export function connectorArgument(text){
   }
   return c;
 }
-export function connectorCSV(specs){
+export function connectorCSV(specs,connected){
   const quote=v=>'"'+String(v??'').replaceAll('"','""')+'"';
   const rows=[['位号','针数','板端型号','订货号','配套线端','压接件','压接件数量','AWG','绝缘外径_mm','针1方向_俯视',
     '节距_mm','设计孔径_mm','焊盘外径_mm','防呆说明','线端状态','手册','机械键位','颜色','可选保持器','定位孔径_mm','相对针1向右_mm','相对针1向上_mm']];
   for(const t of specs){
     const c=t.choice;
     const peg=t.mechanical,sign=t.pin1==='top'?1:-1;
-    rows.push([t.ref,t.count,t.model,t.item,t.mate,c.contact,c.contact?t.count:'',c.awg,c.od,t.pin1==='top'?'朝上':'朝下',
+    rows.push([t.ref,t.count,t.model,t.item,t.mate,c.contact,c.contact?(connected??t.count):'',c.awg,c.od,t.pin1==='top'?'朝上':'朝下',
       t.pitchMm,t.holeMm,t.padMm,t.defense,wireNote(t),t.source,t.key,t.color,t.retainer,peg?.drill,
       peg?-sign*peg.dy:'',peg?sign*peg.dx:'']);
   }

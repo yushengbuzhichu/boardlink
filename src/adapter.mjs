@@ -1,13 +1,10 @@
 import {readNetlist,clean,natural} from './netlist.mjs';
 import {inspectSystem,normalizeSystem} from './system.mjs';
 import {solveTransfer} from './transfer.mjs';
+import {mapContacts} from './pin-map.mjs';
 
 const mapPart=c=>[c.ref,c.pins.map(p=>[p.number,p.net])];
-/** Extract the adapter's actual transfer from two independently read netlists.
- * Fail closed if a third component exists, if the nets differ, or if a contact
- * is not part of an isolated one-to-one, input-to-output copper connection.
- */
-export function inspectAdapter(record){
+function readPorts(record){
   if(record?.stale)throw Error('样板工程与存档不同，请从专业版重新读取');
   if(!record?.schematic||!record?.pcb)throw Error('需要原理图和 PCB 两份网表');
   const schematic=readNetlist(record.schematic),pcb=readNetlist(record.pcb);
@@ -18,6 +15,44 @@ export function inspectAdapter(record){
   const {input='J51',output='J52'}=record;
   const a=schematic.components.find(c=>c.ref===input),b=schematic.components.find(c=>c.ref===output);
   if(!a||!b||a===b)throw Error('转接板端口定义不唯一');
+  return {a,b,input,output};
+}
+function requireChecks(record){
+  if(record.checks?.schematic?.passed!==true||record.checks.schematic.count!==0||
+    record.checks.pcb?.passed!==true||record.checks.pcb.count!==0)throw Error('该转接板没有两项零违规的原生检查记录');
+}
+/** An empty net is accepted only at a specifically declared spare. Count
+ * physical pads on both sides before recovering the transfer by connectivity.
+ * Unspecified adapter candidates still have to pass the full permutation test. */
+export function inspectMappedAdapter(record,request){
+  const {a,b,input,output}=readPorts(record),{pairs,spares,counts}=mapContacts(request);
+  if(input!=='J51'||output!=='J52')throw Error('转接端口与指定方向不同');
+  const active=[a,b].map((c,i)=>{
+    if(c.pins.length!==counts[i]||c.pins.some((p,j)=>p.number!==String(j+1)))throw Error(c.ref+' 实际针数或针号与目标不符');
+    const nets=new Map();
+    for(const pin of c.pins){
+      const name=c.ref+'.'+pin.number;
+      if(spares.includes(name)){
+        if(pin.net!=='')throw Error(name+' 预留脚意外接入网络');
+      }else{
+        if(!pin.net||nets.has(pin.net))throw Error(name+' 空网或合并针');
+        nets.set(pin.net,pin.number);
+      }
+    }
+    return nets;
+  });
+  const order=pairs.map(({from,to})=>{
+    const net=a.pins[from-1].net;
+    if(active[1].get(net)!==String(to))throw Error(input+'.'+from+' 没有导通到指定目标端');
+    return {from:String(from),to:String(to),net};
+  });
+  requireChecks(record);
+  return {input,output,order,spares};
+}
+
+/** Extract a complete one-to-one transfer from a standalone candidate. */
+export function inspectAdapter(record){
+  const {a,b,input,output}=readPorts(record);
   const unique=part=>part.pins.every(p=>p.net)&&new Set(part.pins.map(p=>p.net)).size===part.pins.length;
   if(!unique(a)||!unique(b)||a.pins.length!==b.pins.length)throw Error('存在空网、合并针或针数不同，无法作为一对一转接板');
   const order=a.pins.map(pin=>{
@@ -25,8 +60,7 @@ export function inspectAdapter(record){
     if(!via)throw Error(input+'.'+pin.number+' 没有导通到目标端');
     return {from:pin.number,to:via.number,net:pin.net};
   });
-  if(record.checks?.schematic?.passed!==true||record.checks.schematic.count!==0||
-    record.checks.pcb?.passed!==true||record.checks.pcb.count!==0)throw Error('该转接板没有两项零违规的原生检查记录');
+  requireChecks(record);
   const passive=c=>({ref:c.ref,pins:c.pins.map(p=>({...p,role:'passive',required:true}))});
   return {id:clean(record.id,'转接板编号'),name:clean(record.name,'转接板名'),source:record.sha256,
     input,output,order,ports:[passive(a),passive(b)],checks:record.checks};
