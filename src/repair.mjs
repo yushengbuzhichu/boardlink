@@ -11,11 +11,11 @@ const column=v=>{
   return '"'+(/^[\s\uFEFF]*[=+@\-＝＋＠－]/u.test(x)||/^0\d+$/.test(x)?"'":'')+x.replaceAll('"','""')+'"';
 };
 const csv=rows=>'\uFEFF'+rows.map(r=>r.map(column).join(',')).join('\r\n')+'\r\n';
-const sum=async data=>{
+export const recordHash=async data=>{
   const bytes=new TextEncoder().encode(JSON.stringify(data));
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
 };
-function sourceView(data,id){
+export function sourceView(data,id){
   if(data.schema===SCHEMA){
     if(id&&id!=='AB')throw Error('双板装配只有 AB 一条线束');
     const project=normalizeProject(data),{left,right,wires}=project;
@@ -73,26 +73,38 @@ export function moveTrace(rows){
   if(rows.some(w=>occupied.get(w.target)!==w.core))throw Error('工单复演未到达目标线序');
   return {moved:done.size,cycles,steps};
 }
-function continuity(rows){
-  const points=[...rows.map(w=>({side:'A',pin:w.a,core:w.core})),...rows.map(w=>({side:'B',pin:w.target,core:w.core}))];
+export function continuity(rows,spare=[]){
+  const points=[...rows.map(w=>({side:'A',pin:w.a,core:w.core})),...rows.map(w=>({side:'B',pin:w.target,core:w.core})),...spare];
   const tests=[];
   // Matched pairs first, then every other pair, including A-A and B-B shorts.
   for(const connected of [true,false])for(let i=0;i<points.length;i++)for(let j=i+1;j<points.length;j++){
     const a=points[i],b=points[j];
-    if((a.core===b.core)!==connected)continue;
+    if((a.core!=null&&a.core===b.core)!==connected)continue;
     tests.push({seq:tests.length+1,p:a.side+'.'+a.pin,q:b.side+'.'+b.pin,connected});
   }
   return tests;
 }
-export async function repinOrder(before,after,harness){
+export function unusedContacts(view,rows){
+  const result=[];
+  for(const [side,pins,field] of [['A',view.a,'a'],['B',view.b,'target']]){
+    const connected=new Set(rows.map(w=>w[field]));
+    for(const p of pins)if(!connected.has(p.number))result.push({side,pin:p.number,core:null});
+  }
+  return result;
+}
+export async function repinOrder(before,after,harness,source){
   const a=sourceView(before,harness),b=sourceView(after,harness);
   if(b.status!=='pass')throw Error('目标方案尚有冲突或待确认项，不能下发改线工单');
   const target=structuredClone(a.project);
   const wires=target.schema===SCHEMA?target.wires:target.harnesses.find(h=>h.id===harness).wires;
-  if(wires.length>64||a.a.length!==wires.length||a.b.length!==wires.length||b.wires.length!==wires.length||
-      wires.some(w=>w.a==null||w.b==null)||b.wires.some(w=>w.b==null))throw Error('工单限 1 至 64 芯、等针数、两端满接的无源线束。缺芯或减针需单独设计。');
+  const joined=w=>w.a!=null&&w.b!=null;
+  const full=wires.filter(joined);
+  if(!full.length||Math.max(a.a.length,a.b.length)>64||b.wires.length!==wires.length||
+      wires.some((w,i)=>joined(w)!==joined(b.wires[i])||!joined(w)&&!same(w,b.wires[i])))
+    throw Error('工单限每端 1 至 64 针、原有线芯满接的无源线束。不能增减线芯或占用预留孔。');
   const net=(pins,k)=>{const pin=pins.find(p=>p.number===k);if(!pin)throw Error('原线束引用了不存在的针号');return pin.net;};
-  const rows=wires.map((w,i)=>{
+  const rows=wires.flatMap((w,i)=>{
+    if(!joined(w))return [];
     const old=w.b,to=b.wires[i].b;
     if(w.locked&&to!==old)throw Error('原装锁定端子不得移动');
     w.b=to;
@@ -100,12 +112,21 @@ export async function repinOrder(before,after,harness){
       locked:!!w.locked,changed:old!==to};
   });
   if(!same(target,b.project))throw Error('除所选线束 B 端针序外，板卡、声明、线芯、锁定或来源已改变。请重新求解。');
+  const spare=unusedContacts(b,rows);
   const trace=moveTrace(rows);
   if(!trace.moved)throw Error('当前已是目标线序，无需退针');
-  const form={format,harness:a.harness,original:a.project,project:b.project};
-  const sha256=await sum(form);
+  let annotation='';
+  if(source!==undefined){
+    if(!source||!['demo','entered'].includes(source.origin)||!/^[a-f0-9]{64}$/.test(source.readingsHash)||
+       !/^IQ-[A-F0-9]{20}$/.test(source.reference)||typeof source.unit!=='string'||source.unit.length>64||
+       Object.keys(source).some(k=>!['origin','unit','reference','readingsHash'].includes(k)))throw Error('请核对返工测量来源');
+    annotation=(source.origin==='demo'?'【模拟演示，不得用作实物返工凭证】':'【依据用户提供的通断记录】')+
+      source.reference+(source.unit?'　样件 '+source.unit:'')+'。';
+  }
+  const form={format:source?'boardlink-repin/2':format,harness:a.harness,original:a.project,project:b.project,...(source?{source}:{})};
+  const sha256=await recordHash(form);
   return {...form,sha256,reference:'BL-'+sha256.slice(0,12).toUpperCase(),title:a.project.title,from:a.from,to:a.to,
-    conflictsBefore:a.conflicts,statusBefore:a.status,statusAfter:b.status,rows,...trace,tests:continuity(rows),notice};
+    conflictsBefore:a.conflicts,statusBefore:a.status,statusAfter:b.status,rows,...trace,tests:continuity(rows,spare),notice:annotation+notice};
 }
 export async function repair(data,harness){
   if(data.schema===SCHEMA){
@@ -119,8 +140,9 @@ export async function repair(data,harness){
   return repinOrder(data,applyPlan(data,result),harness);
 }
 export async function verifyOrder(record){
-  if(record?.format!==format)throw Error('请选择板间通改线工单 JSON');
-  const actual=await repinOrder(record.original,record.project,record.harness);
+  if(![format,'boardlink-repin/2'].includes(record?.format))throw Error('请选择板间通改线工单 JSON');
+  const actual=await repinOrder(record.original,record.project,record.harness,record.source);
+  if(actual.format!==record.format)throw Error('工单与测量来源不一致');
   for(const k of ['sha256','reference','from','to','rows','cycles','steps','moved','tests','notice','title','statusAfter','statusBefore','conflictsBefore']){
     if(!same(record[k],actual[k]))throw Error('工单与原装或修正方案不一致，请重新生成');
   }

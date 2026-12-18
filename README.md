@@ -9,6 +9,7 @@
 |现场问题|可运行的案例|可以核对的结果|
 |---|---|---|
 |拿到两块板，只知道要接哪路电源和收发器|[从芯片引脚找到插座](docs/connect.md)|实读主站和末站，从 30 对候选中找到 J2 → J1。九针主控可选六芯直连驱动，单回地版则指出缺一个地触点|
+|成品线与指定孔位一致吗|[来料验收与二次返工](docs/incoming.md)|同时标出错位、孤立和桥接，回放跨板电气影响。确认是单纯错位时复演 B 端调整并生成空白复测表|
 |同壳插头误入相邻板座|[共地控制柜与三站检修](docs/keying.md)|重放单插和互换，找到跨线束短路路径。换中间站 J2 和配套线壳，生成并回读改版工程|
 |末站极性正确，中间站却反接|[50 m 温度采集干线](docs/rs485.md)|两段交叉互相抵消。定位到 LINE，保留 A 端，调整 B 端 4 个触点|
 |驱动板改版，旧线束两端已封胶|[四板巡检车](docs/routing.md)|生成可编辑的原理图和已布线 PCB，回读两侧网表和 DRC，插回整机后冲突从 3 项降到 0 项|
@@ -46,6 +47,7 @@ node bin/boardlink.mjs serve --open
 |`node bin/boardlink.mjs connect field --native`|实读两站共 59 个器件，沿供电、收发器与地线查到主站 J2 和末站 J1|
 |`node bin/boardlink.mjs connect drive`|九针主控的 1、2、3、4、5、9 接驱动的 2、1、4、3、5、6|
 |`node bin/boardlink.mjs connect drive8`|主控少一个地线触点，停止生成接线表|
+|`node bin/boardlink.mjs incoming v1 --harness H2 --scenario mixed`|模拟同时错位、断开和桥接，66 对中 9 对不符，显示跨三板的电源到地通路|
 |`node bin/boardlink.mjs demo C01`|四芯直连通过|
 |`node bin/boardlink.mjs demo C02`|反接产生四处冲突|
 |`node bin/boardlink.mjs demo C03 --native`|实读专业版工程，2、3 芯 UART 同向|

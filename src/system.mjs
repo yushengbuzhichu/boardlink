@@ -86,7 +86,7 @@ export function normalizeSystem(data) {
   return {schema:SYSTEM_SCHEMA,title:clean(data.title??'整机线束核对','项目名'),boards,harnesses};
 }
 
-function circuit(system) {
+function circuit(system,observed) {
   const vertices=new Map(), adj=new Map(), attached=new Set(), wires=[],contacts=[];
   const edge=(a,b,type,tag)=>{
     if (!adj.has(a))adj.set(a,[]);
@@ -100,11 +100,18 @@ function circuit(system) {
     if (pin.net) edge(id,'@'+board.id+'/'+pin.net,'net',pin.net);
   }
   for(const cable of system.harnesses)for(const w of cable.wires) {
+    if(cable.id===observed?.harness)continue;
     const a=cable.from+'.'+w.a,b=w.b===null?null:cable.to+'.'+w.b;
     const tag=cable.id+':'+w.id;
     const mate=cable.kind==='mating';
     if (b!==null) {edge(a,b,mate?'mating':'wire',tag);attached.add(a);attached.add(b);}
     (mate?contacts:wires).push({id:tag,cable:cable.id,core:w.id,a,b,locked:w.locked});
+  }
+  // A measured bridge can join more than two pins or two pins on the
+  // same side. Keep the PCB net graph, replace only the selected cable.
+  if(observed)for(const {a,b,seq} of observed.edges){
+    if(!vertices.has(a)||!vertices.has(b))throw Error('读数含装配中不存在的测点');
+    edge(a,b,'observed',seq);attached.add(a);attached.add(b);
   }
   const components=[],seen=new Set();
   for(const start of vertices.keys()){
@@ -243,6 +250,16 @@ function analyze(system,brief=false,g=circuit(system)) {
 }
 
 export function inspectSystem(data){return analyze(normalizeSystem(data));}
+export function projectContinuity(data,harness,tests,readings){
+  const project=normalizeSystem(data),h=cablesOf(project).find(x=>x.id===harness);
+  if(!h||typeof readings!=='string'||!/^[01]+$/.test(readings)||readings.length!==tests.length)
+    throw Error('只有完整的无源线束读数才能代入装配');
+  const id=value=>(value.startsWith('A.')?h.from:h.to)+'.'+value.slice(2);
+  const edges=tests.flatMap((t,i)=>readings[i]==='1'?[{a:id(t.p),b:id(t.q),seq:t.seq}]:[]);
+  const graph=circuit(project,{harness,edges});
+  const {status,findings,budgets}=analyze(project,false,graph);
+  return {status,findings,budgets};
+}
 export function compareSystem(before,after){
   const a=normalizeSystem(before),b=normalizeSystem(after);
   const wiring=s=>s.harnesses.flatMap(h=>h.wires.map(w=>[h.kind??'cable',h.id,w.id,h.from,w.a,h.to,w.b])).map(v=>JSON.stringify(v)).sort();

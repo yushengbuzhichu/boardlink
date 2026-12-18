@@ -59,6 +59,10 @@ const usage = [
   '    [--trace 20] [--native] [--draft]     原生复核默认开启，草稿退出码 3',
   '  repair v2 --harness H2 --out 新目录  生成修正配置、退针步骤和复测表',
   '  repair C04 --out 新目录             双板或外部双板清单自动改线',
+  '  incoming drive [--native] --out 新目录  按两板接法生成成品线验收表',
+  '  incoming v1 --harness H2 [--unit 样件号] [--populated]  支持双板、整机与工单',
+  '  incoming 验收记录.json --read 读数.csv [--repin --anchor-a --out 新目录]',
+  '    --scenario intact|screen|swap|mixed|bridge|open|contradiction   独立模拟',
   '  retest 工单.json --read 复测.csv    核对逐点读数，拒绝错表或漏测放行',
   '  focus 工程.eprj3 --pin J30.1 --out 新目录   客户端原理图和 PCB 交叉定位',
   '检查选项  --order 2,1,3,4（- 为缺芯）  --fix（仅唯一候选）  --json',
@@ -75,6 +79,7 @@ async function main() {
     scenario:{type:'string'},build:{type:'boolean'},meter:{type:'string'},
     profile:{type:'string'},scan:{type:'boolean'},watch:{type:'string'},disconnect:{type:'string'},stock:{type:'string'},budget:{type:'string'},
     distance:{type:'string'},read:{type:'string'},intact:{type:'boolean'},
+    unit:{type:'string'},populated:{type:'boolean'},repin:{type:'boolean'},'anchor-a':{type:'boolean'},
     harness:{type:'string'},use:{type:'string'},trace:{type:'string'},j51:{type:'string'},j52:{type:'string'},draft:{type:'boolean'},
     schematic:{type:'string'},work:{type:'string'},out:{type:'string',short:'o'}
   }});
@@ -93,6 +98,7 @@ async function main() {
     probe:['json','work','native','hidden','forbid','intact','distance','read','out'],
     adapter:['json','work','native','harness','use','out'],
     design:['json','work','native','harness','out','order','trace','j51','j52','draft'],
+    incoming:['json','work','native','harness','out','unit','populated','repin','anchor-a','scenario','read'],
     repair:['json','work','native','harness','out'],retest:['json','read','out'],
     focus:['pin','out','work','schematic']
   };
@@ -142,6 +148,10 @@ async function main() {
   if(cmd==='design'){
     const {runDesign}=await import('../src/design-io.mjs');
     return runDesign(arg,v);
+  }
+  if(cmd==='incoming'){
+    const {runIncoming}=await import('../src/incoming-io.mjs');
+    return runIncoming(arg,{...v,anchorA:v['anchor-a']});
   }
   if(cmd==='repair'||cmd==='retest'){
     const {runRepair,runRetest}=await import('../src/repair-io.mjs');
