@@ -80,7 +80,7 @@ function resultView(s,w,r){
     `<span>当前双板</span><b>${q.original.left.pins.length} 针 ↔ ${q.original.right.pins.length} 针</b>`;
   const pairRefs=ready?r.project.left.ref+' → '+r.project.right.ref:'';
   const context=live?'本次 CLI 实读':current?w.detached?'已指定孔位':'来自当前接线':w.mode==='custom'?'自定义需求':'内置网表回放';
-  const now=ready?`<div class="row tight">${btn('link-apply','载入双板并复查','check','primary')}${action('project','保存接线','down')}</div>`:'';
+  const now=ready?`<div class="row tight">${btn('link-apply','载入双板并复查','check','primary')}${action('project','保存接线','down')}${btn('iq-start:link','验收成品线','probe','sm')}</div>`:'';
   return `<div class="lc-result ${r.status}"><div><div class="lc-info"><span class="lc-kicker">${context}</span>${upper}</div>
     <div class="row"><h2>${E(title)}</h2>${pairRefs?`<code>${E(pairRefs)}</code>`:''}</div>
     <p>${E(left)}　↔　${E(right)}</p></div>${now}</div>

@@ -1,6 +1,8 @@
 import {comparisonRig,rigSources} from '/src/rig.mjs';
 import {E,btn,icon,section,busy,variants} from './ui.mjs';
 import {overview,listIssues,impact,cableEditor,loadEditor,repairView} from './overview.mjs';
+import {incomingPage} from './inspection-view.mjs';
+import {inspectionActions} from './inspection.mjs';
 import {connectPage,connectActions} from './connect.mjs';
 import {pairView,boardEditor,readBoard,importBoardView,boardInfo,swapTarget} from './pair.mjs';
 import {nativePage,boardIds,offline,sourceNames,focusIntro,nativeViews} from './native.mjs';
@@ -31,7 +33,7 @@ const $=q=>document.querySelector(q),all=q=>Array.from(document.querySelectorAll
 const app=$('#app'),modal=$('#modal'),notice=$('#notice'),file=$('#file');
 const pages={overview:['整机检查',overview],wiring:['双板接线',pairView],bus:['RS-485',busPage],shield:['端子防呆',keyPage],bolt:['供电复核',powerPage],probe:['故障诊断',diagnosis],batch:['批量验证',batchView],chip:['EDA 联动',nativePage]};
 const route={overview:'overview',wiring:'pair',bus:'rs485',shield:'keying',bolt:'power',probe:'probe',batch:'batch',chip:'eda'};
-const activeKey=page=>page==='connect'?'wiring':Object.keys(route).find(k=>route[k]===page);
+const activeKey=page=>page==='connect'||page==='incoming'?'wiring':Object.keys(route).find(k=>route[k]===page);
 const s={page:'overview',pairId:'C04',variant:'v2',focus:0,cable:'H2',source:'motor-v2',
   sheets:{},records:{},adapterSources:{},adapterViews:{},edaBusy:false,doctor:null,labSource:'base',batchFilter:'all',readings:[],labToken:0};
 let toastTimer,seq=0,worker,exportFiles=[],fileAction,boardInput,focusTarget,zoomRecord;
@@ -73,7 +75,7 @@ function close(){if(modal.open)modal.close();}
 function scrollToSection(selector){requestAnimationFrame(()=>$(selector)?.scrollIntoView({block:'start',behavior:'instant'}));}
 function render(){
   const nav=Object.entries(pages).map(([k,[label]])=>`<button data-act="goto:${route[k]}" class="nav-item ${activeKey(s.page)===k?'on':''}" ${activeKey(s.page)===k?'aria-current="page"':''}>${icon(k,18)}${E(label)}</button>`).join('');
-  const content=s.page==='connect'?connectPage(s):pages[activeKey(s.page)][1](s);
+  const content=s.page==='connect'?connectPage(s):s.page==='incoming'?incomingPage(s):pages[activeKey(s.page)][1](s);
   app.innerHTML=`<header class="top"><div class="wrap top-inner">
     <button class="brand" data-act="goto:overview" aria-label="板间通首页"><img src="/logo.svg" width="38" height="38" alt=""><div><b>板间通</b><span>BOARDLINK</span></div></button>
     <nav class="nav" aria-label="工作区">${nav}</nav><div class="tools">
@@ -162,13 +164,14 @@ async function takeReading(value){
   await setReadings([...s.readings,{id:r.id,a:r.a,b:r.b,phase:r.phase,connected,simulated:value==='sim'}]);
 }
 function selectFile(kind){
-  file.accept=kind==='bus-readings'?'.csv,.json,text/csv,application/json':['fixed','work-return'].includes(kind)?'.txt,.csv,text/csv':'.json,.net,.enet,.txt,application/json';
+  file.accept=kind==='iq-input'?'.csv,text/csv':kind==='bus-readings'?'.csv,.json,text/csv,application/json':['fixed','work-return'].includes(kind)?'.txt,.csv,text/csv':'.json,.net,.enet,.txt,application/json';
   fileAction=kind;file.value='';file.click();
 }
 async function importFile(f){
   if(!f)return;
   if(f.size>32*1024*1024)throw Error('网页单文件上限 32 MiB，请按子系统拆分');
   const bytes=await f.arrayBuffer(),raw=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+  if(fileAction?.startsWith('iq-'))return inspector.load(fileAction,raw);
   if(fileAction==='work-return'){
     if(!job)throw Error('请先载入改线工单');
     job.result=checkReturn(job.order,raw);
@@ -184,7 +187,7 @@ async function importFile(f){
   if(fileAction?.startsWith('link-'))return linker.load(fileAction,data,bytes);
   if(fileAction==='key-data')return keying.importData(data);
   if(fileAction==='bus-kit'||fileAction==='bus-readings')return bus.importData(fileAction,data);
-  if(fileAction==='work-load'||fileAction==='project'&&data.format==='boardlink-repin/1'){
+  if(fileAction==='work-load'||fileAction==='project'&&['boardlink-repin/1','boardlink-repin/2'].includes(data.format)){
     job={order:await verifyOrder(data),imported:true};return paintOrder();
   }
   if(fileAction==='draft'){
@@ -197,6 +200,8 @@ async function importFile(f){
     d.source=id;d.formName=null;d.selection=[];paintDraft();return;
   }
   if(fileAction==='project'){
+    if(data?.format==='boardlink-inspection/1')return inspector.load('iq-archive',raw);
+    if(data?.format==='boardlink-link-kit/1')return linker.load('link-open',data,bytes);
     const p=data.project??data;
     if(p.schema===SYSTEM_SCHEMA){
       const sys=normalizeSystem(p);
@@ -567,6 +572,7 @@ function editDraft(op,v){
   }
   paintDraft();
 }
+const inspector=inspectionActions({s,render,go,dialog,modal,close,toast,selectFile,getOrder:()=>job,setOrder:o=>{job=o;paintOrder();},problem});
 const linker=connectActions({s,go,task,modal,dialog,close,render,toast,edaAction,cliProgress,readNative,post,selectFile,showFocus});
 const resilience=resilienceActions({s,dialog,task,modal});
 const power=powerActions({s,dialog,task,modal,go,render,toast,close,edaAction,cliProgress,readNative,showFocus});
@@ -577,6 +583,7 @@ const design=designActions({s,dialog,task,post,modal,render,toast,zoom:r=>zoomRe
   apply:chosen=>{selection=chosen;return applyAdapter(0);}});
 async function action(key){
   const [op,v,k]=key.split(':'),rest=key.slice(op.length+1);
+  if(op.startsWith('iq-'))return inspector.act(op,v,k);
   if(op.startsWith('link-'))return linker.act(op,v,k);
   if(op.startsWith('design-'))return design(op,v);
   if(op.startsWith('res-'))return resilience(op,v);
@@ -781,6 +788,7 @@ async function action(key){
 
 async function changed(node){
   const [op,index,sub]=node.dataset.control.split(':'),v=node.value;
+  if(op.startsWith('iq-'))return inspector.change(op,v,node);
   if(op.startsWith('link-'))return linker.change(op,index,sub,v,node);
   switch(op){
     case 'pwr-source':return power.select(v);
@@ -841,6 +849,7 @@ document.addEventListener('change',e=>{
   if(e.target===file)importFile(file.files[0]).catch(problem);
 });
 document.addEventListener('input',e=>{
+  if(e.target.id==='iq-unit'&&s.inspection)s.inspection.inputUnit=e.target.value;
   if(e.target.dataset.lcSheet&&s.connect)s.sheets[s.connect.ids[e.target.dataset.lcSheet]]=e.target.value.trim();
   if(e.target.id==='sheet')s.sheets[s.source]=e.target.value.trim();
   if(e.target.id==='flipAt'&&s.fixed)s.fixed.flipAt=e.target.value;

@@ -27,6 +27,7 @@ export function pairView(s){
     ${prior&&c.status==='pass'&&JSON.stringify(prior.wires)!==JSON.stringify(p.wires)&&prior.wires.length===p.wires.length&&prior.wires.every((w,i)=>w.a!==null&&w.b!==null&&p.wires[i].id===w.id&&p.wires[i].a===w.a)&&p.wires.every(w=>w.a!==null&&w.b!==null)?btn('work-order:after','生成改线工单','file','soft full mt8'):''}
     ${id==='C05'||id==='B01'?'<div class="mt8">'+btn('sensor-range','填写传感器额定范围','edit','full')+'</div>':''}
     ${id==='R01'?'<div class="message mt">SPS30 采用 UART 时，SEL 应悬空。电平裕量与输入耐压分开检查。</div><div class="mt8">'+btn('sel-open','设置 SEL 悬空并复查','wiring','full')+'</div>':''}
+    <div class="row tight mt">${p.wires.some(w=>w.a&&w.b)?btn('iq-start:pair','按此接法验收成品线','probe','soft grow'):''}${s.inspection?btn('iq-last','上次验收','clock','sm'):btn('iq-open','打开验收档案','up','sm')}</div>
     <div class="row between mt">${btn('pair-base','保存当前板卡为基准','clock','sm')+ (s.pairLive||s.pairSources.left&&s.pairSources.right||Object.hasOwn(s.data.lib.cases,id)?btn('refresh-pair','专业版重读','refresh','sm',s.edaBusy?'disabled':''):'')}</div>
     ${p.baseline?`<div class="message mt">固定当前线束　·　基准 ${STATUS[r.baseline.status]} → 当前 ${STATUS[c.status]}<br>新增冲突 ${r.diff.newConflicts.length} 项　${r.diff.newConflicts.length?'涉及芯 '+E(r.diff.newConflicts.map(v=>v.id??v.key).join('、')):''}</div>`:''}
     ${s.pairUndo&&!prior?btn('undo-pair','撤回载入的接线','back','sm mt8'):''}

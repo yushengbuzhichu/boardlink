@@ -72,11 +72,13 @@ test('Web 与命令行共享同一套模块，双板、整机与转接板的离�
   }
   for(const file of ['engine','system','campaign','diagnosis','report','rig','samples','netlist','system-report','adapter','tree',
     'dc','power-wire','contact-current','power','power-plan','power-review','power-html','resilience','resilience-report','rs485','rs485-review','rs485-html','rs485-joint',
+    'connect','connect-report','contact-matching','interfaces','continuity','inspection','incoming-sheet','incoming-report',
     'keying-plan','keying-sites','keying-field','keying-replay','keying','keying-report']){
     const p='/src/'+file+'.mjs',res=await get(p);
     assert.equal(res.status,200);assert.equal(await res.text(),await readFile(join(root,p),'utf8'));
   }
   for(const p of ['/','/app.mjs','/logo.svg','/style.css','/overview.mjs','/worker.mjs','/pair.mjs','/lab.mjs','/native.mjs','/dialogs.mjs',
+    '/connect.css','/connect.mjs','/connect-forms.mjs','/inspection.css','/inspection.mjs','/inspection-view.mjs',
     '/power.mjs','/power-forms.mjs','/power.css','/resilience.mjs','/bus.css','/bus.mjs','/bus-forms.mjs','/keying.css','/keying.mjs','/keying-forms.mjs']){
     const res=await get(p);assert.equal(res.status,200);assert.equal(res.headers.get('cache-control'),'no-store');
     assert.match(res.headers.get('content-security-policy'),/connect-src 'self'/);await res.arrayBuffer();

@@ -15,7 +15,7 @@ export function orderFile(o,key,returnData){
   if(!Object.hasOwn(list,key)||key==='result'&&!returnData)throw Error('没有可导出的文件');
   const [id,text]=list[key];return {id,text};
 }
-export function orderView(o,{result,canApply=false,imported=false}={}){
+export function orderView(o,{result,canApply=false,imported=false,fromInspection=false}={}){
   const chips=(items)=>items.map(([key,name])=>btn('work-file:'+key,name,'down','sm')).join('');
   const table=`<div class="table-wrap"><table><thead><tr><th>线芯</th><th>A 端不动</th><th>B 原孔 / 网络</th><th>B 目标孔 / 网络</th><th>操作</th></tr></thead>
   <tbody>${o.rows.map(w=>`<tr><td><b>${E(w.core)}</b></td><td>${E(w.a+' / '+w.netA)}</td><td>${E(w.before+' / '+w.netBefore)}</td><td class="${w.changed?'good':''}"><b>${E(w.target)}</b> / ${E(w.netTarget)}</td><td>${w.locked?icon('lock',14)+' 锁定保留':w.changed?'<span class="tag pass">移动</span>':'保留'}</td></tr>`).join('')}</tbody></table></div>`;
@@ -32,5 +32,6 @@ export function orderView(o,{result,canApply=false,imported=false}={}){
       <ol class="work-steps">${o.steps.map(st=>`<li><span>${st.number}</span><div><small>第 ${st.cycle} 组</small>${E(instruction(st))}</div></li>`).join('')}</ol></section></div>
     <div class="row mt">${btn('work-file:html','可打印工单','down','sm soft')+chips([['moves','逐芯改线 CSV'],['json','存档工单 JSON'],['before','原装配置'],['after','修正配置']])}</div>
     <hr class="line"><div class="row between mb"><h3>断电复测</h3><div class="row">${btn('work-file:tests','空白复测表','down','sm')+btn('work-return','核对已填 CSV','up','sm soft')+(result?btn('work-file:result','复测结果','down','sm'):'')}</div></div>${ret}
+    <div class="row mt">${btn('iq-start:order',result?'从本轮读数定位异常':'按目标接法录入通断','probe','soft')}${fromInspection?btn('iq-last','返回验收记录','back','sm'):''}</div>
     <div class="dialog-actions">${imported?'<span class="footnote">正在查看独立工单，未修改当前装配。</span>':''}${btn('close','关闭','back')}${canApply?btn('work-apply','应用到本地配置并复查','check','primary'):''}</div>`;
 }

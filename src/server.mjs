@@ -14,11 +14,11 @@ import {loadBus,netSignature} from './rs485-load.mjs';
 import {busNetlist} from './rs485-source.mjs';
 import {adapterLibrary,adapterPath,adapterNames,cleanAdapterNetlist,electricalPcbNetlist} from './adapter-io.mjs';
 
-const modules=['connect','contact-matching','connect-report','interfaces','netlist','engine','report','samples','rig','system','system-report','campaign','diagnosis','fixed','schedule','bindings','adapter','tree','repair','transfer','synthesis','layout','copper','channel','fabrication','connectors','resilience','resilience-report','dc','power-wire','contact-current','power','power-plan','power-review','power-html',
+const modules=['continuity','inspection','incoming-sheet','incoming-report','connect','contact-matching','connect-report','interfaces','netlist','engine','report','samples','rig','system','system-report','campaign','diagnosis','fixed','schedule','bindings','adapter','tree','repair','transfer','synthesis','layout','copper','channel','fabrication','connectors','resilience','resilience-report','dc','power-wire','contact-current','power','power-plan','power-review','power-html',
   'keying-plan','keying-sites','keying-field','keying-replay','keying','keying-report',
   'rs485-source','rs485','rs485-meter','rs485-joint','rs485-repair','rs485-kit','rs485-review','rs485-html','rs485-ticket','rs485-export'];
 const webFiles=new Map([['/','web/index.html'],['/index.html','web/index.html'],
-  ...['connect.css','connect.mjs','connect-forms.mjs','style.css','app.mjs','ui.mjs','diagrams.mjs','worker.mjs','logo.svg','overview.mjs','pair.mjs','lab.mjs','native.mjs','dialogs.mjs','fixed.mjs','builder.mjs','adapter.mjs','rework.mjs','design.mjs','resilience.mjs','power.mjs','power-forms.mjs','power.css','bus.mjs','bus-forms.mjs','bus.css','keying.mjs','keying-forms.mjs','keying.css'].map(n=>['/'+n,'web/'+n]),
+  ...['inspection-view.mjs','inspection.mjs','inspection.css','connect.css','connect.mjs','connect-forms.mjs','style.css','app.mjs','ui.mjs','diagrams.mjs','worker.mjs','logo.svg','overview.mjs','pair.mjs','lab.mjs','native.mjs','dialogs.mjs','fixed.mjs','builder.mjs','adapter.mjs','rework.mjs','design.mjs','resilience.mjs','power.mjs','power-forms.mjs','power.css','bus.mjs','bus-forms.mjs','bus.css','keying.mjs','keying-forms.mjs','keying.css'].map(n=>['/'+n,'web/'+n]),
   ...modules.map(n=>['/src/'+n+'.mjs','src/'+n+'.mjs'])]);
 const mime={html:'text/html',mjs:'text/javascript',css:'text/css',svg:'image/svg+xml',png:'image/png',json:'application/json'};
 const secure={
