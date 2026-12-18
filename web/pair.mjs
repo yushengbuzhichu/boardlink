@@ -23,6 +23,7 @@ export function pairView(s){
     ${side(p.left,'a')}<hr class="line">${side(p.right,'b')}<hr class="line">
     ${fix?`<div class="message pass"><b>唯一可行线序</b><p class="mono mt8">B　${E(fix.wires.map(w=>w.b).join(' · '))}</p><p class="footnote">将调整第 ${E(fix.changed.join('、'))} 芯，应用后重新判定。</p></div><div class="mt8">${btn('pair-fix','采用建议并复查','check','primary full')}${p.wires.every(w=>w.a!==null&&w.b!==null)?btn('work-order:plan','生成改线工单','file','soft full mt8')+btn('design-start:pair','保留线束 · 自动生成转接板','layers','full mt8',s.edaBusy?'disabled':''):''}</div>`:
       `<div class="message ${c.status==='pass'?'pass':'pending'}">${c.status==='pass'?'当前线序通过已声明规则。':'未找到唯一且全部通过的线序。请核对下方具体依据，补充缺项或手动调整。'}</div>`}
+    ${c.status==='pass'&&t.connected?btn('design-start:direct','按当前接法生成转接板','layers','full mt8',s.edaBusy?'disabled':''):''}
     ${behindLock?'<div class="message pending mt8">目标孔位被锁定。可在旧插头之后增加无源换序板，保留原线束。</div>'+btn('design-start:pair','保留锁定线束 · 生成转接板','layers','full mt8',s.edaBusy?'disabled':''):''}
     ${prior&&c.status==='pass'&&JSON.stringify(prior.wires)!==JSON.stringify(p.wires)&&prior.wires.length===p.wires.length&&prior.wires.every((w,i)=>w.a!==null&&w.b!==null&&p.wires[i].id===w.id&&p.wires[i].a===w.a)&&p.wires.every(w=>w.a!==null&&w.b!==null)?btn('work-order:after','生成改线工单','file','soft full mt8'):''}
     ${id==='C05'||id==='B01'?'<div class="mt8">'+btn('sensor-range','填写传感器额定范围','edit','full')+'</div>':''}

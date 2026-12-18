@@ -1,5 +1,6 @@
 import {E,icon,btn,pick,badge,section} from './ui.mjs';
 import {STATUS} from '/src/engine.mjs';
+import {inspectionBarrier} from '/src/bridge.mjs';
 import {groupNames,scenarios} from '/src/continuity.mjs';
 import {states,observationNote} from '/src/inspection.mjs';
 
@@ -142,6 +143,8 @@ export function incomingPage(s){
     ${w.error?'<div class="message conflict mb" role="alert">'+E(w.error)+'</div>':''}
     <div class="iq-layout"><div class="iq-col"><section class="panel iq-conclusion">${groups(w)}
        ${q.canRepin?`<div class="iq-fix"><p>仅发现孔位排列不同。确认 A 端、B 端和锁止方式后，可生成不改原设计的返工单。</p>${btn('iq-order','生成二次返工单','file','primary')}</div>`:
-       q.complete||!q.consistent?`<p class="footnote mt">${E(q.barrier)}</p>`:''}</section>${impact(w)}${matrix(w)}</div>
+       q.complete||!q.consistent?`<p class="footnote mt">${E(q.barrier)}</p>`:''}
+       ${!inspectionBarrier(r)?`<div class="iq-fix"><p>线束已封胶或不宜退针时，保留两端，按当前记录在出口换序。${demo?'模拟生成的 PCB 将标记演示用途。':''}</p>${btn('design-start:retain','保留成品线 · 生成转接板','layers','soft',s.edaBusy?'disabled':'')}</div>`:
+         q.canRepin&&r.trend.changed.length?'<p class="footnote mt8">记录存在跨轮变化，请先核实接触和夹具。暂停按固定错位出板。</p>':''}</section>${impact(w)}${matrix(w)}</div>
     <div class="iq-col">${bench(w)}${rounds(w)}${testTable(w)}</div></div></div>`;
 }

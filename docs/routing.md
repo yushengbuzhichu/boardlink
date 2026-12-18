@@ -34,6 +34,14 @@ node bin/boardlink.mjs design pins --order 16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,
 
 ## 直接连接两板或保留成品线
 
+在工作台的「两板互联」中选定接口，点「按此接法出板」。如果手头已有成品线，先做[全孔验收](incoming.md)，再点「保留成品线 · 生成转接板」。两种方案的 J51 含义不同。直接出板时它接来源板，有成品线时它接线束出口。端子系列、针 1 朝向和线端压接件在两侧分别选择。针 1 朝向改变布局，物理针号仍按图纸对应。
+
+![九转六直连，点选主控 9 号，沿铜线追到目标板 6 号，中间三个孔保留](evidence/direct-trace.png)
+
+点击焊盘或针号行可以追踪单根线。上图是本地预览。下图是模拟错线送入工作台后生成的新工程，原理图与 PCB 由专业版实际回读。两个数字分别回答了不同的问题，原来的错线有两项电气冲突，加上出口板后为零。是否能插合、能否承载实际电流仍要核对。
+
+![保留成品线，演示字样随工程进入专业版原理图与 PCB](evidence/retain-live.png)
+
 ```sh
 node bin/boardlink.mjs design drive --direct --native --j51 xa-boss:top --j52 bni-c:bottom --out reports/direct-motor
 node bin/boardlink.mjs incoming drive --unit A-013 --scenario swap --out reports/swapped

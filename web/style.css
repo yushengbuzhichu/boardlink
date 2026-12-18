@@ -373,6 +373,12 @@ body:has(dialog[open]){overflow:hidden}
 .design-legend span:nth-child(3):before{background:#d0a850;border-radius:8px;width:8px}
 .design-legend small{margin-left:auto}
 .design-manual{margin-top:12px}
+.design-spares{background:#f0f5f7;padding:8px 14px;margin-top:8px;border-radius:7px;color:#3b576a;font-size:13px;overflow-wrap:anywhere}
+.design-manual label{font-size:13px;color:var(--muted)}
+.design-manual #output-count{min-width:0;width:78px}
+.design-manual #order-manual{max-width:100%;flex:1 1 260px}
+.design-pcb .design-spare{cursor:help}
+#design-track-note{font-family:var(--mono);overflow-wrap:anywhere}
 .design-manual input{flex:1;min-width:120px;font:15px var(--mono);letter-spacing:1px}
 .terminal-grid,.terminal-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;align-items:start}
 .terminal-card,.terminal-summary{border:1px solid var(--line);border-radius:10px;background:#f7fafb;padding:12px 15px;min-width:0;font-size:13px;overflow-wrap:anywhere}
