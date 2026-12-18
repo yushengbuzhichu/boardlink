@@ -1,7 +1,7 @@
 import {E,btn,badge,busy,pick,section,stat,icon,compact} from './ui.mjs';
 import {saveFile} from './dialogs.mjs';
 import {keyText,keySkin,keyTable,keyingFiles,matrixHTML,changeHTML,eventLabel,keyScopeMessage,replayKeyEvent,priorSeats} from '/src/keying-report.mjs';
-import {keyScenarios,fieldSeats,fieldModels} from '/src/keying-field.mjs';
+import {keyScenarios,fieldSeats,fieldModels,powerForSeats} from '/src/keying-field.mjs';
 import {keyingSchema} from '/src/keying-sites.mjs';
 import {normalizeSystem,SYSTEM_SCHEMA} from '/src/system.mjs';
 import {assessBus} from '/src/rs485-review.mjs';
@@ -105,7 +105,7 @@ export function keyPage(s){
     <div class="row end">${pick('key-source',states,j.scenario,'端子应用场景')+btn('key-reach','可达范围','link','',disabled(r.applied))+btn('key-data','输入数据','file')+btn('key-export','导出','down','primary')}</div></div>
     ${summary(j)}
     <div class="row between key-title"><h3>${E(r.title)}${j.edited?' · 已手动调整':''}</h3>
-    <div class="row">${badge(v.electrical.status,'预期接线 · '+keyText[v.electrical.status])}${r.applied?btn('key-undo','恢复原装视图','back','sm'):''}</div></div>
+    <div class="row">${j.models?btn('key-power','复核触点电流','bolt','sm soft'):''}${badge(v.electrical.status,'预期接线 · '+keyText[v.electrical.status])}${r.applied?btn('key-undo','恢复原装视图','back','sm'):''}</div></div>
     <div class="bus-tabs">${Object.entries(names).map(([k,t])=>'<button data-act="key-tab:'+k+'" aria-pressed="'+(k===j.tab)+'">'+t+'</button>').join('')}</div>
     <section class="panel key-page" id="keys-detail">${section(names[j.tab],desc[j.tab],j.tab==='matrix'?btn('key-tab:parts','查看端子','gear','sm soft'):'')}
      ${content(j)}</section><p class="footnote mt">${E(r.scope)}</p></div>`;
@@ -193,6 +193,23 @@ export function keyActions(ctx){
   }
   async function act(op,v,k){
     guard();const j=s.keying,r=j.report,i=Number(v);
+    if(op==='key-power'&&j.models){
+      const stage=r.built?'已回读的改版工程':r.applied?'选型副本，尚未改动原生工程':'原装网表';
+      return dialog('从端子选型复核触点电流',`<p>${E(stage)}。移交 ${r.current.seats.length} 个板座、压接件、线规和外径。按 18 m 与 32 m 两段的供电配置，分别模拟 8 个单断。</p>
+        <label class="field mt">额定值使用比例 %<input id="key-current-pct" type="number" min="0" max="100" step="any" placeholder="按设计要求填写"></label>
+        <p class="footnote mt8">数值由设计者给出，可在供电复核中逐端调整。未改变机械防呆结论，未做实物通流或温升试验。</p>
+        <div class="dialog-actions">${btn('close','取消')}${btn('key-power-run','带入选型并复算','bolt','primary')}</div>`);
+    }
+    if(op==='key-power-run'&&j.models){
+      const pct=modal.querySelector('#key-current-pct').valueAsNumber;
+      const preview=r.applied&&!r.built,models=r.built?.models??(preview?undefined:j.models);
+      const profile=powerForSeats(r.project,r.profile,s.data.bus.kit.power,pct,models);
+      const links=preview?{}:{...s.data.bus.stationIds};
+      for(const e of j.result?.entries??[])links[e.station]=e.entry.id;
+      const boundModels=Object.fromEntries(r.current.seats.map(t=>[t.port,t.board.model]));
+      const origin=r.built?'已回读改版 · 线材按声明':preview?'换型预览 · 未变更工程':'原装网表 · 线材按声明';
+      close();return ctx.toPower({system:r.project,profile,links,origin,boundModels,expectedSources:r.built?.sources});
+    }
     if(op==='key-tab')return tab(j,v);
     if(op==='key-event'){
       if(!priorSeats(r).events[i])throw Error('无此误插事件');

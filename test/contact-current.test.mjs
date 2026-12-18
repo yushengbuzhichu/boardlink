@@ -10,7 +10,8 @@ import {assessPower,casePassed,powerCases,contactCSV,powerSummary} from '../src/
 import {powerHTML} from '../src/power-html.mjs';
 import {loadBus} from '../src/rs485-load.mjs';
 import {assessBus} from '../src/rs485-review.mjs';
-import {fieldSeats} from '../src/keying-field.mjs';
+import {assessKeying,adoptKeying} from '../src/keying.mjs';
+import {fieldSeats,fieldModels,powerForSeats,verifySeatModels} from '../src/keying-field.mjs';
 
 const path=k=>join(root,'examples/field/pump-'+k+'.json');
 const read=async name=>JSON.parse(await readFile(name,'utf8'));
@@ -112,6 +113,29 @@ test('RS-485 rail currents bind the seat model to schematic part numbers and use
   assert.ok(r.current.power.trials.every(t=>t.contactReview.contacts.length===14));
   kit.power.terminals['LINE/J2'].family='bni-c';
   assert.throws(()=>assessBus(kit),/料号不符/);
+});
+
+test('keying handoff enforces model, wire, diameter, locked seat and user-defined rating at both ends',async()=>{
+  const {kit}=await loadBus('field'),bus=assessBus(kit).current.bus,original=fieldModels(bus);
+  const make=()=>fieldSeats(bus,'service'),initial=make(),source=structuredClone(kit.power);
+  const move=(selection=make(),pct=70,models=original)=>powerForSeats(bus.project,selection,kit.power,pct,models);
+  const config=move(),expected=await read(join(root,'examples/stations/current-power.json'));
+  assert.deepEqual({...config,title:expected.title},expected);assert.deepEqual(source,kit.power);
+  assert.equal(assessPower(bus.project,config).trials.length,8);
+  const target=adoptKeying(assessKeying(bus.project,initial,{models:original}),1);
+  const revised={...original,'LINE/J2':'B06B-BNIEK-C-1'};
+  assert.throws(()=>move(target.profile),/不一致/);
+  const r=move(target.profile,70,revised),proof=await read(join(root,'examples/stations/keyed/current-power.json'));
+  assert.deepEqual({...r,title:proof.title},proof);
+  verifySeatModels(r,revised,r.terminals);
+  assert.throws(()=>verifySeatModels(config,revised,r.terminals),/LINE\/J2/);
+  assert.throws(()=>verifySeatModels(source,revised,r.terminals),/保留/);
+  assert.equal(assessPower(bus.project,move(initial,5)).status,'conflict');
+  for(const pct of [-1,0,NaN,101])assert.throws(()=>move(make(),pct),/使用比例/);
+  for(const edit of [t=>t.awg=20,t=>t.od=1.7,t=>delete t.awg,t=>delete t.contact,t=>t.housing='BNIRP-06V-A-S']){
+    const v=make();edit(v.seats[0]);assert.throws(()=>move(v));
+  }
+  kit.power.cores={'W1:2':{odMm:1.7}};assert.throws(()=>move(),/外径/);
 });
 
 test('CLI contact report can be replayed from the amended files without a stock list',async()=>{

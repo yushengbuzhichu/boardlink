@@ -1,5 +1,6 @@
 import {E,icon,badge,btn,section,stat,pick,busy} from './ui.mjs';
 import {inspectSystem} from '/src/system.mjs';
+import {verifySeatModels} from '/src/keying-field.mjs';
 import {assembleRig,boardIds} from '/src/rig.mjs';
 import {patchAssembly} from '/src/bindings.mjs';
 import {powerHTML} from '/src/power-html.mjs';
@@ -231,6 +232,7 @@ export function powerActions(ctx){
     if(inDialog&&button)button.disabled=true;
     if(!inDialog)render();
     try{
+      if(next.boundModels)verifySeatModels(next.profile,next.boundModels,next.boundTerminals);
       const report=await task('power',{system:next.system,config:{profile:next.profile,options:{
         scan:next.scan??true,open:next.open,stock:want?next.stock:undefined,fix:!!next.fix}}});
       if(request!==epoch||j!==s.power)return;
@@ -274,10 +276,17 @@ export function powerActions(ctx){
     await edaAction('从专业版重读供电装配',async()=>{
       for(const [i,[unit,id]] of links.entries()){
         cliProgress((i+1)+' / '+links.length+'　'+unit,'独立副本读取网表，逐个核对针号和网络，然后再计算线束压降。');
-        const r=await readNative(id);
+        const r=await readNative(id,j.boundModels?{station:true}:{});
+        if(j.boundModels){
+          if(j.expectedSources&&r.source.projectSha256!==j.expectedSources[unit])throw Error(unit+' 工程与已回读的改版摘要不一致');
+          for(const [port,model] of Object.entries(j.boundModels))if(port.startsWith(unit+'/')){
+            const part=r.station?.netlist.components.find(c=>c.designator===port.split('/')[1]);
+            if(part?.name!==model)throw Error(port+' 实读板座与选型不符，未接收本次结果');
+          }
+        }
         if(s.power!==j||token!==epoch)throw Error('装配已切换，本次结果未采用');
         updates[unit]={netlist:r.netlist,sha256:r.source.sha256};
-        proofs[unit]={...r.proof,...r.source};
+        proofs[unit]={...r.proof,...r.source,...(r.station?.proof??{})};
       }
       const {project}=patchAssembly(j.system,updates);
       if(j.mode==='current'&&s.sys!==j.held)throw Error('原装配已改变，请回到整机检查重新选择');
@@ -356,5 +365,13 @@ export function powerActions(ctx){
       proofs,planning:false,fix:false,busy:false,scan:canScan(system),ready:true});
     startAt='station';return go('power');
   }
-  return {enter,select,act,fromBus};
+  function fromKeys({system,profile,links,origin,boundModels,expectedSources}){
+    viewNames.keys='端子防呆 · 三站选型';
+    pages.set('keys',{mode:'keys',held:null,system:structuredClone(system),links:{...links},
+      profile,stock:null,focus:0,more:false,open:[],report:null,origin,boundModels,expectedSources,
+      boundTerminals:structuredClone(profile.terminals),proofs:null,planning:false,fix:false,busy:false,
+      scan:canScan(system),ready:true});
+    startAt='keys';return go('power');
+  }
+  return {enter,select,act,fromBus,fromKeys};
 }

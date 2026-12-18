@@ -112,12 +112,12 @@ function currentPorts(j){
 export function terminalView(j){
   const ports=currentPorts(j),active=j.profile.terminals;
   const unsupported=ports.filter(p=>!p.options.length);
-  const note=unsupported.length?'尚无完整通流表的板座　'+unsupported.map(p=>p.port+'（'+p.n+' 针）').join('、')+'。本次不按其他针数估算。':
+  const note=j.boundModels?'已保留端子防呆中的板座与压接件。可以调整两端各自的设计使用比例，换型请回到端子防呆。':unsupported.length?'尚无完整通流表的板座　'+unsupported.map(p=>p.port+'（'+p.n+' 针）').join('、')+'。本次不按其他针数估算。':
     '各端分别选实际板座与压接件，填写设计使用比例。必须覆盖供电与回流的两端。只改变当前供电复核副本，未替换原理图或 PCB。';
   const rows=ports.map(({port,n,options},i)=>{
     const c=active?.[port],v=c?c.family+'|'+c.contact:'';
     const items=Object.fromEntries([['','请选择板座和压接件'],...options.map(x=>[x.key,x.label])]);
-    return row(['<b>'+E(port)+'</b>',n,`<select class="pwr-seat-select" data-pwr="terminal-${i}" aria-label="${E(port)} 板座和压接件">${opts(items,v)}</select>`,
+    return row(['<b>'+E(port)+'</b>',n,`<select class="pwr-seat-select" ${j.boundModels?'disabled':''} data-pwr="terminal-${i}" aria-label="${E(port)} 板座和压接件">${opts(items,v)}</select>`,
       field('pct-'+i,port+' 设计使用比例',c?.usePct)]);
   }).join('');
   const wires=j.report.nominal.branches.filter(x=>x.kind==='wire');

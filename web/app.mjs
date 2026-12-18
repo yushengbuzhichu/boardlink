@@ -541,7 +541,7 @@ function editDraft(op,v){
 }
 const resilience=resilienceActions({s,dialog,task,modal});
 const power=powerActions({s,dialog,task,modal,go,render,toast,close,edaAction,cliProgress,readNative,showFocus});
-const keying=keyActions({s,dialog,task,modal,go,render,toast,close,edaAction,cliProgress,post,selectFile,showFocus});
+const keying=keyActions({s,dialog,task,modal,go,render,toast,close,edaAction,cliProgress,post,selectFile,showFocus,toPower:power.fromKeys});
 const bus=busActions({s,dialog,task,modal,go,render,toast,close,edaAction,cliProgress,readNative,showFocus,
   selectFile,toPower:power.fromBus});
 const design=designActions({s,dialog,task,post,modal,render,toast,zoom:r=>zoomRecord=r,
