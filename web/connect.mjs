@@ -6,6 +6,7 @@ import {clean,record,readNetlist} from '/src/netlist.mjs';
 import {buildReport,toCSV} from '/src/report.mjs';
 import {saveFile} from './dialogs.mjs';
 import {sourceNames,offline} from './native.mjs';
+import {normalizeStock,compareStock} from '/src/cable-stock.mjs';
 import {selectSources,newSignal,signalEditor,readSignal,finalizeSignal} from './connect-forms.mjs';
 
 const sides=['left','right'],titles={left:'A',right:'B'};
@@ -56,6 +57,10 @@ function linkRows(q){
     </section>`;
 }
 
+function stockView(report,chosen){
+  const label={direct:'可直接使用','direct-review':'映射一致·待核配',reverse:'可调头使用','reverse-review':'调头映射一致·待核配',repin:'可退针返工',bridge:'保留成品线·加转接板','bridge-review':'可加转接板·待核配',unusable:'不可用于该目标'};
+  return '<section class="panel mt"><div class="row between"><div><h2>库存成品线比对</h2><p class="footnote">目标映射 '+E(report.target.order.map(x=>x??'NC').join('、'))+'。先选一根声明线，再做全孔验收。</p></div>'+btn('link-stock','重新导入库存','up','sm')+'</div><div class="table-wrap"><table><thead><tr><th>编号</th><th>端子</th><th>结论</th><th>依据</th><th></th></tr></thead><tbody>'+report.items.map(x=>'<tr><td>'+E(x.id)+'<br><small>'+E(x.name)+'</small></td><td>'+E(x.left.model)+' → '+E(x.right.model)+'</td><td><b>'+E(label[x.result.action]??x.result.action)+'</b></td><td>'+E(x.result.reason)+(x.result.missing?.length?'<br>缺 A.'+E(x.result.missing.join('、')):'')+'</td><td>'+btn('link-stock-pick:'+E(x.id),chosen===x.id?'已选择':'选择','check','sm '+(chosen===x.id?'soft':''))+'</td></tr>').join('')+'</tbody></table></div><p class="footnote">选择仅锁定本次验收的样件编号。端子插合、压接、绝缘、长度、接触电阻和载流仍需按实物核对。</p></section>';
+}
 function unresolved(r,w){
   const q=qOf(r),problem=r.problems.map(p=>`<li>${E(p.message)}</li>`).join('');
   const tips= q.details?.map(item=>`<div class="lc-compare"><b>${E(item.side+'.'+item.pin+' '+item.net)}</b><span>${item.candidates.map(c=>E(c.pin+' · '+c.net+'　'+(c.why[0]?.message??'单针相容'))).join('<br>')}</span></div>`).join('')??'';
@@ -75,12 +80,12 @@ function resultView(s,w,r){
   const q=qOf(r),ready=!!r.project&&r.status==='pass',scan=!!r.candidates;
   const title=ready?connectionNames[q.mode]+' · '+q.minimumCores+' 芯':stateNames[r.state];
   const left=scan?r.left.name:q.original.left.name,right=scan?r.right.name:q.original.right.name;
-  const live=!!r.nativeProofs,current=w.mode==='current';
+  const live=!!r.nativeProofs,current=w.mode==='current',stock=w.stockReport?stockView(w.stockReport,w.stockChoice):'';
   const upper=scan?`<span>${r.combinations} 对候选接口</span>${icon('arrow')}<b>${r.matched} 对符合要求</b>`:
     `<span>当前双板</span><b>${q.original.left.pins.length} 针 ↔ ${q.original.right.pins.length} 针</b>`;
   const pairRefs=ready?r.project.left.ref+' → '+r.project.right.ref:'';
   const context=live?'本次 CLI 实读':current?w.detached?'已指定孔位':'来自当前接线':w.mode==='custom'?'自定义需求':'内置网表回放';
-  const now=ready?`<div class="row tight">${btn('link-apply','载入双板并复查','check','primary')}${action('project','保存接线','down')}${btn('iq-start:link','验收成品线','probe','sm')}${btn('design-start:link','按此接法出板','layers','sm',s.edaBusy?'disabled':'')}</div>`:'';
+  const now=ready?`<div class="row tight">${btn('link-apply','载入双板并复查','check','primary')}${action('project','保存接线','down')}${btn('iq-start:link','验收成品线','probe','sm')}${btn('link-stock','比对库存成品线','wiring','sm')}${btn('design-start:link','按此接法出板','layers','sm',s.edaBusy?'disabled':'')}</div>`:'';
   return `<div class="lc-result ${r.status}"><div><div class="lc-info"><span class="lc-kicker">${context}</span>${upper}</div>
     <div class="row"><h2>${E(title)}</h2>${pairRefs?`<code>${E(pairRefs)}</code>`:''}</div>
     <p>${E(left)}　↔　${E(right)}</p></div>${now}</div>
@@ -88,7 +93,7 @@ function resultView(s,w,r){
     ${ready?'':unresolved(r,w)}
     ${scan?`<section class="panel lc-coverage">${section('从器件引脚追到插座','按本板同网关系定位。点击参考针号，可回到专业版原理图和 PCB 核对。')}
       <div class="lc-grid">${portEvidence(r,'left',r.choice?.from,w)}${portEvidence(r,'right',r.choice?.to,w)}</div></section>`:''}
-    ${ready?linkRows(q):''}
+    ${ready?linkRows(q):''}${stock}
     <section class="panel lc-foot"><div class="row between"><h2>保留计算依据</h2><div class="row tight">${action('html','打印报告','file')+action('result','结果 JSON','down')+
       (scan?action('kit','工作文件','down'):'')}</div></div>
     ${live?`<details class="lc-ports"><summary>CLI 读取的工程与摘要</summary>${Object.entries(r.nativeProofs).map(([k,b])=>`<p>${titles[k]} 端 · 专业版 ${E(b.editor)} · ${b.sessionClosed?'独立会话已关闭':'请检查会话'} · ${b.before===b.after?'原文件摘要一致':'摘要不一致'}<br><code>${E(b.before)}</code></p>`).join('')}</details>`:''}
@@ -241,6 +246,11 @@ export function connectActions({s,go,task,modal,dialog,close,render,toast,edaAct
     if(op==='link-sample')return open(preset(v));
     if(op==='link-live'||op==='link-pick')return live(w,v,op==='link-pick');
     if(op==='link-reread')return live(w);
+    if(op==='link-stock')return selectFile('link-stock');
+    if(op==='link-stock-pick'){
+      if(!w.stockReport?.items.some(x=>x.id===v))throw Error('库存编号已变化，请重新导入');
+      w.stockChoice=v;return render();
+    }
     if(op==='link-file')return file(v,w);
     if(op==='link-apply'){
       const r=w.result;
@@ -320,6 +330,12 @@ export function connectActions({s,go,task,modal,dialog,close,render,toast,edaAct
     paintForm();
   }
   async function load(kind,data,bytes){
+    if(kind==='link-stock'){
+      const w=at();
+      if(!w?.result?.project||w.result.status!=='pass')throw Error('请先完成两板接法，再导入库存档案');
+      w.stockReport=compareStock(w.result.project,normalizeStock(data));
+      w.stockChoice=w.stockReport.chosen;return render();
+    }
     if(kind==='link-open'){
       const fresh=fromKit(data);
       for(const k of sides){
