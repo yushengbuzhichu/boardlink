@@ -42,6 +42,14 @@ export async function connectInput(key,opts={}){
   const sample=interfaceExamples.includes(key),demo=Object.hasOwn(library().cases,key.toUpperCase());
   const path=sample?join(root,'examples/connect',key+'.json'):resolve(key);
   const raw=demo?null:await load(path);
+  if(raw?.format==='boardlink-link-kit/1'){
+    if(opts.native)throw Error('工作文件没有工程路径，请使用带绑定的互联需求实读');
+    const sources=Object.fromEntries(['left','right'].map(k=>{
+      const netlist=interfaceNetlist(raw.netlists?.[k]);
+      return [k,{netlist,source:{type:'JLCEDA',sha256:digest(JSON.stringify(netlist))}}];
+    }));
+    return scanInterfaces(raw.spec,sources,{from:opts.from??raw.filter?.from,to:opts.to??raw.filter?.to});
+  }
   if(raw?.schema===interfaceSchema){
     const {sources,proofs}=await loadInterfaces(path,raw,opts);
     const result=scanInterfaces(raw,sources,opts);

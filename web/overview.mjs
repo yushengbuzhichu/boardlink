@@ -14,7 +14,7 @@ export function overview(s){
   const selector=pick('scene',scene,custom?'custom':variant,'装配工况');
   const title=`<div class="heading"><div><span class="eyebrow">整机检查　/　${s.liveRig?'专业版实时网表':s.importRig?'本地系统配置':'工程网表回放'}</span>
     <div class="row"><h1>${E(sys.title)}</h1>${badge(c.status)}</div></div>
-    <div class="row end">${selector}${btn('builder','组建整机','plus')}${btn('edit-rig','装配参数','gear')}${btn('exports','导出','down','primary')}</div></div>`;
+    <div class="row end">${selector}${btn('link-start:scan','两板互联','wiring','soft')}${btn('builder','组建整机','plus')}${btn('edit-rig','装配参数','gear')}${btn('exports','导出','down','primary')}</div></div>`;
   const stats=`<div class="stats">${stat('板卡 / 线束',k.boards+' / '+k.cables,k.wires+' 芯 · '+(k.contacts?k.contacts+' 对固定插合':Object.keys(c.pins).length+' 个端点'))}
     ${stat('已连接线芯',k.connected+' / '+k.wires,k.nets+' 个导通网络')}
     ${stat('检查冲突',compact(k.conflict),k.pending+' 项待确认',k.conflict?'conflict':k.pending?'pending':'pass')}

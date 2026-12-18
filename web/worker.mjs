@@ -1,3 +1,5 @@
+import {planConnection} from '/src/connect.mjs';
+import {scanInterfaces} from '/src/interfaces.mjs';
 import {reviewAdapters} from '/src/adapter.mjs';
 import {designRequest} from '/src/synthesis.mjs';
 import {solveHarness} from '/src/system.mjs';
@@ -13,7 +15,9 @@ let session;
 self.onmessage=({data:{key,op,system,config,id,readings,hypothesis}})=>{
   try {
     let value;
-    if(op==='keying'){
+    if(op==='connect')value=planConnection(system,config);
+    else if(op==='ports')value=scanInterfaces(system,config.sources,config.filter);
+    else if(op==='keying'){
       const r=assessKeying(system,config.profile,{models:config.models,limit:16});
       value=config.choice?adoptKeying(r,config.choice):r;
     }

@@ -1,6 +1,7 @@
 import {comparisonRig,rigSources} from '/src/rig.mjs';
 import {E,btn,icon,section,busy,variants} from './ui.mjs';
 import {overview,listIssues,impact,cableEditor,loadEditor,repairView} from './overview.mjs';
+import {connectPage,connectActions} from './connect.mjs';
 import {pairView,boardEditor,readBoard,importBoardView,boardInfo,swapTarget} from './pair.mjs';
 import {nativePage,boardIds,offline,sourceNames,focusIntro,nativeViews} from './native.mjs';
 import {diagnosis,constraints,batchView,labDetail} from './lab.mjs';
@@ -30,7 +31,7 @@ const $=q=>document.querySelector(q),all=q=>Array.from(document.querySelectorAll
 const app=$('#app'),modal=$('#modal'),notice=$('#notice'),file=$('#file');
 const pages={overview:['整机检查',overview],wiring:['双板接线',pairView],bus:['RS-485',busPage],shield:['端子防呆',keyPage],bolt:['供电复核',powerPage],probe:['故障诊断',diagnosis],batch:['批量验证',batchView],chip:['EDA 联动',nativePage]};
 const route={overview:'overview',wiring:'pair',bus:'rs485',shield:'keying',bolt:'power',probe:'probe',batch:'batch',chip:'eda'};
-const activeKey=page=>Object.keys(route).find(k=>route[k]===page);
+const activeKey=page=>page==='connect'?'wiring':Object.keys(route).find(k=>route[k]===page);
 const s={page:'overview',pairId:'C04',variant:'v2',focus:0,cable:'H2',source:'motor-v2',
   sheets:{},records:{},adapterSources:{},adapterViews:{},edaBusy:false,doctor:null,labSource:'base',batchFilter:'all',readings:[],labToken:0};
 let toastTimer,seq=0,worker,exportFiles=[],fileAction,boardInput,focusTarget,zoomRecord;
@@ -71,8 +72,8 @@ function dialog(title,body,wide=false){
 function close(){if(modal.open)modal.close();}
 function scrollToSection(selector){requestAnimationFrame(()=>$(selector)?.scrollIntoView({block:'start',behavior:'instant'}));}
 function render(){
-  const nav=Object.entries(pages).map(([k,[label]])=>`<button data-act="goto:${route[k]}" class="nav-item ${s.page===route[k]?'on':''}" ${s.page===route[k]?'aria-current="page"':''}>${icon(k,18)}${E(label)}</button>`).join('');
-  const content=pages[activeKey(s.page)][1](s);
+  const nav=Object.entries(pages).map(([k,[label]])=>`<button data-act="goto:${route[k]}" class="nav-item ${activeKey(s.page)===k?'on':''}" ${activeKey(s.page)===k?'aria-current="page"':''}>${icon(k,18)}${E(label)}</button>`).join('');
+  const content=s.page==='connect'?connectPage(s):pages[activeKey(s.page)][1](s);
   app.innerHTML=`<header class="top"><div class="wrap top-inner">
     <button class="brand" data-act="goto:overview" aria-label="板间通首页"><img src="/logo.svg" width="38" height="38" alt=""><div><b>板间通</b><span>BOARDLINK</span></div></button>
     <nav class="nav" aria-label="工作区">${nav}</nav><div class="tools">
@@ -87,6 +88,7 @@ function rigFrom(data,key){
   Object.assign(s,{sys,baseline,variant:key,rigVariant:key,scene:variants[key],cable:'H2',focus:0,prior:null,plan:null,importRig:false,liveRig:null,changeNote:''});
 }
 function pairFrom(lib,id){
+  s.pairUndo=null;
   const field=id==='R01',p=field?normalizeProject(s.data.field):makeSample(lib,id);
   Object.assign(s,{pair:p,pairId:id,pairBefore:null,row:null,pairLive:false,
     pairSources:field?{}:{left:'controller',right:lib.cases[id].right}});
@@ -97,7 +99,7 @@ function setPair(p,note='已重新检查接线'){
     const next=changed.wires.find(w=>w.id===old.id);
     if(!next?.locked||next.a!==old.a||next.b!==old.b)throw Error('第 '+old.id+' 芯已锁定，当前操作会修改原装线束');
   }
-  s.pairBefore=s.pair;s.pair=changed;s.row=null;close();render();toast(note);
+  s.pairUndo=null;s.pairBefore=s.pair;s.pair=changed;s.row=null;close();render();toast(note);
 }
 function changeRig(sys,note,keepPlan=false){
   const checked=normalizeSystem(sys);
@@ -131,7 +133,8 @@ async function labRun(page=s.page){
 }
 async function go(page){
   if(!activeKey(page))throw Error('未知工作区');
-  close();s.page=page;
+  close();notice.className='';s.page=page;
+  if(page==='connect'&&!s.connect)return linker.act('link-start','scan');
   if(location.hash!=='#'+page)history.replaceState(null,'','#'+page);
   if(page==='power'){window.scrollTo(0,0);return power.enter();}
   if(page==='keying'){window.scrollTo(0,0);return keying.enter();}
@@ -178,6 +181,7 @@ async function importFile(f){
   }
   if(fileAction==='bus-readings'&&/\.csv$/i.test(f.name))return bus.importData('bus-sheet',raw);
   const data=parseJSON(raw);
+  if(fileAction?.startsWith('link-'))return linker.load(fileAction,data,bytes);
   if(fileAction==='key-data')return keying.importData(data);
   if(fileAction==='bus-kit'||fileAction==='bus-readings')return bus.importData(fileAction,data);
   if(fileAction==='work-load'||fileAction==='project'&&data.format==='boardlink-repin/1'){
@@ -200,7 +204,7 @@ async function importFile(f){
       await go('overview');toast('已从配置重新计算整机');return;
     }
     if(p.schema===SCHEMA){
-      Object.assign(s,{pair:normalizeProject(p),pairId:'custom',pairBefore:null,pairSources:{},pairLive:false});await go('pair');toast('已从配置重新计算双板接线');return;
+      Object.assign(s,{pair:normalizeProject(p),pairUndo:null,pairId:'custom',pairBefore:null,pairSources:{},pairLive:false});await go('pair');toast('已从配置重新计算双板接线');return;
     }
     throw Error('请选择板间通整机或双板 JSON。JLCEDA 网表请在双板页按 A / B 端导入。');
   }
@@ -216,7 +220,7 @@ async function installBoard(){
   const b=selectBoard(boardInput.parsed,{ref:$('[data-control="import-ref"]').value,name:$('#importName').value,source:boardInput.source});
   const project={...s.pair,[k]:b,title:'自定义双板接线'};
   if(side==='a'&&!s.pair.wires.some(w=>w.locked))project.wires=makeWires(project.left,project.right);
-  s.pairBefore=s.pair;s.pair=normalizeProject(project);s.pairId='custom';
+  const checked=normalizeProject(project);s.pairUndo=null;s.pairBefore=s.pair;s.pair=checked;s.pairId='custom';
   s.pairSources[k]=boardInput.projectId;s.pairLive=false;
   await go('pair');dialog('确认接口声明',boardEditor(b,side),true);
 }
@@ -278,8 +282,29 @@ async function refreshRig(){
     await go('overview');toast(s.edaMessage);
   });
 }
+async function refreshOwnPair(){
+  const prior=s.pair,sources={...s.pairSources};
+  const keys=['left','right'];
+  if(!keys.every(k=>sources[k]&&!sources[k].startsWith('upload-')))
+    throw Error('当前双板没有绑定两份专业版工程。请用「两板互联」选择工程，或分别更新 A、B 端网表。');
+  await edaAction('重读当前双板',async()=>{
+    const changed=structuredClone(prior);
+    for(const [i,k] of keys.entries()){
+      const b=prior[k],id=sources[k];
+      cliProgress((i+1)+' / 2　'+b.name+' · '+b.ref,'仅在所有针号和网络均未变化时保留原声明。');
+      const r=await readNative(id),part=readNetlist(r.netlist).components.find(c=>c.ref===b.ref);
+      if(!part||part.pins.length!==b.pins.length||!part.pins.every(p=>b.pins.some(t=>t.number===p.number&&t.net===p.net)))
+        throw Error(b.ref+' 接口已变化，请重新确认声明。原接线未被替换。');
+      changed[k].source=r.source;
+    }
+    if(s.pair!==prior)throw Error('双板输入已切换，请重试');
+    s.pair=normalizeProject(changed);s.pairLive=true;
+    await go('pair');toast('已核对两份专业版网表，原有选针和功能声明保持不变');
+  });
+}
 async function refreshPair(){
-  const id=Object.hasOwn(s.data.lib.cases,s.pairId)?s.pairId:'C04';
+  if(!Object.hasOwn(s.data.lib.cases,s.pairId))return refreshOwnPair();
+  const id=s.pairId;
   const lib=structuredClone(s.data.lib),spec=lib.cases[id],prior=s.pair;
   const ids=[...new Set(['controller',spec.right,spec.baseline].filter(Boolean))];
   await edaAction('从专业版读取双板',async()=>{
@@ -542,6 +567,7 @@ function editDraft(op,v){
   }
   paintDraft();
 }
+const linker=connectActions({s,go,task,modal,dialog,close,render,toast,edaAction,cliProgress,readNative,post,selectFile,showFocus});
 const resilience=resilienceActions({s,dialog,task,modal});
 const power=powerActions({s,dialog,task,modal,go,render,toast,close,edaAction,cliProgress,readNative,showFocus});
 const keying=keyActions({s,dialog,task,modal,go,render,toast,close,edaAction,cliProgress,post,selectFile,showFocus,toPower:power.fromKeys});
@@ -551,6 +577,7 @@ const design=designActions({s,dialog,task,post,modal,render,toast,zoom:r=>zoomRe
   apply:chosen=>{selection=chosen;return applyAdapter(0);}});
 async function action(key){
   const [op,v,k]=key.split(':'),rest=key.slice(op.length+1);
+  if(op.startsWith('link-'))return linker.act(op,v,k);
   if(op.startsWith('design-'))return design(op,v);
   if(op.startsWith('res-'))return resilience(op,v);
   if(op.startsWith('pwr-'))return power.act(op,v,k);
@@ -677,7 +704,7 @@ async function action(key){
       return showFocus(s.pairSources[v],b.ref,pin.number,pin.net);
     }
     case 'pair-base':return setPair({...s.pair,baseline:{left:s.pair.left,right:s.pair.right}},'已保存当前版本的两块板，继续更换网表即可比较');
-    case 'undo-pair':if(s.pairBefore){s.pair=s.pairBefore;s.pairBefore=null;s.pairSources={};s.pairLive=false;render();toast('已撤回上一次调整');}return;
+    case 'undo-pair':if(s.pairUndo){Object.assign(s,s.pairUndo,{pairUndo:null});render();toast('已恢复载入前的双板与来源');return;}if(s.pairBefore){s.pair=s.pairBefore;s.pairBefore=null;s.pairSources={};s.pairLive=false;render();toast('已撤回上一次调整');}return;
     case 'row':s.row=rest;render();all('[data-row]').find(n=>n.dataset.row===rest)?.scrollIntoView({block:'center'});return;
     case 'constraints':return dialog('设置可接触条件',constraints(s));
     case 'save-constraints':{
@@ -754,6 +781,7 @@ async function action(key){
 
 async function changed(node){
   const [op,index,sub]=node.dataset.control.split(':'),v=node.value;
+  if(op.startsWith('link-'))return linker.change(op,index,sub,v,node);
   switch(op){
     case 'pwr-source':return power.select(v);
     case 'key-source':return keying.select(v);
@@ -813,6 +841,7 @@ document.addEventListener('change',e=>{
   if(e.target===file)importFile(file.files[0]).catch(problem);
 });
 document.addEventListener('input',e=>{
+  if(e.target.dataset.lcSheet&&s.connect)s.sheets[s.connect.ids[e.target.dataset.lcSheet]]=e.target.value.trim();
   if(e.target.id==='sheet')s.sheets[s.source]=e.target.value.trim();
   if(e.target.id==='flipAt'&&s.fixed)s.fixed.flipAt=e.target.value;
 });

@@ -4,6 +4,7 @@ import {join,resolve} from 'node:path';
 import {spawn,execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {library,rigLibrary,root} from './library.mjs';
+import {interfaceNetlist} from './interfaces.mjs';
 import {doctor,readProject,digest,snapshot} from './eda.mjs';
 import {readNetlist} from './netlist.mjs';
 import {serveKeying} from './keying-service.mjs';
@@ -13,11 +14,11 @@ import {loadBus,netSignature} from './rs485-load.mjs';
 import {busNetlist} from './rs485-source.mjs';
 import {adapterLibrary,adapterPath,adapterNames,cleanAdapterNetlist,electricalPcbNetlist} from './adapter-io.mjs';
 
-const modules=['netlist','engine','report','samples','rig','system','system-report','campaign','diagnosis','fixed','schedule','bindings','adapter','tree','repair','transfer','synthesis','layout','copper','channel','fabrication','connectors','resilience','resilience-report','dc','power-wire','contact-current','power','power-plan','power-review','power-html',
+const modules=['connect','contact-matching','connect-report','interfaces','netlist','engine','report','samples','rig','system','system-report','campaign','diagnosis','fixed','schedule','bindings','adapter','tree','repair','transfer','synthesis','layout','copper','channel','fabrication','connectors','resilience','resilience-report','dc','power-wire','contact-current','power','power-plan','power-review','power-html',
   'keying-plan','keying-sites','keying-field','keying-replay','keying','keying-report',
   'rs485-source','rs485','rs485-meter','rs485-joint','rs485-repair','rs485-kit','rs485-review','rs485-html','rs485-ticket','rs485-export'];
 const webFiles=new Map([['/','web/index.html'],['/index.html','web/index.html'],
-  ...['style.css','app.mjs','ui.mjs','diagrams.mjs','worker.mjs','logo.svg','overview.mjs','pair.mjs','lab.mjs','native.mjs','dialogs.mjs','fixed.mjs','builder.mjs','adapter.mjs','rework.mjs','design.mjs','resilience.mjs','power.mjs','power-forms.mjs','power.css','bus.mjs','bus-forms.mjs','bus.css','keying.mjs','keying-forms.mjs','keying.css'].map(n=>['/'+n,'web/'+n]),
+  ...['connect.css','connect.mjs','connect-forms.mjs','style.css','app.mjs','ui.mjs','diagrams.mjs','worker.mjs','logo.svg','overview.mjs','pair.mjs','lab.mjs','native.mjs','dialogs.mjs','fixed.mjs','builder.mjs','adapter.mjs','rework.mjs','design.mjs','resilience.mjs','power.mjs','power-forms.mjs','power.css','bus.mjs','bus-forms.mjs','bus.css','keying.mjs','keying-forms.mjs','keying.css'].map(n=>['/'+n,'web/'+n]),
   ...modules.map(n=>['/src/'+n+'.mjs','src/'+n+'.mjs'])]);
 const mime={html:'text/html',mjs:'text/javascript',css:'text/css',svg:'image/svg+xml',png:'image/png',json:'application/json'};
 const secure={
@@ -94,6 +95,12 @@ export async function serve({port=0,open=false,work,projects=[]}={}){
   const power={pump:{}};
   for(const key of ['system','power','stock'])power.pump[key]=JSON.parse(await readFile(join(root,'examples/field/pump-'+key+'.json'),'utf8'));
   for(const key of ['rover','stock'])power[key]=JSON.parse(await readFile(join(root,'examples/system/power',key+'.json'),'utf8'));
+  const connect={};
+  for(const [key,ids] of Object.entries({field:['field-master','field-end'],drive:['control-9','motor-v2'],drive8:['control-8','motor-v2']})){
+    const profile=JSON.parse(await readFile(join(root,'examples/connect',key+'.json'),'utf8'));
+    for(const use of [profile.left,profile.right]){delete use.project;delete use.netlist;}
+    connect[key]={profile,ids};
+  }
   const sources=new Map(),{kit}=await loadBus('field');
   const stationIds={CTRL:'field-master',LINE:'field-relay',END:'field-end'};
   const bus={kit,stationIds};
@@ -127,7 +134,7 @@ export async function serve({port=0,open=false,work,projects=[]}={}){
       if(req.method==='GET'){
         const staticPath=webFiles.get(path);
         if(staticPath)return send(200,await readFile(join(root,staticPath)),staticPath.split('.').at(-1));
-        if(path==='/api/data')return send(200,{lib,rig,adapters,field,power,bus,panel,local,canPick:process.platform==='win32'});
+        if(path==='/api/data')return send(200,{lib,rig,adapters,field,power,bus,panel,connect,local,canPick:process.platform==='win32'});
         const image=/^\/evidence\/([a-z0-9-]+)\/(schematic|pcb)\.png$/.exec(path);
         if(image&&sources.has(image[1])&&!image[1].startsWith('local-')){
           if(Object.values(stationIds).includes(image[1]))
@@ -157,8 +164,8 @@ export async function serve({port=0,open=false,work,projects=[]}={}){
           return send(200,{entry});
         }
         if(typeof input?.id!=='string'||!sources.has(input.id))return send(400,{error:'未授权的工程标识'});
-        if(Object.keys(input).some(k=>!['id','ref','number','expectedNet','schematic','view','adapter','station'].includes(k))||
-          [input.view,input.adapter,input.station].some(k=>k!==undefined&&typeof k!=='boolean'))throw Error('无法识别的读取参数');
+        if(Object.keys(input).some(k=>!['id','ref','number','expectedNet','schematic','view','adapter','station','interfaces'].includes(k))||
+          [input.view,input.adapter,input.station,input.interfaces].some(k=>k!==undefined&&typeof k!=='boolean'))throw Error('无法识别的读取参数');
         const {id,ref,number,expectedNet,schematic}=input;
         if([ref,number,expectedNet,schematic].some(v=>v!==undefined&&(typeof v!=='string'||v.length>512)))throw Error('参数格式错误');
         if((ref&&!number)||(number&&!ref))throw Error('位号和针号需同时提供');
@@ -168,7 +175,7 @@ export async function serve({port=0,open=false,work,projects=[]}={}){
         const views=input.view||input.adapter?{ref,number,expectedNet,drc:true,pcbNetlist:input.adapter===true,connectorPads:input.adapter===true}:undefined;
         const r=await readProject(sources.get(id),{work,schematic,views});
         const netlist=readNetlist(r.text);
-        const filtered={version:netlist.version,components:netlist.components.map(c=>({designator:c.ref,pins:c.pins.map(p=>({number:p.number,net:p.net}))}))};
+        const filtered=input.interfaces?interfaceNetlist(JSON.parse(r.text.replace(/^\uFEFF/,''))):{version:netlist.version,components:netlist.components.map(c=>({designator:c.ref,pins:c.pins.map(p=>({number:p.number,net:p.net}))}))};
         const {version,editor,mode,sourceUnchanged,consistent,before,sessionClosed}=r.proof;
         let adapter,station;
         if(input.station){
@@ -188,7 +195,7 @@ export async function serve({port=0,open=false,work,projects=[]}={}){
         }
         return send(200,{id,netlist:filtered,views:r.views,adapter,station,warnings:netlist.warnings,
           source:{type:'eprj3',sha256:digest(r.text),projectSha256:before.sha256},
-          proof:{version,editor,mode,sourceUnchanged,consistent,sessionClosed,files:Object.keys(before.files).length}});
+          proof:{version,editor,mode,sourceUnchanged,consistent,sessionClosed,files:Object.keys(before.files).length,...(input.interfaces?{before:before.sha256,after:r.proof.after.sha256}:{})}});
       } finally {busy=false;}
     }catch(e){if(!res.headersSent)send(400,{error:readableError(e)});}
   });

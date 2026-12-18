@@ -39,6 +39,9 @@ test('Web 与命令行共享同一套模块，双板、整机与转接板的离�
   const get=path=>fetch(origin+path);
   const data=await (await get('/api/data')).json();
   assert.deepEqual(data.local,[{id:'local-1',label:'本地工程 1'}]);
+  assert.deepEqual(data.connect.field.ids,['field-master','field-end']);
+  assert.doesNotMatch(JSON.stringify(data.connect),/\.eprj3|netlists\/|\\\\/);
+  assert.equal(data.connect.drive.profile.left.signals[1].contacts,2);
   assert.equal(JSON.stringify(data).includes(root),false);
   for(const key of ['system','keys']){
     assert.deepEqual(data.panel[key],JSON.parse(await readFile(join(root,'examples/field/panel-'+key+'.json'),'utf8')));
@@ -93,7 +96,7 @@ test('本地服务只接收当前页面的显式操作，不公开工程路径�
   assert.equal((await post('/api/native',{id:'controller',adapter:true})).status,400);
   assert.equal((await post('/api/native',{id:'bridge-6',adapter:'true'})).status,400);
   assert.equal((await post('/api/native',{id:'bridge-6',file:'sample.eprj3'})).status,400);
-  for(const item of [{id:'field-master',station:'yes'},{id:'controller',station:true},
+  for(const item of [{id:'field-master',interfaces:'yes'},{id:'field-master',station:'yes'},{id:'controller',station:true},
     {id:'field-master',station:true,project:'other.eprj3'},{id:'field-relay',station:true,adapter:true}])
     assert.equal((await post('/api/native',item)).status,400);
   const data=await (await fetch(origin+'/api/data')).json(),bus=assessBus(data.bus.kit).current.bus;

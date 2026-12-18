@@ -40,7 +40,7 @@ export function nativePage(s){
   const parsed=r?readNetlist(r.netlist):null;
   const disabled=s.edaBusy?'disabled':'';
   const nav=Object.entries(names).map(([k,v])=>`<button class="pick-source ${k===id?'active':''}" data-act="source:${E(k)}" aria-pressed="${k===id}">${icon('chip',20)}<span class="grow"><b>${E(v)}</b><small>${Object.hasOwn(s.data.rig.netlists,k)?'整机':Object.hasOwn(s.data.lib.netlists,k)?'双板':k.startsWith('local-')?'已授权':k.startsWith('field-')?'总线':'转接板'}　·　${records[k]?'本次已读':k.startsWith('local-')?'等待读取':'离线存档'}</small></span>${icon('chev',15)}</button>`).join('');
-  const table=parsed?`<div class="row between mt"><h3>网表连接器 · ${parsed.components.length} 个器件</h3>${btn('use-net','载入双板接线','wiring','sm soft')}</div>
+  const table=parsed?`<div class="row between mt"><h3>网表连接器 · ${parsed.components.length} 个器件</h3><div class="row tight">${btn('link-start:source','用这块板找接口','link','sm soft')+btn('use-net','载入双板接线','wiring','sm')}</div></div>
     <div class="table-wrap stack-table mt8"><table><thead><tr><th>位号</th><th>针号</th><th>实际网络</th><th>交叉定位</th></tr></thead><tbody>
     ${parsed.components.flatMap((c,i)=>c.pins.map((p,j)=>`<tr><td>${E(c.ref)}</td><td>${E(p.number)}</td><td><code>${E(p.net||'未标注')}</code></td>
     <td>${btn('native-pin:'+i+':'+j,'实读定位','probe','sm ghost',disabled)}</td></tr>`)).slice(0,512).join('')}</tbody></table></div><p class="footnote mt8">最多展示前 512 个针脚。完整连接器列表可从「载入双板接线」选择。</p>`:'';

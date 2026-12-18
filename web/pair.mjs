@@ -13,7 +13,7 @@ export function pairView(s){
   const options=Object.hasOwn(cases,id)?cases:{custom:'自定义接线',...cases};
   const select=pick('pair-sample',options,id,'选择双板场景');
   const heading=`<div class="heading"><div><span class="eyebrow">双板接线　/　${s.pairLive?'专业版实时网表':id==='R01'?'器件手册案例':'接口核对'}</span><div class="row"><h1>${E(p.title)}</h1>${badge(c.status)}</div></div>
-    <div class="row">${select}${btn('import','导入配置','up')}${btn('exports','导出','down','primary')}</div></div>`;
+    <div class="row">${select}${btn('link-start:current','自动配线','wiring','soft')}${btn('import','导入配置','up')}${btn('exports','导出','down','primary')}</div></div>`;
   const stats=`<div class="stats">${stat('已接通',t.connected,'芯 · 共 '+p.wires.length+' 条记录')}${stat('通过',t.pass,'项','pass')}${stat('冲突',t.conflict,'项',t.conflict?'conflict':'neutral')}${stat('待确认',t.pending,'项',t.pending?'pending':'neutral')}</div>`;
   const picture=`<section class="panel">${section('逐芯接线图','按连接器针号核对，不代替插头正反面确认。','<div class="row tight">'+btn('straight','直通','arrow','sm')+btn('reverse','反序','wiring','sm')+btn('empty','全悬空','','sm')+'</div>')}
     <div class="plot">${pairDiagram(p,c)}</div>
@@ -27,8 +27,9 @@ export function pairView(s){
     ${prior&&c.status==='pass'&&JSON.stringify(prior.wires)!==JSON.stringify(p.wires)&&prior.wires.length===p.wires.length&&prior.wires.every((w,i)=>w.a!==null&&w.b!==null&&p.wires[i].id===w.id&&p.wires[i].a===w.a)&&p.wires.every(w=>w.a!==null&&w.b!==null)?btn('work-order:after','生成改线工单','file','soft full mt8'):''}
     ${id==='C05'||id==='B01'?'<div class="mt8">'+btn('sensor-range','填写传感器额定范围','edit','full')+'</div>':''}
     ${id==='R01'?'<div class="message mt">SPS30 采用 UART 时，SEL 应悬空。电平裕量与输入耐压分开检查。</div><div class="mt8">'+btn('sel-open','设置 SEL 悬空并复查','wiring','full')+'</div>':''}
-    <div class="row between mt">${btn('pair-base','保存当前板卡为基准','clock','sm')+ (s.pairLive||Object.hasOwn(s.data.lib.cases,id)?btn('refresh-pair','专业版重读','refresh','sm',s.edaBusy?'disabled':''):'')}</div>
+    <div class="row between mt">${btn('pair-base','保存当前板卡为基准','clock','sm')+ (s.pairLive||s.pairSources.left&&s.pairSources.right||Object.hasOwn(s.data.lib.cases,id)?btn('refresh-pair','专业版重读','refresh','sm',s.edaBusy?'disabled':''):'')}</div>
     ${p.baseline?`<div class="message mt">固定当前线束　·　基准 ${STATUS[r.baseline.status]} → 当前 ${STATUS[c.status]}<br>新增冲突 ${r.diff.newConflicts.length} 项　${r.diff.newConflicts.length?'涉及芯 '+E(r.diff.newConflicts.map(v=>v.id??v.key).join('、')):''}</div>`:''}
+    ${s.pairUndo&&!prior?btn('undo-pair','撤回载入的接线','back','sm mt8'):''}
     ${prior?`<div class="row between mt"><small>本次解除 ${r.review.changes.resolved.length} 项，新增 ${r.review.changes.newConflicts.length} 项冲突</small>${btn('undo-pair','撤回','back','sm ghost')}</div>`:''}
   </section>`;
   const targets={'':'未接',...Object.fromEntries(p.right.pins.map(v=>[v.number,v.number+' · '+(v.net||'未标注')]))};
@@ -38,7 +39,7 @@ export function pairView(s){
       <td>${v.a?'<b>'+E(v.a.ref+'.'+v.a.number)+'</b><small>'+E(v.a.net)+'</small>':'未接'}</td>
       <td>${v.wire?.locked?icon('lock',15)+' '+E(v.wire.b??'未接')+' · 锁定':v.wire?.a!=null?pick('wire:'+i,targets,v.wire.b??'','第 '+v.id+' 芯 B 端'):v.b?E(v.b.ref+'.'+v.b.number+' · '+v.b.net):'未接'}</td>
       <td>${badge(v.status)}</td><td>${v.items.map(item=>`<div class="${item.level==='conflict'?'bad':item.level==='pending'?'warn-text':''}">${E(item.message)}</div>`).join('')}<small class="mono">${E(v.items.map(q=>q.code).join(' / '))}</small></td></tr>`).join('')}</tbody></table></div></section>`;
-  return heading+stats+'<div class="layout">'+picture+info+'</div>'+table;
+  return heading+`<div class="link-rail mb"><div><b>拿到两块板，还不知道接哪个插座？</b><p>选工程或网表，指定要用的功能，沿网表找可用插座。</p></div>${btn('link-start:scan','从两块板找接口','arrow','soft')}</div>`+stats+'<div class="layout">'+picture+info+'</div>'+table;
 }
 
 export function boardEditor(board,side){
